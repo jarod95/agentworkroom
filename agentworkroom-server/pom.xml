@@ -83,7 +83,17 @@
 		</dependency>
 		<dependency>
 		    <groupId>io.agentscope</groupId>
+		    <artifactId>agentscope-extensions-model-gemini</artifactId>
+		    <version>${agentscope.version}</version>
+		</dependency>
+		<dependency>
+		    <groupId>io.agentscope</groupId>
 		    <artifactId>agentscope-extensions-mysql</artifactId>
+		    <version>${agentscope.version}</version>
+		</dependency>
+		<dependency>
+		    <groupId>io.agentscope</groupId>
+		    <artifactId>agentscope-extensions-model-anthropic</artifactId>
 		    <version>${agentscope.version}</version>
 		</dependency>
 		<dependency>
