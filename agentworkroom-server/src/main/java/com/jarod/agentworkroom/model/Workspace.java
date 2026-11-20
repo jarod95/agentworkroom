@@ -1,0 +1,33 @@
+package com.jarod.agentworkroom.model;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Data;
+import jakarta.persistence.Column;
+
+/** 工作区 */
+@Entity
+@Table(name = "system_workspace")
+@Data
+public class Workspace {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    /** 名称 */
+    @Column(nullable = false, unique=true, length = 100)
+    private String name;
+    
+    /** 地址 */
+    @Column(nullable = false, unique=true, length = 200)
+    private String location;
+    
+    /** 介绍 */
+    @Column(nullable = false, length = 500)
+    private String descript;
+    
+}
