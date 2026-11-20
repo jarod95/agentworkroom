@@ -45,6 +45,6 @@ public class AgentChatService {
      * 查询所有智能体聊天
      */
     public List<AgentChat> findAll() {
-        return agentChatRepository.findAll();
+        return agentChatRepository.findAllByOrderByIdDesc();
     }
 }

@@ -44,7 +44,7 @@ public class WorkChatService {
      * 查询所有工作聊天
      */
     public List<WorkChat> findAll() {
-        return workChatRepository.findAll();
+        return workChatRepository.findAllByOrderByIdDesc();
     }
 
     /**
