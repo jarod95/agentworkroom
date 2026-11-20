@@ -28,22 +28,22 @@ public class Llm {
     private Long id;
 
     /** 配置名称，如 "生产环境通义千问" */
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = 30, updatable=false)
     private String name;
 
     /** 服务商/模型厂商标识，如 openai, dashscope, azure-openai */
-    @Column(nullable = false, length = 50)
+    @Column(nullable = false, length = 20, updatable=false)
     private String provider;
 
     /** API Base URL */
-    @Column(name = "base_url", nullable = false, length = 500)
+    @Column(name = "base_url", nullable = false, length = 100)
     private String baseUrl;
 
     /**
      * API Key / Token（建议加密存储，此处仅做字段映射示意）
      * 生产环境应配合 AttributeConverter 或应用层加解密
      */
-    @Column(name = "api_key", nullable = true, length = 1024)
+    @Column(name = "api_key", nullable = true, length = 200)
     private String apiKey;
 
     /** 请求超时时间（秒） */

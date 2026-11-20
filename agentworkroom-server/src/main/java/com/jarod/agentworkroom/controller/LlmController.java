@@ -39,14 +39,6 @@ public class LlmController {
     }
 
     /**
-     * 根据ID删除大模型供应商
-     */
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        llmService.deleteById(id);
-    }
-
-    /**
      * 根据ID查询大模型供应商
      */
     @GetMapping("/{id}")
