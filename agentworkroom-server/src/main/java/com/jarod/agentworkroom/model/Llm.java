@@ -43,11 +43,11 @@ public class Llm {
      * API Key / Token（建议加密存储，此处仅做字段映射示意）
      * 生产环境应配合 AttributeConverter 或应用层加解密
      */
-    @Column(name = "api_key", nullable = false, length = 1024)
+    @Column(name = "api_key", nullable = true, length = 1024)
     private String apiKey;
 
     /** 请求超时时间（秒） */
-    @Column(name = "timeout_seconds")
+    @Column(name = "timeout_seconds", nullable = true)
     private Integer timeoutSeconds;
 
 }

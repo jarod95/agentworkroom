@@ -29,51 +29,51 @@ public class LlmModel {
 
     
     /** 最大上下文窗口长度（Token数），如 128000, 1000000 */
-    @Column(name = "context_window", nullable = false)
+    @Column(name = "context_window", nullable = true)
     private Integer contextWindow;
 
     /** 最大输出Token数 */
-    @Column(name = "max_output_tokens")
+    @Column(name = "max_output_tokens", nullable = true)
     private Integer maxOutputTokens;
 
     // ==================== 多模态能力 ====================
 
     /** 是否支持图片/视觉理解输入 */
-    @Column(name = "vision_supported", nullable = false)
-    private Boolean visionSupported = false;
+    @Column(name = "vision_supported", nullable = true)
+    private Boolean visionSupported;
 
     /** 是否支持音频输入 */
-    @Column(name = "audio_input_supported", nullable = false)
-    private Boolean audioInputSupported = false;
+    @Column(name = "audio_input_supported", nullable = true)
+    private Boolean audioInputSupported;
 
     /** 是否支持视频输入 */
-    @Column(name = "video_input_supported", nullable = false)
-    private Boolean videoInputSupported = false;
+    @Column(name = "video_input_supported", nullable = true)
+    private Boolean videoInputSupported;
 
     /** 是否支持深度思考/推理模式（如 enableThinking） */
-    @Column(name = "thinking_supported", nullable = false)
-    private Boolean thinkingSupported = false;
+    @Column(name = "thinking_supported", nullable = true)
+    private Boolean thinkingSupported;
 
     /** 是否支持流式输出 */
-    @Column(name = "embedding_supported", nullable = false)
-    private Boolean embeddingSupported = false;
+    @Column(name = "embedding_supported", nullable = true)
+    private Boolean embeddingSupported;
     
     /** 是否支持流式输出 */
-    @Column(name = "stream_supported", nullable = false)
-    private Boolean streamSupported = true;
+    @Column(name = "stream_supported", nullable = true)
+    private Boolean streamSupported;
 
     /** 是否支持 Function Calling / Tool Use */
-    @Column(name = "function_calling_supported", nullable = false)
-    private Boolean functionCallingSupported = false;
+    @Column(name = "function_calling_supported", nullable = true)
+    private Boolean functionCallingSupported;
 
     // ==================== 默认生成参数 ====================
 
     /** 默认采样温度，范围 0.0 ~ 2.0 */
-    @Column(name = "default_temperature")
+    @Column(name = "default_temperature", nullable = true)
     private Double defaultTemperature=null;
 
     /** 默认 Top-P 采样值，范围 0.0 ~ 1.0 */
-    @Column(name = "default_top_p")
+    @Column(name = "default_top_p", nullable = true)
     private Double defaultTopP=null;
 
 }

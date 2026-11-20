@@ -20,15 +20,15 @@ public class Employee‌ {
     private Long id;
 
     /** 名称 */
-    @Column(nullable = false, unique=true, length = 100)
+    @Column(nullable = false, unique=true, length = 50)
     private String name;
     
     /** 职务 */
-    @Column(nullable = false, unique=true, length = 100)
+    @Column(nullable = false, length = 50)
     private String position‌;
     
     /** 简介 */
-    @Column(nullable = false, length = 500)
+    @Column(nullable = true, length = 200)
     private String descript;
 
     /** 大模型ID */

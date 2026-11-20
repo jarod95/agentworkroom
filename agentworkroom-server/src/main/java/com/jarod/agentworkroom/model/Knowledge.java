@@ -25,6 +25,7 @@ public class Knowledge {
     
     /** 内容 */
     @Lob
+    @Column(nullable = false)
     private String content;
     
     /** 向量模型ID */

@@ -31,7 +31,7 @@ public class Skill {
     private Boolean enable = true;
     
     /** 介绍 */
-    @Column(nullable = false, length = 500)
+    @Column(nullable = true, length = 200)
     private String descript;
     
 }
