@@ -9,10 +9,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jarod.agentworkroom.model.AgentChat;
 import com.jarod.agentworkroom.repository.AgentChatRepository;
 
+import io.agentscope.extensions.model.ollama.OllamaChatModel;
+
 @Service
 public class AgentChatManager {
     @Autowired
     private AgentChatContentService agentChatContentService;
     
-    
+    public void test() {
+    }
 }

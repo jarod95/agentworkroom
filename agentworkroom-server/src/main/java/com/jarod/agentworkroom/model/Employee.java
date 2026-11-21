@@ -27,15 +27,18 @@ public class Employee‌ {
     @Column(nullable = false, length = 50)
     private String position‌;
     
-    /** 简介 */
+    /** 简介 3行文本框*/
     @Column(nullable = true, length = 200)
     private String descript;
 
-    /** 大模型ID */
+    /** 
+     * 模型ID
+     * 选择框，选项从LlmModelController findAll读取
+     *  */
     @Column(name = "llm_model_id", nullable = false)
     private Long llmModelId;
     
-    /** 职责（提示词） */
+    /** 职责（提示词） 使用Markdown编辑器 */
     @Lob
     @Column(nullable = false)
     private String prompt;

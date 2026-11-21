@@ -61,7 +61,7 @@ public class InitService implements ApplicationRunner {
         llmService.add(new Llm("Anthropic Claude", "anthropic", "https://api.anthropic.com/v1"));
 
         // DeepSeek
-        llmService.add(new Llm("DeepSeek", "deepseek", "https://api.deepseek.com/v1"));
+        llmService.add(new Llm("DeepSeek", "openai", "https://api.deepseek.com/v1"));
 
         log.info("默认大模型供应商数据初始化完成，共初始化 9 条数据");
     }

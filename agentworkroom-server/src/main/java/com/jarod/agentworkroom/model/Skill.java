@@ -21,14 +21,14 @@ public class Skill {
     /** 名称 */
     @Column(nullable = false, length = 100)
     private String name;
+
+    /** 类型 file:文件系统 git:GIT仓库 */
+    @Column(nullable = false, length = 100)
+    private String type;
     
     /** 地址 */
     @Column(nullable = false, length = 200)
     private String location;
-    
-    /** 是否启用 */
-    @Column(nullable = false)
-    private Boolean enable = true;
     
     /** 介绍 */
     @Column(nullable = true, length = 200)
