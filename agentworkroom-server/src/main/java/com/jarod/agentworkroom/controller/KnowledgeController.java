@@ -26,7 +26,7 @@ public class KnowledgeController {
      * 新增知识库
      */
     @PostMapping
-    public Knowledge add(@RequestBody Knowledge knowledge) {
+    public Object add(@RequestBody Knowledge knowledge) {
         return knowledgeService.add(knowledge);
     }
 
@@ -34,7 +34,7 @@ public class KnowledgeController {
      * 修改知识库
      */
     @PutMapping
-    public Knowledge update(@RequestBody Knowledge knowledge) {
+    public Object update(@RequestBody Knowledge knowledge) {
         return knowledgeService.update(knowledge);
     }
 
@@ -42,15 +42,16 @@ public class KnowledgeController {
      * 根据ID删除知识库
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         knowledgeService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询知识库
      */
     @GetMapping("/{id}")
-    public Knowledge findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return knowledgeService.findById(id);
     }
 
@@ -58,7 +59,7 @@ public class KnowledgeController {
      * 查询所有知识库
      */
     @GetMapping
-    public List<Knowledge> findAll() {
+    public Object findAll() {
         return knowledgeService.findAll();
     }
 }

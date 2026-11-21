@@ -26,7 +26,7 @@ public class WorkspaceController {
      * 新增工作区
      */
     @PostMapping
-    public Workspace add(@RequestBody Workspace workspace) {
+    public Object add(@RequestBody Workspace workspace) {
         return workspaceService.add(workspace);
     }
 
@@ -34,7 +34,7 @@ public class WorkspaceController {
      * 修改工作区
      */
     @PutMapping
-    public Workspace update(@RequestBody Workspace workspace) {
+    public Object update(@RequestBody Workspace workspace) {
         return workspaceService.update(workspace);
     }
 
@@ -42,15 +42,16 @@ public class WorkspaceController {
      * 根据ID删除工作区
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         workspaceService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询工作区
      */
     @GetMapping("/{id}")
-    public Workspace findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return workspaceService.findById(id);
     }
 
@@ -58,7 +59,7 @@ public class WorkspaceController {
      * 查询所有工作区
      */
     @GetMapping
-    public List<Workspace> findAll() {
+    public Object findAll() {
         return workspaceService.findAll();
     }
 }

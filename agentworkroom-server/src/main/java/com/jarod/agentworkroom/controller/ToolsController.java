@@ -26,7 +26,7 @@ public class ToolsController {
      * 新增工具
      */
     @PostMapping
-    public Tools add(@RequestBody Tools tools) {
+    public Object add(@RequestBody Tools tools) {
         return toolsService.add(tools);
     }
 
@@ -34,7 +34,7 @@ public class ToolsController {
      * 修改工具
      */
     @PutMapping
-    public Tools update(@RequestBody Tools tools) {
+    public Object update(@RequestBody Tools tools) {
         return toolsService.update(tools);
     }
 
@@ -42,15 +42,16 @@ public class ToolsController {
      * 根据ID删除工具
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         toolsService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询工具
      */
     @GetMapping("/{id}")
-    public Tools findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return toolsService.findById(id);
     }
 
@@ -58,7 +59,7 @@ public class ToolsController {
      * 查询所有工具
      */
     @GetMapping
-    public List<Tools> findAll() {
+    public Object findAll() {
         return toolsService.findAll();
     }
 }

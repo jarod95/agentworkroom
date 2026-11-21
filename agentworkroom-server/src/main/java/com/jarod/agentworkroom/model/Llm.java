@@ -6,6 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -21,7 +22,13 @@ import jakarta.persistence.Column;
 @Entity
 @Table(name = "system_llm")
 @Data
+@NoArgsConstructor
 public class Llm {
+	public Llm(String name,String provider,String baseUrl) {
+		this.name = name;
+		this.provider = provider;
+		this.baseUrl = baseUrl;
+	}
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -26,7 +26,7 @@ public class SkillController {
      * 新增技能
      */
     @PostMapping
-    public Skill add(@RequestBody Skill skill) {
+    public Object add(@RequestBody Skill skill) {
         return skillService.add(skill);
     }
 
@@ -34,7 +34,7 @@ public class SkillController {
      * 修改技能
      */
     @PutMapping
-    public Skill update(@RequestBody Skill skill) {
+    public Object update(@RequestBody Skill skill) {
         return skillService.update(skill);
     }
 
@@ -42,15 +42,16 @@ public class SkillController {
      * 根据ID删除技能
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         skillService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询技能
      */
     @GetMapping("/{id}")
-    public Skill findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return skillService.findById(id);
     }
 
@@ -58,7 +59,7 @@ public class SkillController {
      * 查询所有技能
      */
     @GetMapping
-    public List<Skill> findAll() {
+    public Object findAll() {
         return skillService.findAll();
     }
 }

@@ -26,7 +26,7 @@ public class WorkroomEmployeeController {
      * 新增工作室员工关联
      */
     @PostMapping
-    public WorkroomEmployee add(@RequestBody WorkroomEmployee workroomEmployee) {
+    public Object add(@RequestBody WorkroomEmployee workroomEmployee) {
         return workroomEmployeeService.add(workroomEmployee);
     }
 
@@ -34,7 +34,7 @@ public class WorkroomEmployeeController {
      * 修改工作室员工关联
      */
     @PutMapping
-    public WorkroomEmployee update(@RequestBody WorkroomEmployee workroomEmployee) {
+    public Object update(@RequestBody WorkroomEmployee workroomEmployee) {
         return workroomEmployeeService.update(workroomEmployee);
     }
 
@@ -42,15 +42,16 @@ public class WorkroomEmployeeController {
      * 根据ID删除工作室员工关联
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         workroomEmployeeService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询工作室员工关联
      */
     @GetMapping("/{id}")
-    public WorkroomEmployee findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return workroomEmployeeService.findById(id);
     }
 
@@ -58,7 +59,7 @@ public class WorkroomEmployeeController {
      * 查询所有工作室员工关联
      */
     @GetMapping
-    public List<WorkroomEmployee> findAll() {
+    public Object findAll() {
         return workroomEmployeeService.findAll();
     }
 
@@ -66,7 +67,7 @@ public class WorkroomEmployeeController {
      * 根据工作室ID查询所有关联的员工
      */
     @GetMapping("/by-workroom/{workroomId}")
-    public List<WorkroomEmployee> findByWorkroomId(@PathVariable Long workroomId) {
+    public Object findByWorkroomId(@PathVariable Long workroomId) {
         return workroomEmployeeService.findByWorkroomId(workroomId);
     }
 }

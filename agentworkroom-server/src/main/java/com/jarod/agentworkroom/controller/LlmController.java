@@ -26,7 +26,7 @@ public class LlmController {
      * 新增大模型供应商
      */
     @PostMapping
-    public Llm add(@RequestBody Llm llm) {
+    public Object add(@RequestBody Llm llm) {
         return llmService.add(llm);
     }
 
@@ -34,7 +34,7 @@ public class LlmController {
      * 修改大模型供应商
      */
     @PutMapping
-    public Llm update(@RequestBody Llm llm) {
+    public Object update(@RequestBody Llm llm) {
         return llmService.update(llm);
     }
 
@@ -42,7 +42,7 @@ public class LlmController {
      * 根据ID查询大模型供应商
      */
     @GetMapping("/{id}")
-    public Llm findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return llmService.findById(id);
     }
 
@@ -50,7 +50,7 @@ public class LlmController {
      * 查询所有大模型供应商
      */
     @GetMapping
-    public List<Llm> findAll() {
+    public Object findAll() {
         return llmService.findAll();
     }
 }

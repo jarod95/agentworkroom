@@ -25,7 +25,7 @@ public class AgentChatContentController {
      * 新增智能体聊天内容
      */
     @PostMapping
-    public AgentChatContent add(@RequestBody AgentChatContent agentChatContent) {
+    public Object add(@RequestBody AgentChatContent agentChatContent) {
         return agentChatContentService.add(agentChatContent);
     }
 
@@ -33,15 +33,16 @@ public class AgentChatContentController {
      * 根据ID删除智能体聊天内容
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         agentChatContentService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询智能体聊天内容
      */
     @GetMapping("/{id}")
-    public AgentChatContent findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return agentChatContentService.findById(id);
     }
 
@@ -49,7 +50,7 @@ public class AgentChatContentController {
      * 根据智能体聊天ID查询所有聊天内容
      */
     @GetMapping("/by-chat/{agentChatId}")
-    public List<AgentChatContent> findByAgentChatId(@PathVariable Long agentChatId) {
+    public Object findByAgentChatId(@PathVariable Long agentChatId) {
         return agentChatContentService.findByAgentChatId(agentChatId);
     }
 }

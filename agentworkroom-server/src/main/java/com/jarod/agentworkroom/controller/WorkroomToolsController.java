@@ -26,7 +26,7 @@ public class WorkroomToolsController {
      * 新增工作室工具关联
      */
     @PostMapping
-    public WorkroomTools add(@RequestBody WorkroomTools workroomTools) {
+    public Object add(@RequestBody WorkroomTools workroomTools) {
         return workroomToolsService.add(workroomTools);
     }
 
@@ -34,7 +34,7 @@ public class WorkroomToolsController {
      * 修改工作室工具关联
      */
     @PutMapping
-    public WorkroomTools update(@RequestBody WorkroomTools workroomTools) {
+    public Object update(@RequestBody WorkroomTools workroomTools) {
         return workroomToolsService.update(workroomTools);
     }
 
@@ -42,15 +42,16 @@ public class WorkroomToolsController {
      * 根据ID删除工作室工具关联
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         workroomToolsService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询工作室工具关联
      */
     @GetMapping("/{id}")
-    public WorkroomTools findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return workroomToolsService.findById(id);
     }
 
@@ -58,7 +59,7 @@ public class WorkroomToolsController {
      * 查询所有工作室工具关联
      */
     @GetMapping
-    public List<WorkroomTools> findAll() {
+    public Object findAll() {
         return workroomToolsService.findAll();
     }
 
@@ -66,7 +67,7 @@ public class WorkroomToolsController {
      * 根据工作室ID查询所有关联的工具
      */
     @GetMapping("/by-workroom/{workroomId}")
-    public List<WorkroomTools> findByWorkroomId(@PathVariable Long workroomId) {
+    public Object findByWorkroomId(@PathVariable Long workroomId) {
         return workroomToolsService.findByWorkroomId(workroomId);
     }
 }

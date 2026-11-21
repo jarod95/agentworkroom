@@ -26,7 +26,7 @@ public class EmployeeController {
      * 新增员工
      */
     @PostMapping
-    public Employee add(@RequestBody Employee employee) {
+    public Object add(@RequestBody Employee employee) {
         return employeeService.add(employee);
     }
 
@@ -34,7 +34,7 @@ public class EmployeeController {
      * 修改员工
      */
     @PutMapping
-    public Employee update(@RequestBody Employee employee) {
+    public Object update(@RequestBody Employee employee) {
         return employeeService.update(employee);
     }
 
@@ -42,15 +42,16 @@ public class EmployeeController {
      * 根据ID删除员工
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         employeeService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询员工
      */
     @GetMapping("/{id}")
-    public Employee findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return employeeService.findById(id);
     }
 
@@ -58,7 +59,7 @@ public class EmployeeController {
      * 查询所有员工
      */
     @GetMapping
-    public List<Employee> findAll() {
+    public Object findAll() {
         return employeeService.findAll();
     }
 }

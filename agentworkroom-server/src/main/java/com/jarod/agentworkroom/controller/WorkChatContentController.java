@@ -25,7 +25,7 @@ public class WorkChatContentController {
      * 新增工作聊天内容
      */
     @PostMapping
-    public WorkChatContent add(@RequestBody WorkChatContent workChatContent) {
+    public Object add(@RequestBody WorkChatContent workChatContent) {
         return workChatContentService.add(workChatContent);
     }
 
@@ -33,15 +33,16 @@ public class WorkChatContentController {
      * 根据ID删除工作聊天内容
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         workChatContentService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询工作聊天内容
      */
     @GetMapping("/{id}")
-    public WorkChatContent findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return workChatContentService.findById(id);
     }
 
@@ -49,7 +50,7 @@ public class WorkChatContentController {
      * 根据工作聊天ID查询所有聊天内容
      */
     @GetMapping("/by-chat/{workChatId}")
-    public List<WorkChatContent> findByWorkChatId(@PathVariable Long workChatId) {
+    public Object findByWorkChatId(@PathVariable Long workChatId) {
         return workChatContentService.findByWorkChatId(workChatId);
     }
 }

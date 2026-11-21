@@ -6,14 +6,20 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import jakarta.persistence.Column;
 
 /** 工具 */
 @Entity
 @Table(name = "system_tools")
 @Data
+@NoArgsConstructor
 public class Tools {
-
+	public Tools(String name,String descript) {
+		this.name = name;
+		this.descript = descript;
+	}
+	
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

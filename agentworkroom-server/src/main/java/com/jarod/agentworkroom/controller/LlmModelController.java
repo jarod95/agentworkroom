@@ -26,7 +26,7 @@ public class LlmModelController {
      * 新增大模型
      */
     @PostMapping
-    public LlmModel add(@RequestBody LlmModel llmModel) {
+    public Object add(@RequestBody LlmModel llmModel) {
         return llmModelService.add(llmModel);
     }
 
@@ -34,7 +34,7 @@ public class LlmModelController {
      * 修改大模型
      */
     @PutMapping
-    public LlmModel update(@RequestBody LlmModel llmModel) {
+    public Object update(@RequestBody LlmModel llmModel) {
         return llmModelService.update(llmModel);
     }
 
@@ -42,15 +42,16 @@ public class LlmModelController {
      * 根据ID删除大模型
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         llmModelService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询大模型
      */
     @GetMapping("/{id}")
-    public LlmModel findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return llmModelService.findById(id);
     }
 
@@ -58,7 +59,7 @@ public class LlmModelController {
      * 查询所有大模型
      */
     @GetMapping
-    public List<LlmModel> findAll() {
+    public Object findAll() {
         return llmModelService.findAll();
     }
 
@@ -66,7 +67,7 @@ public class LlmModelController {
      * 根据大模型供应商ID查询所有模型
      */
     @GetMapping("/by-llm/{llmId}")
-    public List<LlmModel> findByLlmId(@PathVariable Long llmId) {
+    public Object findByLlmId(@PathVariable Long llmId) {
         return llmModelService.findByLlmId(llmId);
     }
 }

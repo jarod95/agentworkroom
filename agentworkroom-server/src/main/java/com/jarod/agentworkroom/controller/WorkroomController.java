@@ -26,7 +26,7 @@ public class WorkroomController {
      * 新增工作室
      */
     @PostMapping
-    public Workroom add(@RequestBody Workroom workroom) {
+    public Object add(@RequestBody Workroom workroom) {
         return workroomService.add(workroom);
     }
 
@@ -34,7 +34,7 @@ public class WorkroomController {
      * 修改工作室
      */
     @PutMapping
-    public Workroom update(@RequestBody Workroom workroom) {
+    public Object update(@RequestBody Workroom workroom) {
         return workroomService.update(workroom);
     }
 
@@ -42,15 +42,16 @@ public class WorkroomController {
      * 根据ID删除工作室
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         workroomService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询工作室
      */
     @GetMapping("/{id}")
-    public Workroom findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return workroomService.findById(id);
     }
 
@@ -58,7 +59,7 @@ public class WorkroomController {
      * 查询所有工作室
      */
     @GetMapping
-    public List<Workroom> findAll() {
+    public Object findAll() {
         return workroomService.findAll();
     }
 
@@ -66,7 +67,7 @@ public class WorkroomController {
      * 根据工作区ID查询所有工作室
      */
     @GetMapping("/by-workspace/{workspaceId}")
-    public List<Workroom> findByWorkspaceId(@PathVariable Long workspaceId) {
+    public Object findByWorkspaceId(@PathVariable Long workspaceId) {
         return workroomService.findByWorkspaceId(workspaceId);
     }
 }

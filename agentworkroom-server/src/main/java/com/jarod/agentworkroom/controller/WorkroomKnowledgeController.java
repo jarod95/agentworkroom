@@ -26,7 +26,7 @@ public class WorkroomKnowledgeController {
      * 新增工作室知识库关联
      */
     @PostMapping
-    public WorkroomKnowledge add(@RequestBody WorkroomKnowledge workroomKnowledge) {
+    public Object add(@RequestBody WorkroomKnowledge workroomKnowledge) {
         return workroomKnowledgeService.add(workroomKnowledge);
     }
 
@@ -34,7 +34,7 @@ public class WorkroomKnowledgeController {
      * 修改工作室知识库关联
      */
     @PutMapping
-    public WorkroomKnowledge update(@RequestBody WorkroomKnowledge workroomKnowledge) {
+    public Object update(@RequestBody WorkroomKnowledge workroomKnowledge) {
         return workroomKnowledgeService.update(workroomKnowledge);
     }
 
@@ -42,15 +42,16 @@ public class WorkroomKnowledgeController {
      * 根据ID删除工作室知识库关联
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         workroomKnowledgeService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询工作室知识库关联
      */
     @GetMapping("/{id}")
-    public WorkroomKnowledge findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return workroomKnowledgeService.findById(id);
     }
 
@@ -58,7 +59,7 @@ public class WorkroomKnowledgeController {
      * 查询所有工作室知识库关联
      */
     @GetMapping
-    public List<WorkroomKnowledge> findAll() {
+    public Object findAll() {
         return workroomKnowledgeService.findAll();
     }
 
@@ -66,7 +67,7 @@ public class WorkroomKnowledgeController {
      * 根据工作室ID查询所有关联的知识库
      */
     @GetMapping("/by-workroom/{workroomId}")
-    public List<WorkroomKnowledge> findByWorkroomId(@PathVariable Long workroomId) {
+    public Object findByWorkroomId(@PathVariable Long workroomId) {
         return workroomKnowledgeService.findByWorkroomId(workroomId);
     }
 }

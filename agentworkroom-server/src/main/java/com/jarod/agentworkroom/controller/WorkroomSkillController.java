@@ -26,7 +26,7 @@ public class WorkroomSkillController {
      * 新增工作室技能关联
      */
     @PostMapping
-    public WorkroomSkill add(@RequestBody WorkroomSkill workroomSkill) {
+    public Object add(@RequestBody WorkroomSkill workroomSkill) {
         return workroomSkillService.add(workroomSkill);
     }
 
@@ -34,7 +34,7 @@ public class WorkroomSkillController {
      * 修改工作室技能关联
      */
     @PutMapping
-    public WorkroomSkill update(@RequestBody WorkroomSkill workroomSkill) {
+    public Object update(@RequestBody WorkroomSkill workroomSkill) {
         return workroomSkillService.update(workroomSkill);
     }
 
@@ -42,15 +42,16 @@ public class WorkroomSkillController {
      * 根据ID删除工作室技能关联
      */
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) {
         workroomSkillService.deleteById(id);
+        return null;
     }
 
     /**
      * 根据ID查询工作室技能关联
      */
     @GetMapping("/{id}")
-    public WorkroomSkill findById(@PathVariable Long id) {
+    public Object findById(@PathVariable Long id) {
         return workroomSkillService.findById(id);
     }
 
@@ -58,7 +59,7 @@ public class WorkroomSkillController {
      * 查询所有工作室技能关联
      */
     @GetMapping
-    public List<WorkroomSkill> findAll() {
+    public Object findAll() {
         return workroomSkillService.findAll();
     }
 
@@ -66,7 +67,7 @@ public class WorkroomSkillController {
      * 根据工作室ID查询所有关联的技能
      */
     @GetMapping("/by-workroom/{workroomId}")
-    public List<WorkroomSkill> findByWorkroomId(@PathVariable Long workroomId) {
+    public Object findByWorkroomId(@PathVariable Long workroomId) {
         return workroomSkillService.findByWorkroomId(workroomId);
     }
 }
