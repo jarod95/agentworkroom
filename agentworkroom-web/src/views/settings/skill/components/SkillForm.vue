@@ -42,7 +42,7 @@
           v-model="formData.descript"
           type="textarea"
           :rows="3"
-          placeholder="请输入技能介绍（可选）"
+          placeholder="请输入技能介绍"
           maxlength="200"
           show-word-limit
         />
