@@ -1,12 +1,19 @@
 package com.jarod.agentworkroom.service;
 
+import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.jarod.agentworkroom.model.Employee;
 import com.jarod.agentworkroom.model.Workroom;
+import com.jarod.agentworkroom.repository.EmployeeRepository;
+import com.jarod.agentworkroom.repository.KnowledgeRepository;
+import com.jarod.agentworkroom.repository.McpRepository;
+import com.jarod.agentworkroom.repository.SkillRepository;
 import com.jarod.agentworkroom.repository.WorkroomRepository;
 
 @Service
@@ -14,12 +21,51 @@ public class WorkroomService {
 
     @Autowired
     private WorkroomRepository workroomRepository;
+    @Autowired
+    private EmployeeRepository employeeRepository;
+    @Autowired
+    private KnowledgeRepository knowledgeRepository;
+    @Autowired
+    private McpRepository mcpRepository;
+    @Autowired
+    private SkillRepository skillRepository;
 
+    /**
+     * 转换为perstist
+     */
+    public void toPerstist(Workroom workroom) {
+    	workroom.setEmployes(employeeRepository.findAllById(
+    			workroom.getEmployes()
+    			.stream()
+    			.map(el->el.getId())
+    			.collect(Collectors.toList())
+    		));
+    	workroom.setKnowledges(knowledgeRepository.findAllById(
+    			workroom.getKnowledges()
+    			.stream()
+    			.map(el->el.getId())
+    			.collect(Collectors.toList())
+    		));
+    	workroom.setMcps(mcpRepository.findAllById(
+    			workroom.getMcps()
+    			.stream()
+    			.map(el->el.getId())
+    			.collect(Collectors.toList())
+    		));
+    	workroom.setSkills(skillRepository.findAllById(
+    			workroom.getSkills()
+    			.stream()
+    			.map(el->el.getId())
+    			.collect(Collectors.toList())
+    		));
+    }
+    
     /**
      * 新增工作室
      */
     @Transactional
     public Workroom add(Workroom workroom) {
+    	toPerstist(workroom);
         return workroomRepository.save(workroom);
     }
 
@@ -28,6 +74,7 @@ public class WorkroomService {
      */
     @Transactional
     public Workroom update(Workroom workroom) {
+    	toPerstist(workroom);
         return workroomRepository.save(workroom);
     }
 
