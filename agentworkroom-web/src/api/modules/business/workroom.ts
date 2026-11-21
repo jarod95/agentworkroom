@@ -31,6 +31,8 @@ export interface WorkroomRecord {
   name: string
   /** 工作区ID */
   workspaceId: number
+  /** 负责人ID */
+  managerId: number
   /** 文件目录 */
   filePath: string
   /** 介绍 */
@@ -50,6 +52,7 @@ export interface WorkroomDTO {
   id?: number
   name: string
   workspaceId: number
+  managerId: number
   filePath: string
   descript?: string
   employes?: WorkroomEmployeeRef[]

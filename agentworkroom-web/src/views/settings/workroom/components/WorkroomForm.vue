@@ -35,6 +35,22 @@
         </el-select>
       </el-form-item>
 
+      <el-form-item label="负责人" prop="managerId">
+        <el-select
+          v-model="formData.managerId"
+          placeholder="请选择负责人"
+          clearable
+          style="width: 100%"
+        >
+          <el-option
+            v-for="emp in employeeOptions"
+            :key="emp.id"
+            :label="emp.name"
+            :value="emp.id"
+          />
+        </el-select>
+      </el-form-item>
+
       <el-form-item label="文件目录" prop="filePath">
         <el-input
           v-model="formData.filePath"
@@ -58,7 +74,7 @@
         <el-select
           v-model="formData.employes"
           multiple
-          placeholder="请选择员工（必选）"
+          placeholder="请选择员工"
           clearable
           style="width: 100%"
         >
@@ -75,7 +91,7 @@
         <el-select
           v-model="formData.knowledges"
           multiple
-          placeholder="请选择知识库（可选）"
+          placeholder="请选择知识库"
           clearable
           style="width: 100%"
         >
@@ -92,7 +108,7 @@
         <el-select
           v-model="formData.mcps"
           multiple
-          placeholder="请选择MCP（可选）"
+          placeholder="请选择MCP"
           clearable
           style="width: 100%"
         >
@@ -109,7 +125,7 @@
         <el-select
           v-model="formData.skills"
           multiple
-          placeholder="请选择技能（可选）"
+          placeholder="请选择技能"
           clearable
           style="width: 100%"
         >
@@ -200,7 +216,8 @@ const fetchOptions = async () => {
 // ─── 表单数据 ───
 const formData = reactive<WorkroomDTO>({
   name: '',
-  workspaceId: 0,
+  workspaceId: null,
+  managerId: null,
   filePath: '',
   descript: '',
   employes: [],
@@ -217,15 +234,15 @@ const formRules = {
   workspaceId: [
     { required: true, message: '请选择工作区', trigger: 'change' },
   ],
+  managerId: [
+    { required: true, message: '请选择负责人', trigger: 'change' },
+  ],
   filePath: [
     { required: true, message: '请输入文件目录', trigger: 'blur' },
     { min: 1, max: 100, message: '长度在 1 到 100 个字符', trigger: 'blur' },
   ],
   descript: [
     { max: 200, message: '长度不能超过 200 个字符', trigger: 'blur' },
-  ],
-  employes: [
-    { required: true, type: 'array', min: 1, message: '请至少选择一名员工', trigger: 'change' },
   ],
 }
 
@@ -239,6 +256,7 @@ watch(
           id: props.data.id,
           name: props.data.name,
           workspaceId: props.data.workspaceId,
+          managerId: props.data.managerId,
           filePath: props.data.filePath,
           descript: props.data.descript ?? '',
           employes: props.data.employes ?? [],
@@ -250,7 +268,8 @@ watch(
         Object.assign(formData, {
           id: undefined,
           name: '',
-          workspaceId: 0,
+          workspaceId: null,
+          managerId: null,
           filePath: '',
           descript: '',
           employes: [],

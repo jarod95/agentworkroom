@@ -11,6 +11,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
@@ -47,6 +48,14 @@ public class Workroom {
     @Column(name = "workspace_id", nullable = false)
     private Long workspaceId;
     
+    /** 
+     * 负责人
+     * 
+     * 选择框 数据从EmployeeControll findAll 获取
+     *  */
+    @Column(name = "manager‌_id", nullable = false)
+    private Long manager‌Id;
+    
     /** 文件目录 */
     @Column(name="file_path", nullable = false, unique=true, length = 100)
     private String filePath;
@@ -60,51 +69,51 @@ public class Workroom {
     private String descript;
     
     /**
-     * 员工
-     * 必选
+     * 团队
+     * 可选
      */
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JoinTable(
         name = "system_workroom_employee",          // 中间表名
         joinColumns = @JoinColumn(name = "workroom_id"),      // 当前方（一）外键
         inverseJoinColumns = @JoinColumn(name = "employee_id") // 对方（多）外键
     )
-    private List<Employee> employes = null;
+    private List<Employee> employes = new ArrayList<>();
     
     /**
      * 知识库
      * 可选
      */
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JoinTable(
         name = "system_workroom_knowledge",          // 中间表名
         joinColumns = @JoinColumn(name = "workroom_id"),      // 当前方（一）外键
         inverseJoinColumns = @JoinColumn(name = "knowledge_id") // 对方（多）外键
     )
-    private List<Knowledge> knowledges = null;
+    private List<Knowledge> knowledges = new ArrayList<>();
 
 
     /**
      * MCP
      * 可选
      */
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JoinTable(
         name = "system_workroom_mcp",          // 中间表名
         joinColumns = @JoinColumn(name = "workroom_id"),      // 当前方（一）外键
         inverseJoinColumns = @JoinColumn(name = "mcp_id") // 对方（多）外键
     )
-    private List<Mcp> mcps = null;
+    private List<Mcp> mcps = new ArrayList<>();
 
     /**
      * 知识库
      * 可选
      */
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JoinTable(
         name = "system_workroom_skill",          // 中间表名
         joinColumns = @JoinColumn(name = "workroom_id"),      // 当前方（一）外键
         inverseJoinColumns = @JoinColumn(name = "skill_id") // 对方（多）外键
     )
-    private List<Skill> skills = null;
+    private List<Skill> skills = new ArrayList<>();
 }

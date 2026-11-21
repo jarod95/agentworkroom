@@ -24,6 +24,11 @@
           {{ getWorkspaceName(row.workspaceId) }}
         </template>
       </el-table-column>
+      <el-table-column label="负责人" min-width="120">
+        <template #default="{ row }">
+          {{ getEmployeeName(row.managerId) }}
+        </template>
+      </el-table-column>
       <el-table-column prop="filePath" label="文件目录" min-width="160" show-overflow-tooltip />
       <el-table-column prop="descript" label="介绍" min-width="160" show-overflow-tooltip>
         <template #default="{ row }">
@@ -79,6 +84,8 @@ import { getWorkroomList, deleteWorkroom } from '@/api/modules/business/workroom
 import type { WorkroomRecord } from '@/api/modules/business/workroom'
 import { getWorkspaceList } from '@/api/modules/business/workspace'
 import type { WorkspaceRecord } from '@/api/modules/business/workspace'
+import { getEmployeeList } from '@/api/modules/business/employee'
+import type { EmployeeRecord } from '@/api/modules/business/employee'
 import WorkroomForm from './components/WorkroomForm.vue'
 
 // ─── 列表 ───
@@ -109,6 +116,20 @@ const getWorkspaceName = (id: number): string => {
   return workspaceNameMap.value[id] || String(id)
 }
 
+// ─── 员工名称映射 ───
+const employeeList = ref<EmployeeRecord[]>([])
+const employeeNameMap = computed<Record<number, string>>(() => {
+  const map: Record<number, string> = {}
+  employeeList.value.forEach((emp) => {
+    map[emp.id] = emp.name
+  })
+  return map
+})
+
+const getEmployeeName = (id: number): string => {
+  return employeeNameMap.value[id] || String(id)
+}
+
 const getNames = (list?: { name: string }[]): string => {
   if (!list || list.length === 0) return '-'
   return list.map((item) => item.name).join('、')
@@ -120,6 +141,15 @@ const fetchWorkspaceList = async () => {
     workspaceList.value = res.data ?? res ?? []
   } catch {
     workspaceList.value = []
+  }
+}
+
+const fetchEmployeeList = async () => {
+  try {
+    const res: any = await getEmployeeList()
+    employeeList.value = res.data ?? res ?? []
+  } catch {
+    employeeList.value = []
   }
 }
 
@@ -157,6 +187,7 @@ const handleDelete = (row: WorkroomRecord) => {
 onMounted(() => {
   fetchWorkroomList()
   fetchWorkspaceList()
+  fetchEmployeeList()
 })
 </script>
 

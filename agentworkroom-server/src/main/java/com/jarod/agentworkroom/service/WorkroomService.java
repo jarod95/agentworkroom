@@ -36,7 +36,10 @@ public class WorkroomService {
      */
     @Transactional
     public void deleteById(Long id) {
-        workroomRepository.deleteById(id);
+    	Workroom workroom=this.findById(id);
+    	if (workroom!=null) {
+    		workroomRepository.delete(workroom);
+    	}
     }
 
     /**
