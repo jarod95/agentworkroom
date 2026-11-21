@@ -1,0 +1,46 @@
+@use './variables' as *;
+
+// 全局覆盖 ElementPlus 默认样式
+
+// 弹窗
+.el-dialog__header {
+  border-bottom: 1px solid $color-border-lighter;
+  margin-right: 0 !important;
+  padding: $spacing-md $spacing-lg;
+}
+
+.el-dialog__body {
+  padding: $spacing-lg;
+}
+
+.el-dialog__footer {
+  border-top: 1px solid $color-border-lighter;
+  padding: $spacing-sm $spacing-lg;
+}
+
+// 表格
+.el-table {
+  --el-table-border-color: #{$color-border-lighter};
+
+  th.el-table__cell {
+    background-color: #fafafa;
+    color: $color-text-primary;
+    font-weight: 600;
+  }
+}
+
+// 分页
+.el-pagination {
+  margin-top: $spacing-md;
+  justify-content: flex-end;
+}
+
+// 表单
+.el-form-item__label {
+  font-weight: 500;
+}
+
+// 按钮间距
+.el-button + .el-button {
+  margin-left: $spacing-sm;
+}

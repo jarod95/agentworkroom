@@ -1,0 +1,83 @@
+import request from '@/api'
+
+/** 员工（简略） */
+export interface WorkroomEmployeeRef {
+  id: number
+  name: string
+}
+
+/** 知识库（简略） */
+export interface WorkroomKnowledgeRef {
+  id: number
+  name: string
+}
+
+/** MCP（简略） */
+export interface WorkroomMcpRef {
+  id: number
+  name: string
+}
+
+/** 技能（简略） */
+export interface WorkroomSkillRef {
+  id: number
+  name: string
+}
+
+/** 工作室记录 */
+export interface WorkroomRecord {
+  id: number
+  /** 名称 */
+  name: string
+  /** 工作区ID */
+  workspaceId: number
+  /** 文件目录 */
+  filePath: string
+  /** 介绍 */
+  descript?: string
+  /** 员工（必选） */
+  employes?: WorkroomEmployeeRef[]
+  /** 知识库（可选） */
+  knowledges?: WorkroomKnowledgeRef[]
+  /** MCP（可选） */
+  mcps?: WorkroomMcpRef[]
+  /** 技能（可选） */
+  skills?: WorkroomSkillRef[]
+}
+
+/** 工作室 DTO */
+export interface WorkroomDTO {
+  id?: number
+  name: string
+  workspaceId: number
+  filePath: string
+  descript?: string
+  employes?: WorkroomEmployeeRef[]
+  knowledges?: WorkroomKnowledgeRef[]
+  mcps?: WorkroomMcpRef[]
+  skills?: WorkroomSkillRef[]
+}
+
+/** 查询所有工作室 */
+export const getWorkroomList = () =>
+  request.get('/workroom')
+
+/** 根据ID查询工作室 */
+export const getWorkroomById = (id: number) =>
+  request.get(`/workroom/${id}`)
+
+/** 根据工作区ID查询工作室 */
+export const getWorkroomByWorkspaceId = (workspaceId: number) =>
+  request.get(`/workroom/by-workspace/${workspaceId}`)
+
+/** 新增工作室 */
+export const addWorkroom = (data: WorkroomDTO) =>
+  request.post('/workroom', data)
+
+/** 修改工作室 */
+export const updateWorkroom = (data: WorkroomDTO) =>
+  request.put('/workroom', data)
+
+/** 删除工作室 */
+export const deleteWorkroom = (id: number) =>
+  request.delete(`/workroom/${id}`)
