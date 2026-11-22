@@ -31,6 +31,35 @@
         <el-icon><Plus /></el-icon>
         <span>新增对话</span>
       </el-button>
+
+      <!-- 对话列表 -->
+      <div v-if="appStore.currentMode === WorkMode.CHAT" class="sidebar__chat-list">
+        <div class="sidebar__chat-list-label">历史对话</div>
+        <div v-loading="chatListLoading" class="sidebar__chat-list-body">
+          <div
+            v-for="item in chatList"
+            :key="item.id"
+            class="sidebar__chat-item"
+            :class="{ 'sidebar__chat-item--active': isActiveChat(item.id) }"
+            @click="handleChatClick(item)"
+          >
+            <el-icon class="sidebar__chat-item-icon"><ChatLineRound /></el-icon>
+            <span class="sidebar__chat-item-name">{{ item.name }}</span>
+          </div>
+          <div v-if="!chatListLoading && chatList.length === 0" class="sidebar__chat-empty">
+            暂无对话
+          </div>
+        </div>
+        <el-button
+          v-if="showLoadAll"
+          class="sidebar__load-all-btn"
+          text
+          :loading="loadAllLoading"
+          @click="handleLoadAll"
+        >
+          加载所有
+        </el-button>
+      </div>
     </div>
 
     <!-- 底部设置 -->
@@ -44,22 +73,80 @@
 </template>
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
-import { ChatDotRound, Briefcase, Setting, Plus } from '@element-plus/icons-vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ChatDotRound, Briefcase, Setting, Plus, ChatLineRound } from '@element-plus/icons-vue'
+import { bus } from '@/utils/bus'
 import { useAppStore, WorkMode } from '@/store/modules/app'
+import { getAgentChatTop10, getAgentChatList } from '@/api/modules/business/agent-chat'
+import type { AgentChatRecord } from '@/api/modules/business/agent-chat'
 import Logo from './Logo.vue'
 
+const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
 
+// ─── 对话列表 ───
+const chatList = ref<AgentChatRecord[]>([])
+const chatListLoading = ref(false)
+const loadAllLoading = ref(false)
+/** 是否已加载全部对话 */
+const loadedAll = ref(false)
+
+/** 返回数据数量 >= 10 时显示"加载所有"按钮 */
+const showLoadAll = computed(() => !loadedAll.value && chatList.value.length >= 10)
+
+const fetchTop10 = async () => {
+  chatListLoading.value = true
+  try {
+    const res: any = await getAgentChatTop10()
+    chatList.value = res.data ?? res ?? []
+  } finally {
+    chatListLoading.value = false
+  }
+}
+
+const handleLoadAll = async () => {
+  loadAllLoading.value = true
+  try {
+    const res: any = await getAgentChatList()
+    chatList.value = res.data ?? res ?? []
+    loadedAll.value = true
+  } finally {
+    loadAllLoading.value = false
+  }
+}
+
+const reloadChat = () => {
+  if (loadedAll.value == true) {
+    handleLoadAll()
+  } else {
+    fetchTop10()
+  }
+}
+
+const isActiveChat = (id: number) => {
+  const currentId = Number(route.params.agentChatId)
+  return !Number.isNaN(currentId) && currentId === id
+}
+
+const handleChatClick = (item: AgentChatRecord) => {
+  router.push(`/agent-chat/${item.id}`)
+}
 
 const handleNewChat = () => {
-  router.push('/agent-chat/')
+  router.push('/agent-chat/_')
 }
 
 const handleSettings = () => {
   router.push('/settings')
 }
+
+onMounted(() => {
+  fetchTop10()
+  bus.on('agent-chat:delete', reloadChat)
+  bus.on('agent-chat:add', reloadChat)
+})
 </script>
 
 <style lang="scss" scoped>
@@ -76,6 +163,7 @@ const handleSettings = () => {
   &__mode {
     flex: 1;
     padding: $spacing-lg $spacing-md;
+    overflow-y: auto;
 
     &-label {
       margin-bottom: $spacing-sm;
@@ -107,6 +195,65 @@ const handleSettings = () => {
     width: 100%;
     margin-top: $spacing-md;
     border-radius: $border-radius-md;
+  }
+
+  &__chat-list {
+    margin-top: $spacing-md;
+
+    &-label {
+      margin-bottom: $spacing-sm;
+      font-size: $font-size-xs;
+      color: $color-text-secondary;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    &-body {
+      min-height: 40px;
+    }
+  }
+
+  &__chat-item {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    padding: $spacing-sm;
+    margin-bottom: $spacing-xs;
+    border-radius: $border-radius-md;
+    cursor: pointer;
+    color: $color-text-regular;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: $color-bg-hover;
+    }
+
+    &--active {
+      background-color: $color-bg-hover;
+      color: $color-primary;
+    }
+
+    &-icon {
+      flex-shrink: 0;
+      font-size: $font-size-sm;
+    }
+
+    &-name {
+      @include text-ellipsis;
+    }
+  }
+
+  &__chat-empty {
+    padding: $spacing-sm;
+    font-size: $font-size-xs;
+    color: $color-text-placeholder;
+    text-align: center;
+  }
+
+  &__load-all-btn {
+    width: 100%;
+    margin-top: $spacing-xs;
+    color: $color-primary;
   }
 
   &__footer {

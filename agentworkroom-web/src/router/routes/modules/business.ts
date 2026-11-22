@@ -15,12 +15,6 @@ const businessRoutes: RouteRecordRaw[] = [
         meta: { title: '欢迎', icon: 'HomeFilled' },
       },
       {
-        path: 'agent-chat',
-        name: 'AgentChat',
-        component: () => import('@/views/business/agent-chat/index.vue'),
-        meta: { title: '对话', icon: 'ChatDotRound' },
-      },
-      {
         path: 'agent-chat/:agentChatId',
         name: 'AgentChat',
         component: () => import('@/views/business/agent-chat/index.vue'),

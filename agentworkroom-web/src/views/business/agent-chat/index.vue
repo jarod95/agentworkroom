@@ -137,6 +137,8 @@ import { ref, computed, nextTick, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, Delete, User, Cpu, ChatDotRound, Promotion } from '@element-plus/icons-vue'
+import { bus } from '@/utils/bus'
+
 import {
   getAgentChatById,
   getAgentChatContents,
@@ -316,6 +318,7 @@ const handleConfirmModel = async () => {
     modelDialogVisible.value = false
     scrollToBottom()
 
+    bus.emit('agent-chat:add')
     router.replace(`/agent-chat/${chat.id}`)
   } finally {
     sending.value = false
@@ -332,6 +335,7 @@ const handleDelete = async () => {
   })
   await deleteAgentChat(currentChatId.value)
   ElMessage.success('删除成功')
+  bus.emit('agent-chat:delete')
   router.push('/welcome')
 }
 
