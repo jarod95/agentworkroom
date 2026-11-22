@@ -17,6 +17,9 @@ import jakarta.persistence.Column;
 @Table(name = "system_agent_chat_content")
 @Data
 public class AgentChatContent {
+	public final static String ROLE_USER="user";
+	public final static String ROLE_SYSTEM="system";
+	public final static String ROLE_ASSISTANT="assistant";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,7 +29,11 @@ public class AgentChatContent {
     @Column(name = "agent_chat_id", nullable = false)
     private Long agentChatId;
     
-    /** 名称 */
+    /** 
+     * 校色
+     * 
+     * system（系统）、user（用户）、assistant（助手）
+     *  */
     @Column(nullable = false, length = 60)
     private String role;
     
@@ -41,4 +48,8 @@ public class AgentChatContent {
     
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
+    
+    /** 智能体聊天回复ID */
+    @Column(name = "answer_agent_chat_content_id")
+    private Long answerAgentChatContentId;
 }

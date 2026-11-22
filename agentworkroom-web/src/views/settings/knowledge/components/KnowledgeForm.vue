@@ -28,7 +28,7 @@
           style="width: 100%"
         >
           <el-option
-            v-for="item in llmModelOptions"
+            v-for="item in llmModelOptions.filter(el=>el.embeddingSupported)"
             :key="item.id"
             :label="item.modelId"
             :value="item.id"

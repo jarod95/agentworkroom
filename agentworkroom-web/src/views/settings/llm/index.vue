@@ -95,12 +95,12 @@
               {{ formatNumber(row.defaultTopP) }}
             </template>
           </el-table-column>
-          <!-- el-table-column prop="contextWindow" label="上下文窗口" width="120" align="center">
+          <el-table-column prop="contextWindow" label="上下文窗口" width="120" align="center">
             <template #default="{ row }">
               {{ formatNumber(row.contextWindow) }}
             </template>
           </el-table-column>
-          <el-table-column prop="maxOutputTokens" label="最大输出" width="110" align="center">
+          <!-- el-table-column prop="maxOutputTokens" label="最大输出" width="110" align="center">
             <template #default="{ row }">
               {{ formatNumber(row.maxOutputTokens) }}
             </template>

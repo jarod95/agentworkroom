@@ -1,12 +1,15 @@
 package com.jarod.agentworkroom.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.jarod.agentworkroom.model.AgentChat;
+import com.jarod.agentworkroom.model.AgentChatContent;
 import com.jarod.agentworkroom.repository.AgentChatRepository;
 
 @Service
@@ -22,7 +25,25 @@ public class AgentChatService {
      */
     @Transactional
     public AgentChat add(AgentChat agentChat) {
-        return agentChatRepository.save(agentChat);
+    	String content=agentChat.getName();
+    	if (StringUtils.isBlank(content)) {
+    		content=".";
+    	}
+    	if (content.length()>60) {
+    		agentChat.setName(content.substring(0, 60));
+    	}
+    	agentChat.setCreatedAt(LocalDateTime.now());
+    	agentChat = agentChatRepository.save(agentChat);
+    	
+    	AgentChatContent agentChatConent=new AgentChatContent();
+    	agentChatConent.setRole(AgentChatContent.ROLE_USER);
+    	agentChatConent.setCreatedAt(agentChat.getCreatedAt());
+    	agentChatConent.setAgentChatId(agentChat.getId());
+    	agentChatConent.setContent(content);
+    	agentChatConent.setUserId("0");
+    	
+    	agentChatContentService.add(agentChatConent);
+    	return agentChat;
     }
 
     /**

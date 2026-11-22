@@ -11,10 +11,10 @@
       :rules="formRules"
       label-width="140px"
     >
-      <el-form-item label="模型ID" prop="modelId">
+      <el-form-item label="模型名" prop="modelId">
         <el-input
           v-model="formData.modelId"
-          placeholder="如 gpt-4o, qwen-max, claude-3.5-sonnet"
+          placeholder="如 qwen3.8:27b"
           clearable
         />
       </el-form-item>
