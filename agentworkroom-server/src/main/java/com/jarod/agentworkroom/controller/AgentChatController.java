@@ -53,4 +53,11 @@ public class AgentChatController {
     public Object findAll() {
         return agentChatService.findAll();
     }
+    /**
+     * 查询10个智能体聊天
+     */
+    @GetMapping("/top10")
+    public Object findTop10() {
+        return agentChatService.findTop10();
+    }
 }

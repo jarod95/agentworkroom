@@ -2,7 +2,12 @@
   <div class="settings-page">
     <!-- 左侧设置选项列表 -->
     <div class="settings-page__sidebar">
-      <div class="settings-page__sidebar-title">设置</div>
+      <div class="settings-page__sidebar-title">
+        <el-button text @click="handleBack">
+          <el-icon><ArrowLeft /></el-icon>
+        </el-button>
+        设置
+      </div>
       <div class="settings-page__menu">
         <div
           v-for="item in menuItems"
@@ -35,6 +40,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import {
   Cpu,
   Connection,
@@ -51,6 +57,8 @@ import KnowledgeSettings from './knowledge/index.vue'
 import WorkspaceSettings from './workspace/index.vue'
 import EmployeeSettings from './employee/index.vue'
 import WorkroomSettings from './workroom/index.vue'
+
+const router = useRouter()
 
 interface MenuItem {
   key: string
@@ -76,6 +84,11 @@ const activeLabel = computed(() => {
 
 const handleMenuClick = (item: MenuItem) => {
   activeKey.value = item.key
+}
+
+// ─── 返回 ───
+const handleBack = () => {
+  router.push('/welcome')
 }
 </script>
 

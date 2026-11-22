@@ -1,54 +1,593 @@
 <template>
-  <div class="agent-chat-page">
-    <div class="agent-chat-page__header">
-      <h2 class="agent-chat-page__title">
-        <el-icon><ChatDotRound /></el-icon>
-        <span>智能对话</span>
-      </h2>
-      <el-button type="primary" @click="handleNewChat">
-        <el-icon><Plus /></el-icon>
-        <span>新建对话</span>
-      </el-button>
+  <div class="chat-detail">
+    <!-- 顶部：标题 + 模型名称 + 删除按钮 -->
+    <div class="chat-detail__header">
+      <div class="chat-detail__header-left">
+        <el-button text @click="handleBack">
+          <el-icon><ArrowLeft /></el-icon>
+        </el-button>
+      </div>
+      <div class="chat-detail__header-center">
+        <span class="chat-detail__title">{{ chatTitle }}</span>
+        <el-tag v-if="modelName" size="small" type="info" class="chat-detail__model-tag">
+          {{ modelName }}
+        </el-tag>
+      </div>
+      <div class="chat-detail__header-right">
+        <el-button
+          v-if="currentChatId"
+          text
+          type="danger"
+          @click="handleDelete"
+        >
+          <el-icon><Delete /></el-icon>
+        </el-button>
+      </div>
     </div>
 
-    <div class="agent-chat-page__body">
-      <el-empty description="暂无对话记录，点击「新建对话」开始交流" :image-size="120" />
+    <!-- 中部：聊天内容 -->
+    <div ref="messagesRef" class="chat-detail__messages" v-loading="loading">
+      <div
+        v-for="msg in messages"
+        :key="msg.id"
+        class="chat-detail__msg"
+        :class="`chat-detail__msg--${msg.role}`"
+      >
+        <!-- 用户消息（右侧） -->
+        <template v-if="msg.role === 'user'">
+          <div class="chat-detail__msg-avatar chat-detail__msg-avatar--user">
+            <el-icon :size="18"><User /></el-icon>
+          </div>
+          <div class="chat-detail__msg-bubble chat-detail__msg-bubble--user">
+            <div class="chat-detail__msg-content">{{ msg.content }}</div>
+          </div>
+        </template>
+
+        <!-- 助手消息（左侧） -->
+        <template v-else>
+          <div class="chat-detail__msg-bubble chat-detail__msg-bubble--assistant">
+            <div class="chat-detail__msg-content">{{ msg.content }}</div>
+          </div>
+          <div class="chat-detail__msg-avatar chat-detail__msg-avatar--assistant">
+            <el-icon :size="18"><Cpu /></el-icon>
+          </div>
+        </template>
+      </div>
+
+      <!-- 空状态 -->
+      <div v-if="!loading && messages.length === 0" class="chat-detail__empty">
+        <el-icon :size="48" color="#c0c4cc"><ChatDotRound /></el-icon>
+        <p>输入消息开始对话</p>
+      </div>
     </div>
+
+    <!-- 底部：输入区域 -->
+    <div class="chat-detail__input-area">
+      <div class="chat-detail__input-wrapper">
+        <el-input
+          ref="inputRef"
+          v-model="inputText"
+          type="textarea"
+          :rows="3"
+          resize="none"
+          placeholder="输入消息，按 Ctrl+Enter 发送"
+          @keydown="handleKeydown"
+        />
+        <div class="chat-detail__input-actions">
+          <span class="chat-detail__input-hint">Ctrl + Enter 发送</span>
+          <el-button
+            type="primary"
+            :disabled="!canSend"
+            :loading="sending"
+            @click="handleSend"
+          >
+            <el-icon><Promotion /></el-icon>
+            <span>发送</span>
+          </el-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模型选择弹窗 -->
+    <el-dialog
+      v-model="modelDialogVisible"
+      title="选择对话模型"
+      width="520px"
+      :close-on-click-modal="false"
+      destroy-on-close
+    >
+      <div class="model-select" v-loading="modelLoading">
+        <div
+          v-for="provider in providerList"
+          :key="provider.id"
+          class="model-select__group"
+        >
+          <div class="model-select__group-title">{{ provider.name }}</div>
+          <div class="model-select__group-list">
+            <div
+              v-for="model in provider.models"
+              :key="model.id"
+              class="model-select__item"
+              :class="{ 'model-select__item--active': selectedModelId === model.id }"
+              @click="selectedModelId = model.id"
+            >
+              <div class="model-select__item-name">{{ model.modelId }}</div>
+              <div class="model-select__item-meta">
+                <span v-if="model.contextWindow">{{ formatTokens(model.contextWindow) }} 上下文</span>
+                <el-tag v-if="model.thinkingSupported" size="small" type="warning">思考</el-tag>
+                <el-tag v-if="model.visionSupported" size="small" type="success">视觉</el-tag>
+              </div>
+            </div>
+          </div>
+        </div>
+        <el-empty v-if="!modelLoading && providerList.length === 0" description="暂无可用模型，请先在设置中添加" :image-size="80" />
+      </div>
+      <template #footer>
+        <el-button @click="modelDialogVisible = false">取消</el-button>
+        <el-button type="primary" :disabled="!selectedModelId" :loading="sending" @click="handleConfirmModel">
+          确认发送
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ElMessage } from 'element-plus'
-import { ChatDotRound, Plus } from '@element-plus/icons-vue'
+import { ref, computed, nextTick, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { ArrowLeft, Delete, User, Cpu, ChatDotRound, Promotion } from '@element-plus/icons-vue'
+import {
+  getAgentChatById,
+  getAgentChatContents,
+  addAgentChat,
+  deleteAgentChat,
+  addAgentChatContent,
+} from '@/api/modules/business/agent-chat'
+import type { AgentChatRecord, AgentChatContentRecord } from '@/api/modules/business/agent-chat'
+import { getLlmList, getLlmModelById, getLlmModelListByLlmId } from '@/api/modules/business/llm'
+import type { LlmRecord, LlmModelRecord } from '@/api/modules/business/llm'
 
-const handleNewChat = () => {
-  ElMessage.info('新建对话功能开发中')
+const route = useRoute()
+const router = useRouter()
+
+// ─── 状态 ───
+const loading = ref(false)
+const sending = ref(false)
+const inputText = ref('')
+const inputRef = ref()
+const messagesRef = ref<HTMLElement>()
+const messages = ref<AgentChatContentRecord[]>([])
+const chatTitle = ref('新对话')
+const modelName = ref('')
+const currentChatId = ref<number | null>(null)
+
+// 模型选择
+const modelDialogVisible = ref(false)
+const modelLoading = ref(false)
+const selectedModelId = ref<number | null>(null)
+const providerList = ref<(LlmRecord & { models: LlmModelRecord[] })[]>([])
+const pendingMessage = ref('')
+
+// ─── 计算属性 ───
+const canSend = computed(() => inputText.value.trim().length > 0 && !sending.value)
+
+// ─── 路由参数 ───
+const routeAgentChatId = computed(() => {
+  const id = route.params.agentChatId
+  if (id && id !== 'new') {
+    return Number(id)
+  }
+  return null
+})
+
+// ─── 加载对话 ───
+const loadChat = async (chatId: number) => {
+  loading.value = true
+  try {
+    const [chatRes, contentsRes]: any[] = await Promise.all([
+      getAgentChatById(chatId),
+      getAgentChatContents(chatId),
+    ])
+
+    const chat: AgentChatRecord = chatRes.data ?? chatRes
+    const contents: AgentChatContentRecord[] = contentsRes.data ?? contentsRes ?? []
+
+    currentChatId.value = chat.id
+    chatTitle.value = chat.name
+    messages.value = contents
+
+    if (chat.llmModelId) {
+      const modelRes: any = await getLlmModelById(chat.llmModelId)
+      const model = modelRes.data ?? modelRes
+      if (model) {
+        modelName.value = model.modelId
+      }
+    }
+
+    scrollToBottom()
+  } finally {
+    loading.value = false
+  }
 }
+
+// ─── 发送消息 ───
+const handleSend = async () => {
+  const text = inputText.value.trim()
+  if (!text) return
+
+  if (currentChatId.value) {
+    await doSend(text)
+    return
+  }
+
+  pendingMessage.value = text
+  await openModelDialog()
+}
+
+const doSend = async (text: string) => {
+  if (!currentChatId.value) return
+  sending.value = true
+  try {
+    await addAgentChatContent({
+      agentChatId: currentChatId.value,
+      role: 'user',
+      content: text,
+      userId: '0',
+    })
+
+    const userMsg: AgentChatContentRecord = {
+      id: Date.now(),
+      agentChatId: currentChatId.value,
+      role: 'user',
+      userId: '0',
+      content: text,
+      createdAt: new Date().toISOString(),
+    }
+    messages.value.push(userMsg)
+    inputText.value = ''
+    scrollToBottom()
+
+    await nextTick()
+    const contentsRes: any = await getAgentChatContents(currentChatId.value)
+    const contents: AgentChatContentRecord[] = contentsRes.data ?? contentsRes ?? []
+    messages.value = contents
+    scrollToBottom()
+  } finally {
+    sending.value = false
+  }
+}
+
+// ─── 模型选择 ───
+const openModelDialog = async () => {
+  modelDialogVisible.value = true
+  modelLoading.value = true
+  selectedModelId.value = null
+  try {
+    const llmRes: any = await getLlmList()
+    const llms: LlmRecord[] = llmRes.data ?? llmRes ?? []
+
+    const list: (LlmRecord & { models: LlmModelRecord[] })[] = []
+    for (const llm of llms) {
+      const modelsRes: any = await getLlmModelListByLlmId(llm.id)
+      const models: LlmModelRecord[] = modelsRes.data ?? modelsRes ?? []
+      if (models.length > 0) {
+        list.push({ ...llm, models })
+      }
+    }
+    providerList.value = list
+  } finally {
+    modelLoading.value = false
+  }
+}
+
+const findModelName = (id: number | null): string => {
+  if (!id) return ''
+  for (const p of providerList.value) {
+    for (const m of p.models) {
+      if (m.id === id) return m.modelId
+    }
+  }
+  return ''
+}
+
+const handleConfirmModel = async () => {
+  if (!selectedModelId.value) return
+  const text = pendingMessage.value
+  if (!text) return
+
+  sending.value = true
+  try {
+    const chatRes: any = await addAgentChat({
+      name: text,
+      llmModelId: selectedModelId.value,
+    })
+    const chat: AgentChatRecord = chatRes.data ?? chatRes
+
+    currentChatId.value = chat.id
+    chatTitle.value = chat.name
+    modelName.value = findModelName(selectedModelId.value)
+
+    const contentsRes: any = await getAgentChatContents(chat.id)
+    const contents: AgentChatContentRecord[] = contentsRes.data ?? contentsRes ?? []
+    messages.value = contents
+
+    inputText.value = ''
+    modelDialogVisible.value = false
+    scrollToBottom()
+
+    router.replace(`/agent-chat/${chat.id}`)
+  } finally {
+    sending.value = false
+  }
+}
+
+// ─── 删除对话 ───
+const handleDelete = async () => {
+  if (!currentChatId.value) return
+  await ElMessageBox.confirm('确定删除该对话吗？删除后不可恢复。', '提示', {
+    type: 'warning',
+    confirmButtonText: '删除',
+    cancelButtonText: '取消',
+  })
+  await deleteAgentChat(currentChatId.value)
+  ElMessage.success('删除成功')
+  router.push('/welcome')
+}
+
+// ─── 返回 ───
+const handleBack = () => {
+  router.push('/welcome')
+}
+
+// ─── 键盘事件 ───
+const handleKeydown = (e: Event | KeyboardEvent) => {
+  const ke = e as KeyboardEvent
+  if (ke.key === 'Enter' && (ke.ctrlKey || ke.metaKey)) {
+    ke.preventDefault()
+    handleSend()
+  }
+}
+
+// ─── 滚动到底部 ───
+const scrollToBottom = () => {
+  nextTick(() => {
+    if (messagesRef.value) {
+      messagesRef.value.scrollTop = messagesRef.value.scrollHeight
+    }
+  })
+}
+
+// ─── 工具方法 ───
+const formatTokens = (val: number): string => {
+  if (val >= 1000000) return `${(val / 1000000).toFixed(1)}M`
+  if (val >= 1000) return `${(val / 1000).toFixed(0)}K`
+  return String(val)
+}
+
+// ─── 初始化 ───
+onMounted(() => {
+  const chatId = routeAgentChatId.value
+  if (chatId) {
+    loadChat(chatId)
+  }
+})
 </script>
 
 <style lang="scss" scoped>
-.agent-chat-page {
-  padding: $spacing-lg;
+.chat-detail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: $color-bg-page;
 
+  // ─── 顶部 ───
   &__header {
     @include flex-between;
-    margin-bottom: $spacing-lg;
+    flex-shrink: 0;
+    height: 56px;
+    padding: 0 $spacing-lg;
+    background: $color-bg-container;
+    border-bottom: 1px solid $color-border-lighter;
+    box-shadow: $shadow-sm;
+    z-index: 10;
+  }
+
+  &__header-left,
+  &__header-right {
+    display: flex;
+    align-items: center;
+    min-width: 80px;
+  }
+
+  &__header-right {
+    justify-content: flex-end;
+  }
+
+  &__header-center {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    min-width: 0;
   }
 
   &__title {
-    display: flex;
-    gap: $spacing-sm;
-    align-items: center;
-    font-size: $font-size-xl;
+    font-size: $font-size-md;
     font-weight: 600;
+    color: $color-text-primary;
+    @include text-ellipsis;
+    max-width: 320px;
+  }
+
+  &__model-tag {
+    flex-shrink: 0;
+  }
+
+  // ─── 消息区域 ───
+  &__messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: $spacing-lg;
+    @include custom-scrollbar;
+  }
+
+  &__empty {
+    @include flex-center;
+    flex-direction: column;
+    gap: $spacing-md;
+    height: 100%;
+    color: $color-text-secondary;
+    font-size: $font-size-base;
+  }
+
+  // ─── 消息气泡 ───
+  &__msg {
+    display: flex;
+    align-items: flex-start;
+    gap: $spacing-md;
+    margin-bottom: $spacing-lg;
+
+    &--user {
+      flex-direction: row-reverse;
+    }
+  }
+
+  &__msg-avatar {
+    @include flex-center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+
+    &--user {
+      background: $color-primary;
+      color: #fff;
+    }
+
+    &--assistant {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+    }
+  }
+
+  &__msg-bubble {
+    max-width: 70%;
+    padding: $spacing-md $spacing-lg;
+    border-radius: $border-radius-lg;
+    line-height: 1.6;
+    word-break: break-word;
+    white-space: pre-wrap;
+
+    &--user {
+      background: $color-primary;
+      color: #fff;
+      border-top-right-radius: $border-radius-sm;
+    }
+
+    &--assistant {
+      background: $color-bg-container;
+      color: $color-text-primary;
+      border: 1px solid $color-border-lighter;
+      border-top-left-radius: $border-radius-sm;
+      box-shadow: $shadow-sm;
+    }
+  }
+
+  &__msg-content {
+    font-size: $font-size-base;
+    line-height: 1.7;
+  }
+
+  // ─── 输入区域 ───
+  &__input-area {
+    flex-shrink: 0;
+    padding: $spacing-md $spacing-lg $spacing-lg;
+    background: $color-bg-container;
+    border-top: 1px solid $color-border-lighter;
+  }
+
+  &__input-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  &__input-actions {
+    @include flex-between;
+    margin-top: $spacing-sm;
+  }
+
+  &__input-hint {
+    font-size: $font-size-xs;
+    color: $color-text-placeholder;
+  }
+
+  :deep(.el-textarea__inner) {
+    border-radius: $border-radius-lg;
+    font-size: $font-size-base;
+    min-height: 80px;
+  }
+}
+
+// ─── 模型选择弹窗 ───
+.model-select {
+  max-height: 400px;
+  overflow-y: auto;
+  @include custom-scrollbar;
+
+  &__group {
+    margin-bottom: $spacing-lg;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__group-title {
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $color-text-secondary;
+    margin-bottom: $spacing-sm;
+    padding-bottom: $spacing-xs;
+    border-bottom: 1px solid $color-border-lighter;
+  }
+
+  &__group-list {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+  }
+
+  &__item {
+    padding: $spacing-sm $spacing-md;
+    border-radius: $border-radius-md;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+
+    &:hover {
+      background: $color-bg-hover;
+    }
+
+    &--active {
+      background: rgba($color-primary, 0.06);
+      border-color: $color-primary;
+    }
+  }
+
+  &__item-name {
+    font-size: $font-size-base;
+    font-weight: 500;
     color: $color-text-primary;
   }
 
-  &__body {
-    min-height: 400px;
-    background: $color-bg-container;
-    border-radius: $border-radius-lg;
-    box-shadow: $shadow-sm;
+  &__item-meta {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    margin-top: 2px;
+    font-size: $font-size-xs;
+    color: $color-text-secondary;
   }
 }
 </style>

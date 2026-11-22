@@ -72,6 +72,10 @@ export const updateLlm = (data: LlmDTO) =>
 export const getLlmModelList = () =>
   request.get('/llm-model')
 
+/** 根据ID查询大模型 */
+export const getLlmModelById = (id: number) =>
+  request.get(`/llm-model/${id}`)
+
 /** 根据大模型供应商ID查询所有模型 */
 export const getLlmModelListByLlmId = (llmId: number) =>
   request.get(`/llm-model/by-llm/${llmId}`)

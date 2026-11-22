@@ -9,7 +9,6 @@
       <el-radio-group
         v-model="appStore.currentMode"
         class="sidebar__mode-group"
-        @change="handleModeChange"
       >
         <el-radio-button value="chat">
           <el-icon><ChatDotRound /></el-icon>
@@ -20,6 +19,18 @@
           <span>工作</span>
         </el-radio-button>
       </el-radio-group>
+
+      <!-- 新增对话按钮 -->
+      <el-button
+        v-if="appStore.currentMode === WorkMode.CHAT"
+        class="sidebar__new-chat-btn"
+        type="primary"
+        plain
+        @click="handleNewChat"
+      >
+        <el-icon><Plus /></el-icon>
+        <span>新增对话</span>
+      </el-button>
     </div>
 
     <!-- 底部设置 -->
@@ -34,20 +45,16 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { ChatDotRound, Briefcase, Setting } from '@element-plus/icons-vue'
+import { ChatDotRound, Briefcase, Setting, Plus } from '@element-plus/icons-vue'
 import { useAppStore, WorkMode } from '@/store/modules/app'
 import Logo from './Logo.vue'
 
 const router = useRouter()
 const appStore = useAppStore()
 
-const handleModeChange = (val: string | number | boolean | undefined) => {
-  const mode = val as WorkMode
-  if (mode === WorkMode.CHAT) {
-    router.push('/agent-chat')
-  } else if (mode === WorkMode.WORK) {
-    router.push('/workroom')
-  }
+
+const handleNewChat = () => {
+  router.push('/agent-chat/')
 }
 
 const handleSettings = () => {
@@ -94,6 +101,12 @@ const handleSettings = () => {
         }
       }
     }
+  }
+
+  &__new-chat-btn {
+    width: 100%;
+    margin-top: $spacing-md;
+    border-radius: $border-radius-md;
   }
 
   &__footer {

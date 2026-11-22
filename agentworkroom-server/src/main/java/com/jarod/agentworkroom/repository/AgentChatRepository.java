@@ -9,4 +9,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface AgentChatRepository extends JpaRepository<AgentChat, Long> {
 	public List<AgentChat> findAllByOrderByIdDesc();
+	public List<AgentChat> findTop10ByOrderByIdDesc();
 }

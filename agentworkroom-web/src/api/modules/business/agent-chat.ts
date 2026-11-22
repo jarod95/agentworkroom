@@ -1,37 +1,62 @@
 import request from '@/api'
-import type { PageResult, PageParams } from '@/api/types/global'
 
 /** 对话记录 */
 export interface AgentChatRecord {
   id: number
-  title: string
+  name: string
+  llmModelId: number
+  createdAt: string
+}
+
+/** 对话内容记录 */
+export interface AgentChatContentRecord {
+  id: number
+  agentChatId: number
+  role: 'user' | 'assistant' | 'system'
+  userId: string
   content: string
-  createTime: string
+  createdAt: string
+  answerAgentChatContentId?: number
 }
 
-/** 对话 DTO */
+/** 新增对话参数 */
 export interface AgentChatDTO {
-  id?: number
-  title: string
-  content?: string
+  name: string
+  llmModelId: number
 }
 
-/** 对话列表 */
-export const getAgentChatList = (params: PageParams & Partial<AgentChatDTO>) =>
-  request.get<PageResult<AgentChatRecord>>('/agent/chat/list', { params })
+/** 新增对话内容参数 */
+export interface AgentChatContentDTO {
+  agentChatId: number
+  role: string
+  content: string
+  userId?: string
+}
 
-/** 对话详情 */
-export const getAgentChatDetail = (id: number) =>
-  request.get<AgentChatRecord>(`/agent/chat/${id}`)
+/** 查询所有对话 */
+export const getAgentChatList = () =>
+  request.get('/agent-chat')
 
-/** 新增对话 */
+/** 查询最近10条对话 */
+export const getAgentChatTop10 = () =>
+  request.get('/agent-chat/top10')
+
+/** 根据ID查询对话 */
+export const getAgentChatById = (id: number) =>
+  request.get(`/agent-chat/${id}`)
+
+/** 新增对话（同时创建首条用户消息） */
 export const addAgentChat = (data: AgentChatDTO) =>
-  request.post('/agent/chat', data)
+  request.post('/agent-chat', data)
 
-/** 修改对话 */
-export const updateAgentChat = (data: AgentChatDTO) =>
-  request.put('/agent/chat', data)
+/** 删除对话（级联删除聊天内容） */
+export const deleteAgentChat = (id: number) =>
+  request.delete(`/agent-chat/${id}`)
 
-/** 删除对话 */
-export const deleteAgentChat = (ids: number[]) =>
-  request.delete(`/agent/chat/${ids.join(',')}`)
+/** 根据对话ID查询所有聊天内容 */
+export const getAgentChatContents = (agentChatId: number) =>
+  request.get(`/agent-chat-content/by-chat/${agentChatId}`)
+
+/** 新增聊天内容 */
+export const addAgentChatContent = (data: AgentChatContentDTO) =>
+  request.post('/agent-chat-content', data)

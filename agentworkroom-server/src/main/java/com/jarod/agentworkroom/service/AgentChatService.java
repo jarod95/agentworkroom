@@ -68,4 +68,13 @@ public class AgentChatService {
     public List<AgentChat> findAll() {
         return agentChatRepository.findAllByOrderByIdDesc();
     }
+
+    /**
+     * 查询前10条智能体聊天
+     */
+	public List<AgentChat> findTop10() {
+		return agentChatRepository.findTop10ByOrderByIdDesc();
+	}
+    
+    
 }
