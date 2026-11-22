@@ -8,6 +8,7 @@
         </el-button>
       </div>
       <div class="chat-detail__header-center">
+        <el-icon><ChatDotRound /></el-icon>
         <span class="chat-detail__title">{{ chatTitle }}</span>
         <el-tag v-if="modelName" size="small" type="info" class="chat-detail__model-tag">
           {{ modelName }}
@@ -133,7 +134,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, onMounted } from 'vue'
+import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, Delete, User, Cpu, ChatDotRound, Promotion } from '@element-plus/icons-vue'
@@ -168,6 +169,7 @@ const currentChatId = ref<number | null>(null)
 const modelDialogVisible = ref(false)
 const modelLoading = ref(false)
 const selectedModelId = ref<number | null>(null)
+const lastSelectedModelId = ref<number | null>(null)
 const providerList = ref<(LlmRecord & { models: LlmModelRecord[] })[]>([])
 const pendingMessage = ref('')
 
@@ -273,8 +275,10 @@ const openModelDialog = async () => {
     for (const llm of llms) {
       const modelsRes: any = await getLlmModelListByLlmId(llm.id)
       const models: LlmModelRecord[] = modelsRes.data ?? modelsRes ?? []
-      if (models.length > 0) {
-        list.push({ ...llm, models })
+      const fmodels: LlmModelRecord[] = models.filter(el => !el.embeddingSupported)
+      if (fmodels.length > 0) {
+        selectedModelId.value = lastSelectedModelId.value
+        list.push({ ...llm, models:fmodels })
       }
     }
     providerList.value = list
@@ -306,6 +310,7 @@ const handleConfirmModel = async () => {
     })
     const chat: AgentChatRecord = chatRes.data ?? chatRes
 
+    lastSelectedModelId.value = selectedModelId.value
     currentChatId.value = chat.id
     chatTitle.value = chat.name
     modelName.value = findModelName(selectedModelId.value)
@@ -368,6 +373,22 @@ const formatTokens = (val: number): string => {
   if (val >= 1000) return `${(val / 1000).toFixed(0)}K`
   return String(val)
 }
+
+
+// ─── 监听 params 变化 ───
+watch(() => route.params.agentChatId, (newId, oldId) => {
+  if (newId !== oldId) {
+    const id = Number(newId)
+    if (id) {
+      loadChat(id)
+    } else {
+      currentChatId.value = 0
+      chatTitle.value = '新对话'
+      modelName.value = ''
+      messages.value = []
+    }
+  }
+}, { immediate: true })
 
 // ─── 初始化 ───
 onMounted(() => {

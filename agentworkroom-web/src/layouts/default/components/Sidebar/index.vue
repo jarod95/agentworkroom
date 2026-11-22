@@ -1,40 +1,45 @@
 <template>
   <div class="sidebar">
-    <!-- 标题区域 -->
-    <Logo class="sidebar__logo" />
+    <!-- 上部固定区域 -->
+    <div class="sidebar__header">
+      <!-- 标题区域 -->
+      <Logo class="sidebar__header-logo" />
 
-    <!-- 模式切换 -->
+      <div class="sidebar__header__work">
+        <!-- 模式切换 -->
+        <div class="sidebar__header__work-label">工作模式</div>
+        <el-radio-group
+          v-model="appStore.currentMode"
+          class="sidebar__header__work-group"
+        >
+          <el-radio-button value="chat">
+            <el-icon><ChatDotRound /></el-icon>
+            <span>对话</span>
+          </el-radio-button>
+          <el-radio-button value="work">
+            <el-icon><Briefcase /></el-icon>
+            <span>工作</span>
+          </el-radio-button>
+        </el-radio-group>
+
+        <!-- 新增对话按钮 -->
+        <el-button
+          v-if="appStore.currentMode === WorkMode.CHAT"
+          class="sidebar__new-chat-btn"
+          type="primary"
+          plain
+          @click="handleNewChat"
+        >
+          <el-icon><Plus /></el-icon>
+          <span>新增对话</span>
+        </el-button>
+      </div>
+    </div>
+    <!-- 内容区域 -->
     <div class="sidebar__mode">
-      <div class="sidebar__mode-label">工作模式</div>
-      <el-radio-group
-        v-model="appStore.currentMode"
-        class="sidebar__mode-group"
-      >
-        <el-radio-button value="chat">
-          <el-icon><ChatDotRound /></el-icon>
-          <span>对话</span>
-        </el-radio-button>
-        <el-radio-button value="work">
-          <el-icon><Briefcase /></el-icon>
-          <span>工作</span>
-        </el-radio-button>
-      </el-radio-group>
-
-      <!-- 新增对话按钮 -->
-      <el-button
-        v-if="appStore.currentMode === WorkMode.CHAT"
-        class="sidebar__new-chat-btn"
-        type="primary"
-        plain
-        @click="handleNewChat"
-      >
-        <el-icon><Plus /></el-icon>
-        <span>新增对话</span>
-      </el-button>
-
       <!-- 对话列表 -->
       <div v-if="appStore.currentMode === WorkMode.CHAT" class="sidebar__chat-list">
-        <div class="sidebar__chat-list-label">历史对话</div>
+        <!-- div class="sidebar__chat-list-label">历史对话</div -->
         <div v-loading="chatListLoading" class="sidebar__chat-list-body">
           <div
             v-for="item in chatList"
@@ -155,40 +160,44 @@ onMounted(() => {
   flex-direction: column;
   height: 100%;
 
-  &__logo {
-    padding: $spacing-lg $spacing-md;
-    border-bottom: 1px solid $color-border-lighter;
+  &__header {
+    &-logo {
+      padding: $spacing-lg $spacing-md;
+      border-bottom: 1px solid $color-border-lighter;
+    }
+
+    &__work {
+      padding: $spacing-md;
+      &-label {
+        margin-bottom: $spacing-sm;
+        font-size: $font-size-xs;
+        color: $color-text-secondary;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      &-group {
+        width: 100%;
+        display: flex;
+
+        :deep(.el-radio-button) {
+          flex: 1;
+
+          .el-radio-button__inner {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: $spacing-xs;
+          }
+        }
+      }
+    }
   }
 
   &__mode {
     flex: 1;
-    padding: $spacing-lg $spacing-md;
     overflow-y: auto;
-
-    &-label {
-      margin-bottom: $spacing-sm;
-      font-size: $font-size-xs;
-      color: $color-text-secondary;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    &-group {
-      width: 100%;
-      display: flex;
-
-      :deep(.el-radio-button) {
-        flex: 1;
-
-        .el-radio-button__inner {
-          width: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: $spacing-xs;
-        }
-      }
-    }
   }
 
   &__new-chat-btn {
@@ -198,7 +207,7 @@ onMounted(() => {
   }
 
   &__chat-list {
-    margin-top: $spacing-md;
+    //margin-top: $spacing-md;
 
     &-label {
       margin-bottom: $spacing-sm;
