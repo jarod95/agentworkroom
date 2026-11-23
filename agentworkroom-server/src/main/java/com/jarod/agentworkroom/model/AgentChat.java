@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.Data;
 
@@ -28,6 +29,11 @@ public class AgentChat {
     /** 模型ID */
     @Column(name = "llm_model_id", nullable = false)
     private Long llmModelId;
+
+    /** 角色（提示词） 使用Markdown编辑器 */
+    @Lob
+    @Column(nullable = false)
+    private String prompt;
     
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

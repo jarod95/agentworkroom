@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jarod.agentworkroom.model.AgentChat;
 import com.jarod.agentworkroom.model.AgentChatContent;
 import com.jarod.agentworkroom.repository.AgentChatRepository;
+import com.jarod.agentworkroom.service.agent.AgentChatManagerService;
 
 @Service
 public class AgentChatService {
@@ -19,7 +20,9 @@ public class AgentChatService {
     private AgentChatRepository agentChatRepository;
     @Autowired
     private AgentChatContentService agentChatContentService;
-
+    @Autowired
+    private AgentChatManagerService agentChatManagerService;
+    
     /**
      * 新增智能体聊天
      */
@@ -29,9 +32,11 @@ public class AgentChatService {
     	if (StringUtils.isBlank(content)) {
     		content=".";
     	}
-    	if (content.length()>60) {
-    		agentChat.setName(content.substring(0, 60));
+    	String name=StringUtils.isNotBlank(agentChat.getPrompt())?agentChat.getPrompt():content;
+    	if (name.length()>60) {
+    		name=name.substring(0, 60);
     	}
+    	agentChat.setName(name);
     	agentChat.setCreatedAt(LocalDateTime.now());
     	agentChat = agentChatRepository.save(agentChat);
     	
@@ -53,6 +58,7 @@ public class AgentChatService {
     public void deleteById(Long id) {
     	agentChatContentService.deleteByAgentChatId(id);
         agentChatRepository.deleteById(id);
+        agentChatManagerService.removeAgent(id);
     }
 
     /**
