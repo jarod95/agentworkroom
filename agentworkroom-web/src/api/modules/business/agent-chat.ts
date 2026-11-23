@@ -5,6 +5,8 @@ export interface AgentChatRecord {
   id: number
   name: string
   llmModelId: number
+  /** 角色（提示词） */
+  prompt?: string
   createdAt: string
 }
 
@@ -23,6 +25,8 @@ export interface AgentChatContentRecord {
 export interface AgentChatDTO {
   name: string
   llmModelId: number
+  /** 角色（提示词） */
+  prompt?: string
 }
 
 /** 新增对话内容参数 */

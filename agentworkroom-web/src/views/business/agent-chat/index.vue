@@ -92,8 +92,8 @@
     <!-- 模型选择弹窗 -->
     <el-dialog
       v-model="modelDialogVisible"
-      title="选择对话模型"
-      width="520px"
+      title="新建对话"
+      width="640px"
       :close-on-click-modal="false"
       destroy-on-close
     >
@@ -123,6 +123,21 @@
         </div>
         <el-empty v-if="!modelLoading && providerList.length === 0" description="暂无可用模型，请先在设置中添加" :image-size="80" />
       </div>
+
+      <!-- 角色提示词（Markdown） -->
+      <div class="prompt-editor">
+        <div class="prompt-editor__label">
+          智能体角色提示词
+          <span class="prompt-editor__hint">（可选，支持 Markdown）</span>
+        </div>
+        <MdEditor
+          v-model="promptText"
+          :style="{ height: '220px' }"
+          :preview="false"
+          placeholder="请输入智能体角色提示词，例如：你是一位初中数学老师……"
+        />
+      </div>
+
       <template #footer>
         <el-button @click="modelDialogVisible = false">取消</el-button>
         <el-button type="primary" :disabled="!selectedModelId" :loading="sending" @click="handleConfirmModel">
@@ -139,6 +154,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, Delete, User, Cpu, ChatDotRound, Promotion } from '@element-plus/icons-vue'
 import { bus } from '@/utils/bus'
+import { MdEditor } from 'md-editor-v3'
+import 'md-editor-v3/lib/style.css'
 
 import {
   getAgentChatById,
@@ -172,6 +189,7 @@ const selectedModelId = ref<number | null>(null)
 const lastSelectedModelId = ref<number | null>(null)
 const providerList = ref<(LlmRecord & { models: LlmModelRecord[] })[]>([])
 const pendingMessage = ref('')
+const promptText = ref('')
 
 // ─── 计算属性 ───
 const canSend = computed(() => inputText.value.trim().length > 0 && !sending.value)
@@ -267,6 +285,7 @@ const openModelDialog = async () => {
   modelDialogVisible.value = true
   modelLoading.value = true
   selectedModelId.value = null
+  promptText.value = ''
   try {
     const llmRes: any = await getLlmList()
     const llms: LlmRecord[] = llmRes.data ?? llmRes ?? []
@@ -307,6 +326,7 @@ const handleConfirmModel = async () => {
     const chatRes: any = await addAgentChat({
       name: text,
       llmModelId: selectedModelId.value,
+      prompt: promptText.value || undefined,
     })
     const chat: AgentChatRecord = chatRes.data ?? chatRes
 
@@ -556,7 +576,7 @@ onMounted(() => {
 
 // ─── 模型选择弹窗 ───
 .model-select {
-  max-height: 400px;
+  max-height: 300px;
   overflow-y: auto;
   @include custom-scrollbar;
 
@@ -613,6 +633,25 @@ onMounted(() => {
     margin-top: 2px;
     font-size: $font-size-xs;
     color: $color-text-secondary;
+  }
+}
+
+// ─── 提示词编辑器 ───
+.prompt-editor {
+  margin-top: $spacing-lg;
+
+  &__label {
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $color-text-primary;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__hint {
+    font-size: $font-size-xs;
+    font-weight: 400;
+    color: $color-text-placeholder;
+    margin-left: $spacing-xs;
   }
 }
 </style>
