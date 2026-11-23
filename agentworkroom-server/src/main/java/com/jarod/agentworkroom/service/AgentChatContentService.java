@@ -1,5 +1,6 @@
 package com.jarod.agentworkroom.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +21,9 @@ public class AgentChatContentService {
      */
     @Transactional
     public AgentChatContent add(AgentChatContent agentChatContent) {
+    	agentChatContent.setRole(AgentChatContent.ROLE_USER);
+    	agentChatContent.setCreatedAt(LocalDateTime.now());
+    	agentChatContent.setUserId("0");
         return agentChatContentRepository.save(agentChatContent);
     }
 
@@ -53,5 +57,21 @@ public class AgentChatContentService {
      */
     public List<AgentChatContent> findByAgentChatId(Long agentChatId) {
         return agentChatContentRepository.findByAgentChatId(agentChatId);
+    }
+    
+    public void reply(Long id,String msg) {
+    	AgentChatContent content=this.findById(id);
+    	this.reply(content, msg);
+    }
+    public void reply(AgentChatContent content, String msg) {
+    	AgentChatContent reply=new AgentChatContent();
+    	reply.setAgentChatId(content.getAgentChatId());
+    	reply.setAnswerAgentChatContentId(content.getId());
+    	reply.setContent(msg);
+    	reply.setCreatedAt(LocalDateTime.now());
+    	reply.setRole(AgentChatContent.ROLE_ASSISTANT);
+    	reply.setUserId(content.getUserId());
+    	agentChatContentRepository.save(reply);
+    	
     }
 }

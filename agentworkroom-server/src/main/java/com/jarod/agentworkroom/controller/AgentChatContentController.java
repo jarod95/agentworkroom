@@ -1,8 +1,8 @@
 package com.jarod.agentworkroom.controller;
 
-import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,15 +11,33 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.jarod.agentworkroom.annotation.ResponseRaw;
 import com.jarod.agentworkroom.model.AgentChatContent;
 import com.jarod.agentworkroom.service.AgentChatContentService;
+import com.jarod.agentworkroom.service.agent.AgentChatManagerService;
 
+import cn.hutool.core.map.MapUtil;
+import co.elastic.clients.util.MapBuilder;
+import io.agentscope.core.ReActAgent;
+import io.agentscope.core.event.AgentEndEvent;
+import io.agentscope.core.event.AgentEvent;
+import io.agentscope.core.event.AgentResultEvent;
+import io.agentscope.core.event.CustomEvent;
+import io.agentscope.core.message.Msg;
+import io.agentscope.core.message.UserMessage;
+import lombok.extern.slf4j.Slf4j;
+import reactor.core.publisher.Flux;
+
+@Slf4j
 @RestController
 @RequestMapping("/api/agent-chat-content")
 public class AgentChatContentController {
 
     @Autowired
     private AgentChatContentService agentChatContentService;
+    
+    @Autowired
+    private AgentChatManagerService agentChatManagerService;
 
     /**
      * 新增智能体聊天内容
@@ -52,5 +70,33 @@ public class AgentChatContentController {
     @GetMapping("/by-chat/{agentChatId}")
     public Object findByAgentChatId(@PathVariable Long agentChatId) {
         return agentChatContentService.findByAgentChatId(agentChatId);
+    }
+    
+    /**
+     * 获取AgentChatContent的智能体响应
+     * 
+     * @param id AgentChatContent id
+     * @return sse流式输出
+     */
+    @ResponseRaw
+    @RequestMapping("/reply/{id}")
+    public Object reply(@PathVariable Long id) {
+    	AgentChatContent content=this.agentChatContentService.findById(id);
+    	ReActAgent agent=agentChatManagerService.getAgent(content.getAgentChatId());
+    	return agent.streamEvents(new UserMessage(content.getUserId(), content.getContent()))
+    			.doOnNext(event -> {
+    		        if (event instanceof AgentResultEvent resultEvent) {
+    		            // 获取最终结果消息
+    		            Msg finalMsg = resultEvent.getResult();
+    		            String text = finalMsg.getTextContent();
+    		            // 可在此处将结果写入数据库
+    		            log.info(id+" save reply message: ");
+    		            log.info(text);
+    		            agentChatContentService.reply(content, text);
+    		        }
+    		   }).doOnError(error -> {
+    			   log.info("agent error", error);
+    			   agentChatContentService.reply(content, "出错了："+error.getLocalizedMessage());
+    		   });
     }
 }

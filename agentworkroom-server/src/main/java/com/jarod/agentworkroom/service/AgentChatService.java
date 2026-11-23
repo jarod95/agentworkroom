@@ -41,11 +41,8 @@ public class AgentChatService {
     	agentChat = agentChatRepository.save(agentChat);
     	
     	AgentChatContent agentChatConent=new AgentChatContent();
-    	agentChatConent.setRole(AgentChatContent.ROLE_USER);
-    	agentChatConent.setCreatedAt(agentChat.getCreatedAt());
     	agentChatConent.setAgentChatId(agentChat.getId());
     	agentChatConent.setContent(content);
-    	agentChatConent.setUserId("0");
     	
     	agentChatContentService.add(agentChatConent);
     	return agentChat;

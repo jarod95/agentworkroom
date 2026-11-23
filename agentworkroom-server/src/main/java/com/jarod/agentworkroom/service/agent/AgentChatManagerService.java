@@ -33,6 +33,9 @@ public class AgentChatManagerService {
     private LlmRepository llmRepository;
     @Autowired
     private LlmModelRepository llmModelRepository;
+    
+    @Autowired
+    private AgentScopeService agentScopeService;
 	
 	private Map<Long,ReActAgent> agentMap=new HashMap<>();
 	public ReActAgent getAgent(Long agentChatId) {
@@ -53,6 +56,8 @@ public class AgentChatManagerService {
 		AgentChat agentChat=agentChatRepository.findById(agentChatId).get();
 		LlmModel llmModel=llmModelRepository.findById(agentChat.getLlmModelId()).get();
 		Llm llm=llmRepository.findById(llmModel.getLlmId()).get();
+		
+		agentScopeService.register(llm, llmModel);
 		
 		Toolkit toolkit = new Toolkit();
 		toolkit.registerTool(new TodoTools());
