@@ -32,7 +32,7 @@ public class AgentChat {
 
     /** 角色（提示词） 使用Markdown编辑器 */
     @Lob
-    @Column(nullable = false)
+    @Column
     private String prompt;
     
     @Column(name = "created_at", updatable = false)
