@@ -10,7 +10,7 @@
       <div class="chat-detail__header-center">
         <el-icon><ChatDotRound /></el-icon>
         <span class="chat-detail__title">{{ chatTitle }}</span>
-        <el-tag v-if="modelName" size="small" type="info" class="chat-detail__model-tag">
+        <el-tag v-if="modelName" size="small" type="success" class="chat-detail__model-tag">
           {{ modelName }}
         </el-tag>
       </div>
