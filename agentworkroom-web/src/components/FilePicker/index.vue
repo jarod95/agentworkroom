@@ -306,6 +306,7 @@ defineExpose({
   }
 
   &__list {
+    min-height: 120px;
     max-height: 400px;
     overflow-y: auto;
     @include custom-scrollbar;
