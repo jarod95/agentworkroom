@@ -17,16 +17,14 @@
       <div class="chat-detail__header-right">
         <el-button-group v-if="currentChatId">
           <el-button
-            text
-            type="primary"
             @click="handleDownload"
+            title="下载"
           >
             <el-icon><Document /></el-icon>
           </el-button>
           <el-button
-            text
-            type="warning"
             @click="handleDelete"
+            title="删除"
           >
             <el-icon><Delete /></el-icon>
           </el-button>

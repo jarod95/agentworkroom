@@ -7,7 +7,7 @@
 
       <div class="sidebar__header__work">
         <!-- 模式切换 -->
-        <div class="sidebar__header__work-label">工作模式</div>
+        <!-- div class="sidebar__header__work-label">工作模式</div -->
         <el-radio-group
           v-model="appStore.currentMode"
           class="sidebar__header__work-group"
@@ -73,6 +73,13 @@
         <el-icon><Setting /></el-icon>
         <span>设置</span>
       </el-button>
+      <el-button text class="sidebar__settings-btn" @click="handleSettings">
+        <el-icon><Document /></el-icon>
+        <span>帮助</span>
+      </el-button>
+    </div>
+    <div class="sidebar__copyright">
+       © 2026 jarodZG All Rights Reserved.
     </div>
   </div>
 </template>
@@ -266,18 +273,26 @@ onMounted(() => {
   }
 
   &__footer {
-    padding: $spacing-md;
+    display: flex;
+    padding: $spacing-md $spacing-md $spacing-xs $spacing-md;
     border-top: 1px solid $color-border-lighter;
   }
 
   &__settings-btn {
     width: 100%;
-    justify-content: flex-start;
+    justify-content: center;
     color: $color-text-regular;
 
     .el-icon {
       margin-right: $spacing-xs;
     }
+  }
+
+  &__copyright {
+    padding: $spacing-xs $spacing-xs $spacing-md $spacing-xs;
+    color: $color-text-secondary;
+    font-size: $font-size-xs;
+    text-align: center;
   }
 }
 </style>
