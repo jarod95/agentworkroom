@@ -1,0 +1,27 @@
+div.default-theme p,
+div.default-theme ul,
+.md-editor-preview h1,
+.md-editor-preview h2,
+.md-editor-preview h3,
+.md-editor-preview h4,
+.md-editor-preview h5,
+.md-editor-preview h6,
+div.default-theme ol li,
+div.default-theme ul li
+{
+  line-height: 1.0 !important;
+  margin: 0 !important;
+}
+
+.md-editor-code .md-editor-code-head {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+.md-editor-code pre {
+  margin-top: -35px !important;
+  padding-top: 0 !important;
+}
+.md-editor-code summary {
+  /* 干掉浏览器details默认间距 */
+  display: block;
+}

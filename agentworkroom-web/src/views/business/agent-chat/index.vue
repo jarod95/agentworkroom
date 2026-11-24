@@ -50,7 +50,7 @@
             <el-icon :size="18"><Cpu /></el-icon>
           </div>
           <div class="chat-detail__msg-bubble chat-detail__msg-bubble--assistant">
-            <div class="chat-detail__msg-content">{{ msg.content }}</div>
+            <div class="chat-detail__msg-content"><MdPreview :modelValue="msg.content" /></div>
           </div>
         </template>
       </div>
@@ -170,6 +170,7 @@ import {
 import type { AgentChatRecord, AgentChatContentRecord } from '@/api/modules/business/agent-chat'
 import { getLlmList, getLlmModelById, getLlmModelListByLlmId } from '@/api/modules/business/llm'
 import type { LlmRecord, LlmModelRecord } from '@/api/modules/business/llm'
+import { MdPreview } from 'md-editor-v3';
 
 import agentMessage from './components/AgentMessage.vue'
 

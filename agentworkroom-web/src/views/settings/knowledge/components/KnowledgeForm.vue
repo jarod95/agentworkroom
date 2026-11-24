@@ -40,7 +40,7 @@
         <MdEditor
           v-model="formData.content"
           :style="{ height: '300px' }"
-          :preview="false"
+          :preview="true"
         />
       </el-form-item>
     </el-form>

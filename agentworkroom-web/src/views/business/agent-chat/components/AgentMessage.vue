@@ -11,7 +11,7 @@
         <div class="chat-detail__msg-content__process-tool_call">{{ (toolCallMessage?'Tool: ':'') + toolCallMessage }}</div>
         <div class="chat-detail__msg-content__process-tool_result">{{ (toolResultMessage?'Result: ':'') + toolResultMessage }}</div>
       </div>
-      {{ textMessage }}
+      <MdPreview :modelValue="textMessage" />
     </div>
   </div>
   </div>
@@ -22,6 +22,7 @@ import { ref, reactive, watch, onMounted, onUnmounted } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
 import { bus } from '@/utils/bus'
 import { eventType } from '@/enums/sseEnum'
+import { MdPreview } from 'md-editor-v3';
 
 const props = defineProps<{
   agentId: number

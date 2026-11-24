@@ -59,7 +59,7 @@
         <MdEditor
           v-model="formData.prompt"
           :style="{ height: '300px' }"
-          :preview="false"
+          :preview="true"
         />
       </el-form-item>
     </el-form>
