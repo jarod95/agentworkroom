@@ -34,6 +34,9 @@
             clearable
             class="skill-form__location-input"
           />
+          <el-button v-if="formData.type === 'file'" type="primary" @click="filePickerVisible = true">
+            选择
+          </el-button>
         </div>
       </el-form-item>
 
@@ -55,6 +58,15 @@
         确定
       </el-button>
     </template>
+
+  <FilePicker
+    v-model:visible="filePickerVisible"
+    title="选择文件目录"
+    select-type="directory"
+    :multiple="false"
+    :initial-path="formData.location"
+    @confirm="handleFilePickerConfirm"
+  />
   </BaseDialog>
 </template>
 
@@ -80,6 +92,13 @@ const isEdit = computed(() => !!props.data?.id)
 
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
+const filePickerVisible = ref(false)
+
+const handleFilePickerConfirm = (paths: string[]) => {
+  if (paths.length > 0) {
+    formData.location = paths[0]
+  }
+}
 
 const formData = reactive<SkillDTO>({
   name: '',

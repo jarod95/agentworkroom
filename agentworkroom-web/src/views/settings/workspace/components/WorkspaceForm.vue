@@ -20,11 +20,16 @@
       </el-form-item>
 
       <el-form-item label="目录" prop="location">
-        <el-input
-          v-model="formData.location"
-          placeholder="请输入工作空间本机目录"
-          clearable
-        />
+        <div style="display: flex; gap: 8px; width: 100%">
+          <el-input
+            v-model="formData.location"
+            placeholder="请输入工作空间本机目录"
+            clearable
+          />
+          <el-button type="primary" @click="filePickerVisible = true">
+            选择
+          </el-button>
+        </div>
       </el-form-item>
 
       <el-form-item label="介绍" prop="descript">
@@ -45,6 +50,15 @@
         确定
       </el-button>
     </template>
+
+    <FilePicker
+      v-model:visible="filePickerVisible"
+      title="选择文件目录"
+      select-type="directory"
+      :multiple="false"
+      :initial-path="formData.location"
+      @confirm="handleFilePickerConfirm"
+    />
   </BaseDialog>
 </template>
 
@@ -69,6 +83,13 @@ const isEdit = computed(() => !!props.data?.id)
 
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
+const filePickerVisible = ref(false)
+
+const handleFilePickerConfirm = (paths: string[]) => {
+  if (paths.length > 0) {
+    formData.location = paths[0]
+  }
+}
 
 // ─── 表单数据 ───
 const formData = reactive<WorkspaceDTO>({
