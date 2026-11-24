@@ -15,14 +15,22 @@
         </el-tag>
       </div>
       <div class="chat-detail__header-right">
-        <el-button
-          v-if="currentChatId"
-          text
-          type="danger"
-          @click="handleDelete"
-        >
-          <el-icon><Delete /></el-icon>
-        </el-button>
+        <el-button-group v-if="currentChatId">
+          <el-button
+            text
+            type="primary"
+            @click="handleDownload"
+          >
+            <el-icon><Document /></el-icon>
+          </el-button>
+          <el-button
+            text
+            type="warning"
+            @click="handleDelete"
+          >
+            <el-icon><Delete /></el-icon>
+          </el-button>
+        </el-button-group>
       </div>
     </div>
 
@@ -54,7 +62,7 @@
           </div>
         </template>
       </div>
-      <agentMessage v-if="currentChatId && sending" :agent-id="currentChatId" @updated="scrollToBottom"></agentMessage>
+      <agentMessage v-if="currentChatId && sending" type="agent-chat" :agent-id="currentChatId" @updated="scrollToBottom"></agentMessage>
 
       <!-- 空状态 -->
       <div v-if="!loading && messages.length === 0" class="chat-detail__empty">
@@ -171,6 +179,7 @@ import type { AgentChatRecord, AgentChatContentRecord } from '@/api/modules/busi
 import { getLlmList, getLlmModelById, getLlmModelListByLlmId } from '@/api/modules/business/llm'
 import type { LlmRecord, LlmModelRecord } from '@/api/modules/business/llm'
 import { MdPreview } from 'md-editor-v3';
+import { saveAsDocx } from '@/utils/fileUtils';
 
 import agentMessage from './components/AgentMessage.vue'
 
@@ -234,6 +243,10 @@ const loadChat = async (chatId: number) => {
     }
 
     scrollToBottom()
+
+    if (sseRequests.isSending('agent-chat',currentChatId.value)) {
+      sending.value=true
+    }
   } finally {
     loading.value = false
   }
@@ -270,7 +283,7 @@ const doSend = async (text: string) => {
     await nextTick()
     scrollToBottom()
 
-    sseRequests.request(currentChatId.value, userMsg.id)
+    sseRequests.request('agent-chat', currentChatId.value, userMsg.id)
   } finally {
     //sending.value = false
   }
@@ -361,6 +374,12 @@ const handleDelete = async () => {
   bus.emit('agent-chat:delete')
   router.push('/welcome')
 }
+
+// ─── 下载对话 ───
+const handleDownload = async () => {
+  saveAsDocx(messagesRef.value.outerHTML, chatTitle.value+'.docx')
+}
+
 
 // ─── 返回 ───
 const handleBack = () => {

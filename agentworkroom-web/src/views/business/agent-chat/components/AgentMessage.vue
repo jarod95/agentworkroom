@@ -25,7 +25,8 @@ import { eventType } from '@/enums/sseEnum'
 import { MdPreview } from 'md-editor-v3';
 
 const props = defineProps<{
-  agentId: number
+  agentId: number,
+  type: string
 }>()
 
 const thinkingMessage = ref<string>('')
@@ -64,11 +65,11 @@ const handleEvent = (e:any) => {
 }
 
 onMounted(()=> {
-  bus.on("agent-chat:message:"+props.agentId, e => handleEvent(e))
+  bus.on(props.type+":message:"+props.agentId, e => handleEvent(e))
 })
 
 onUnmounted(()=> {
-  bus.off("agent-chat:message:"+props.agentId)
+  bus.off(props.type+":message:"+props.agentId)
 })
 </script>
 

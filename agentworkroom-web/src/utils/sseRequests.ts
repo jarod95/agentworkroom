@@ -2,6 +2,7 @@ import { bus } from '@/utils/bus'
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 interface SSE {
+  type: string;
   id: number;
   key: number;
   url: string;
@@ -9,12 +10,18 @@ interface SSE {
   tools: string;
   message: string;
   error: string;
+
 }
 
 const sseRequests = {
-  request(id:number, key:number, url:string) {
+  sseMap: new Map<string,boolean>(),
+  isSending(type:string, id:number) {
+    return this.sseMap.get(type+id)
+  },
+  request(type:string, id:number, key:number, url:string) {
     url = url || '/api/agent-chat-content/reply/'+key
     const sse:SSE = {
+      type,
       id,
       key,
       url,
@@ -28,20 +35,23 @@ const sseRequests = {
       openWhenHidden: true, // 页面隐藏时连接
       onopen: (response) => {
         if (!response.ok) {
+          bus.emit(sse.type+":end", sse)
           throw new Error(`连接失败: ${response.status}`);
         }
+        this.sseMap.set(sse.type+sse.id,true)
         console.log('SSE 连接已建立');
       },
       onmessage: (event) => {
         // console.log('收到消息:', event.data);
         // 处理流式数据，如 AI 逐字输出
-        bus.emit("agent-chat:message:"+sse.id,event)
+        bus.emit(sse.type+":message:"+sse.id,event)
       },
       onclose: () => {
         console.log('连接已关闭');
+        this.sseMap.delete(sse.type+sse.id)
         setTimeout(() => {
-          bus.emit("agent-chat:end", sse)
-        }, 1000)
+          bus.emit(sse.type+":end", sse)
+        }, 600)
       },
       onerror: (err) => {
         console.error('连接错误:', err);

@@ -9,6 +9,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     BaseDialog: typeof import('./../components/BaseDialog/index.vue')['default']
     ElButton: typeof import('element-plus/es')['ElButton']
+    ElButtonGroup: typeof import('element-plus/es')['ElButtonGroup']
     ElDialog: typeof import('element-plus/es')['ElDialog']
     ElDivider: typeof import('element-plus/es')['ElDivider']
     ElEmpty: typeof import('element-plus/es')['ElEmpty']
