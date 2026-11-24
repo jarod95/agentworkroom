@@ -44,3 +44,12 @@
 .el-button + .el-button {
   margin-left: $spacing-sm;
 }
+
+@keyframes rotating {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.el-icon-rotating {
+  animation: rotating 2s linear infinite;
+}

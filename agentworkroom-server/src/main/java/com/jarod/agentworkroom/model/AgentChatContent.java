@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.Data;
@@ -14,7 +15,12 @@ import jakarta.persistence.Column;
 
 /** 智能体聊天内容 */
 @Entity
-@Table(name = "system_agent_chat_content")
+@Table(name = "system_agent_chat_content",
+	indexes = {
+			@Index(name="agentchatcontent_agentchatid_index",columnList="agent_chat_id"),
+			@Index(name="agentchatcontent_answeragentchatcontentid_index",columnList="answer_agent_chat_content_id")
+		}
+	)
 @Data
 public class AgentChatContent {
 	public final static String ROLE_USER="user";

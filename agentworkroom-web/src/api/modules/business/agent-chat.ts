@@ -61,6 +61,10 @@ export const deleteAgentChat = (id: number) =>
 export const getAgentChatContents = (agentChatId: number) =>
   request.get(`/agent-chat-content/by-chat/${agentChatId}`)
 
+/** 根据智能体聊天内容ID查询聊天内容 */
+export const getAnswerAgentChatContent = (agentChatContentId: number) =>
+  request.get(`/agent-chat-content/by-chat-answer/${agentChatContentId}`)
+
 /** 新增聊天内容 */
 export const addAgentChatContent = (data: AgentChatContentDTO) =>
   request.post('/agent-chat-content', data)

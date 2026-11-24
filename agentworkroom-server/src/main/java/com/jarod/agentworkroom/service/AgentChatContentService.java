@@ -40,7 +40,7 @@ public class AgentChatContentService {
      */
     @Transactional
     public void deleteByAgentChatId(Long agentChatId) {
-    	List<AgentChatContent> list=this.findByAgentChatId(agentChatId);
+    	List<AgentChatContent> list=this.findAllByAgentChatId(agentChatId);
         agentChatContentRepository.deleteAll(list);
     }
 
@@ -55,8 +55,15 @@ public class AgentChatContentService {
     /**
      * 根据智能体聊天ID查询所有聊天内容
      */
-    public List<AgentChatContent> findByAgentChatId(Long agentChatId) {
-        return agentChatContentRepository.findByAgentChatId(agentChatId);
+    public List<AgentChatContent> findAllByAgentChatId(Long agentChatId) {
+        return agentChatContentRepository.findAllByAgentChatId(agentChatId);
+    }
+
+    /**
+     * 根据智能体聊天内容ID查询聊天内容
+     */
+    public AgentChatContent findByAnswerAgentChatContentId(Long agentChatContentId) {
+        return agentChatContentRepository.findByAnswerAgentChatContentId(agentChatContentId);
     }
     
     public void reply(Long id,String msg) {

@@ -66,7 +66,7 @@ const appStore = useAppStore()
 
 const handleCreateChat = () => {
   appStore.setMode(WorkMode.CHAT)
-  router.push('/agent-chat')
+  router.push('/agent-chat/_')
 }
 
 const handleCreateWork = () => {

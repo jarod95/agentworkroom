@@ -69,7 +69,14 @@ public class AgentChatContentController {
      */
     @GetMapping("/by-chat/{agentChatId}")
     public Object findByAgentChatId(@PathVariable Long agentChatId) {
-        return agentChatContentService.findByAgentChatId(agentChatId);
+        return agentChatContentService.findAllByAgentChatId(agentChatId);
+    }
+    /**
+     * 根据智能体聊天内容ID查询聊天内容
+     */
+    @GetMapping("/by-chat-answer/{agentChatContentId}")
+    public Object findByAnswerAgentChatContentId(@PathVariable Long agentChatContentId) {
+        return agentChatContentService.findByAnswerAgentChatContentId(agentChatContentId);
     }
     
     /**
@@ -97,6 +104,6 @@ public class AgentChatContentController {
     		   }).doOnError(error -> {
     			   log.info("agent error", error);
     			   agentChatContentService.reply(content, "出错了："+error.getLocalizedMessage());
-    		   });
+    		   }).onErrorResume(error-> Flux.just());
     }
 }

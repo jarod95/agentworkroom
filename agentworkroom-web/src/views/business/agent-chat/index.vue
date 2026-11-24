@@ -46,14 +46,15 @@
 
         <!-- 助手消息（左侧） -->
         <template v-else>
-          <div class="chat-detail__msg-bubble chat-detail__msg-bubble--assistant">
-            <div class="chat-detail__msg-content">{{ msg.content }}</div>
-          </div>
           <div class="chat-detail__msg-avatar chat-detail__msg-avatar--assistant">
             <el-icon :size="18"><Cpu /></el-icon>
           </div>
+          <div class="chat-detail__msg-bubble chat-detail__msg-bubble--assistant">
+            <div class="chat-detail__msg-content">{{ msg.content }}</div>
+          </div>
         </template>
       </div>
+      <agentMessage v-if="currentChatId && sending" :agent-id="currentChatId" @updated="scrollToBottom"></agentMessage>
 
       <!-- 空状态 -->
       <div v-if="!loading && messages.length === 0" class="chat-detail__empty">
@@ -149,16 +150,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, onMounted, watch } from 'vue'
+import { ref, computed, nextTick, onMounted, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, Delete, User, Cpu, ChatDotRound, Promotion } from '@element-plus/icons-vue'
 import { bus } from '@/utils/bus'
+import sseRequests from '@/utils/sseRequests'
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 
 import {
   getAgentChatById,
+  getAnswerAgentChatContent,
   getAgentChatContents,
   addAgentChat,
   deleteAgentChat,
@@ -167,6 +170,8 @@ import {
 import type { AgentChatRecord, AgentChatContentRecord } from '@/api/modules/business/agent-chat'
 import { getLlmList, getLlmModelById, getLlmModelListByLlmId } from '@/api/modules/business/llm'
 import type { LlmRecord, LlmModelRecord } from '@/api/modules/business/llm'
+
+import agentMessage from './components/AgentMessage.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -251,32 +256,22 @@ const doSend = async (text: string) => {
   if (!currentChatId.value) return
   sending.value = true
   try {
-    await addAgentChatContent({
+    const addAgentChatContentRes= await addAgentChatContent({
       agentChatId: currentChatId.value,
       role: 'user',
       content: text,
       userId: '0',
     })
-
-    const userMsg: AgentChatContentRecord = {
-      id: Date.now(),
-      agentChatId: currentChatId.value,
-      role: 'user',
-      userId: '0',
-      content: text,
-      createdAt: new Date().toISOString(),
-    }
+    const userMsg:AgentChatContentRecord = addAgentChatContentRes.data ?? addAgentChatContentRes
     messages.value.push(userMsg)
     inputText.value = ''
-    scrollToBottom()
 
     await nextTick()
-    const contentsRes: any = await getAgentChatContents(currentChatId.value)
-    const contents: AgentChatContentRecord[] = contentsRes.data ?? contentsRes ?? []
-    messages.value = contents
     scrollToBottom()
+
+    sseRequests.request(currentChatId.value, userMsg.id)
   } finally {
-    sending.value = false
+    //sending.value = false
   }
 }
 
@@ -345,8 +340,10 @@ const handleConfirmModel = async () => {
 
     bus.emit('agent-chat:add')
     router.replace(`/agent-chat/${chat.id}`)
+
+    sseRequests.request(currentChatId.value, contents[0].id)
   } finally {
-    sending.value = false
+    //sending.value = false
   }
 }
 
@@ -398,6 +395,7 @@ const formatTokens = (val: number): string => {
 // ─── 监听 params 变化 ───
 watch(() => route.params.agentChatId, (newId, oldId) => {
   if (newId !== oldId) {
+    sending.value = false
     const id = Number(newId)
     if (id) {
       loadChat(id)
@@ -410,12 +408,36 @@ watch(() => route.params.agentChatId, (newId, oldId) => {
   }
 }, { immediate: true })
 
+
+
+
+// ─── 加载对话 ───
+const loadAnswerChat = async (sse:any) => {
+  if (sse.id != currentChatId.value) return
+  try {
+    const contentRes = await getAnswerAgentChatContent(sse.key)
+    const content: AgentChatContentRecord = contentRes.data ?? contentRes ?? []
+    const exists = messages.value.some(item => item.id === content.id)
+    if (!exists)  {
+      messages.value.push(content)
+      scrollToBottom()
+    }
+  } finally {
+    sending.value = false
+  }
+}
+
 // ─── 初始化 ───
 onMounted(() => {
   const chatId = routeAgentChatId.value
   if (chatId) {
     loadChat(chatId)
   }
+  bus.on("agent-chat:end", (sse) => loadAnswerChat(sse))
+})
+
+onUnmounted(() => {
+  bus.off("agent-chat:end")
 })
 </script>
 
@@ -473,7 +495,7 @@ onMounted(() => {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: $spacing-lg;
+    padding: $spacing-lg $spacing-lg $spacing-xl $spacing-lg;
     @include custom-scrollbar;
   }
 

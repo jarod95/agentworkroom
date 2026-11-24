@@ -12,5 +12,6 @@ public interface AgentChatContentRepository extends JpaRepository<AgentChatConte
     /**
      * 根据智能体聊天ID查询所有聊天内容
      */
-    List<AgentChatContent> findByAgentChatId(Long agentChatId);
+    List<AgentChatContent> findAllByAgentChatId(Long agentChatId);
+    AgentChatContent findByAnswerAgentChatContentId(Long answerAgentChatContentId);
 }
