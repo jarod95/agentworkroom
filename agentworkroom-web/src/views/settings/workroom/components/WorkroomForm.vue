@@ -52,11 +52,17 @@
       </el-form-item>
 
       <el-form-item label="文件目录" prop="filePath">
-        <el-input
-          v-model="formData.filePath"
-          placeholder="请输入文件目录"
-          clearable
-        />
+        <div style="display: flex; gap: 8px; width: 100%">
+          <el-input
+            v-model="formData.filePath"
+            placeholder="请输入文件目录"
+            clearable
+            style="flex: 1"
+          />
+          <el-button type="primary" @click="filePickerVisible = true">
+            选择
+          </el-button>
+        </div>
       </el-form-item>
 
       <el-form-item label="介绍" prop="descript">
@@ -146,6 +152,15 @@
       </el-button>
     </template>
   </BaseDialog>
+
+  <FilePicker
+    v-model:visible="filePickerVisible"
+    title="选择文件目录"
+    select-type="directory"
+    :multiple="false"
+    :initial-path="formData.filePath"
+    @confirm="handleFilePickerConfirm"
+  />
 </template>
 
 <script setup lang="ts">
@@ -171,6 +186,7 @@ import type { McpRecord } from '@/api/modules/business/mcp'
 import { getSkillList } from '@/api/modules/business/skill'
 import type { SkillRecord } from '@/api/modules/business/skill'
 import BaseDialog from '@/components/BaseDialog/index.vue'
+import FilePicker from '@/components/FilePicker/index.vue'
 
 const props = defineProps<{
   visible: boolean
@@ -186,6 +202,13 @@ const isEdit = computed(() => !!props.data?.id)
 
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
+const filePickerVisible = ref(false)
+
+const handleFilePickerConfirm = (paths: string[]) => {
+  if (paths.length > 0) {
+    formData.filePath = paths[0]
+  }
+}
 
 // ─── 选项数据 ───
 const workspaceOptions = ref<WorkspaceRecord[]>([])
