@@ -13,14 +13,21 @@ export const useAppStore = defineStore('app', () => {
   // ─── State ───
   const currentMode = ref<WorkMode>(WorkMode.CHAT)
   const sidebarCollapsed = ref(false)
+  const showAllContent = ref(false)
 
   // ─── Getters ───
   const isChatMode = computed(() => currentMode.value === WorkMode.CHAT)
   const isWorkMode = computed(() => currentMode.value === WorkMode.WORK)
 
+
+
   // ─── Actions ───
   const setMode = (mode: WorkMode) => {
     currentMode.value = mode
+  }
+  const setShowAllContent = (show: boolean) => {
+    showAllContent.value = show
+    console.error('showAllContent: '+show)
   }
 
   const toggleSidebar = () => {
@@ -34,5 +41,6 @@ export const useAppStore = defineStore('app', () => {
     isWorkMode,
     setMode,
     toggleSidebar,
+    setShowAllContent
   }
 })

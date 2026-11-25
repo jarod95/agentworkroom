@@ -6,6 +6,13 @@
         <el-button text @click="handleBack">
           <el-icon><ArrowLeft /></el-icon>
         </el-button>
+        <el-switch
+            v-model="appStore.showAllContent"
+            inline-prompt
+            active-text="全部"
+            inactive-text="文本"
+            @change="appStore.setShowAllContent"
+          />
       </div>
       <div class="chat-detail__header-center">
         <el-icon><ChatDotRound /></el-icon>
@@ -56,7 +63,10 @@
             <el-icon :size="18"><Cpu /></el-icon>
           </div>
           <div class="chat-detail__msg-bubble chat-detail__msg-bubble--assistant">
-            <div class="chat-detail__msg-content"><MdPreview :modelValue="msg.textContent" /></div>
+            <div class="chat-detail__msg-content">
+              <contentBlockView v-if="appStore.showAllContent" :content-blocks="msg.content"></contentBlockView>
+              <MdPreview v-else :modelValue="msg.textContent" />
+            </div>
           </div>
         </template>
       </div>
@@ -180,6 +190,10 @@ import { MdPreview } from 'md-editor-v3';
 import { saveAsDocx } from '@/utils/fileUtils';
 
 import agentMessage from './components/AgentMessage.vue'
+import contentBlockView from '@/components/ContentBlockView/index.vue'
+
+import { useAppStore } from '@/store/modules/app'
+const appStore = useAppStore()
 
 const route = useRoute()
 const router = useRouter()
@@ -228,6 +242,10 @@ const loadChat = async (chatId: number) => {
     const chat: AgentChatRecord = chatRes.data ?? chatRes
     const contents: AgentChatContentRecord[] = contentsRes.data ?? contentsRes ?? []
 
+    contents.forEach(el=>{
+      el.content=JSON.parse(el.content)
+    })
+
     currentChatId.value = chat.id
     chatTitle.value = chat.name
     messages.value = contents
@@ -275,6 +293,7 @@ const doSend = async (text: string) => {
       userId: '0',
     })
     const userMsg:AgentChatContentRecord = addAgentChatContentRes.data ?? addAgentChatContentRes
+    userMsg.content=JSON.parse(userMsg.content)
     messages.value.push(userMsg)
     inputText.value = ''
 
@@ -441,6 +460,7 @@ const loadAnswerChat = async (sse:any) => {
     const content: AgentChatContentRecord = contentRes.data ?? contentRes ?? []
     const exists = messages.value.some(item => item.id === content.id)
     if (!exists)  {
+      content.content=JSON.parse(content.content)
       messages.value.push(content)
       scrollToBottom()
     }
