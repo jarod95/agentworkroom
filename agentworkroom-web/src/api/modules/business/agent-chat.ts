@@ -17,6 +17,7 @@ export interface AgentChatContentRecord {
   role: 'user' | 'assistant' | 'system'
   userId: string
   content: string
+  textContent: string
   createdAt: string
   answerAgentChatContentId?: number
 }
@@ -33,7 +34,7 @@ export interface AgentChatDTO {
 export interface AgentChatContentDTO {
   agentChatId: number
   role: string
-  content: string
+  textContent: string
   userId?: string
 }
 

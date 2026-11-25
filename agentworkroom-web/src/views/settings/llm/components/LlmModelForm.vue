@@ -11,7 +11,7 @@
       :rules="formRules"
       label-width="140px"
     >
-      <el-form-item label="模型名" prop="modelId">
+      <el-form-item label="模型" prop="modelId">
         <el-input
           v-model="formData.modelId"
           placeholder="如 qwen3.8:27b"
@@ -113,7 +113,7 @@ const formData = reactive<LlmModelDTO>({
 
 const formRules = {
   modelId: [
-    { required: true, message: '请输入模型ID', trigger: 'blur' },
+    { required: true, message: '请输入模型', trigger: 'blur' },
     { min: 1, max: 100, message: '长度在 1 到 100 个字符', trigger: 'blur' },
   ],
 }

@@ -46,7 +46,7 @@
             <el-icon :size="18"><User /></el-icon>
           </div>
           <div class="chat-detail__msg-bubble chat-detail__msg-bubble--user">
-            <div class="chat-detail__msg-content">{{ msg.content }}</div>
+            <div class="chat-detail__msg-content">{{ msg.textContent }}</div>
           </div>
         </template>
 
@@ -56,7 +56,7 @@
             <el-icon :size="18"><Cpu /></el-icon>
           </div>
           <div class="chat-detail__msg-bubble chat-detail__msg-bubble--assistant">
-            <div class="chat-detail__msg-content"><MdPreview :modelValue="msg.content" /></div>
+            <div class="chat-detail__msg-content"><MdPreview :modelValue="msg.textContent" /></div>
           </div>
         </template>
       </div>
@@ -271,7 +271,7 @@ const doSend = async (text: string) => {
     const addAgentChatContentRes= await addAgentChatContent({
       agentChatId: currentChatId.value,
       role: 'user',
-      content: text,
+      textContent: text,
       userId: '0',
     })
     const userMsg:AgentChatContentRecord = addAgentChatContentRes.data ?? addAgentChatContentRes
@@ -281,7 +281,9 @@ const doSend = async (text: string) => {
     await nextTick()
     scrollToBottom()
 
-    sseRequests.request('agent-chat', currentChatId.value, userMsg.id)
+    if (userMsg.id) {
+      sseRequests.request('agent-chat', currentChatId.value, userMsg.id)
+    }
   } finally {
     //sending.value = false
   }
@@ -353,7 +355,9 @@ const handleConfirmModel = async () => {
     bus.emit('agent-chat:add')
     router.replace(`/agent-chat/${chat.id}`)
 
-    sseRequests.request(currentChatId.value, contents[0].id)
+    if (contents && contents.length>0 && contents[0].id) {
+      sseRequests.request('agent-chat', currentChatId.value, contents[0].id)
+    }
   } finally {
     //sending.value = false
   }

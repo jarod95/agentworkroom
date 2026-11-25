@@ -84,7 +84,7 @@
           stripe
           class="llm-settings__models-table"
         >
-          <el-table-column prop="modelId" label="模型ID" min-width="160" />
+          <el-table-column prop="modelId" label="模型" min-width="160" />
           <el-table-column prop="defaultTemperature" label="温度" width="80" align="center">
             <template #default="{ row }">
               {{ formatNumber(row.defaultTemperature) }}
