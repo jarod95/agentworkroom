@@ -13,7 +13,7 @@
           <span>文本</span>
         </div>
         <div class="block-text__body">
-          <MdPreview :modelValue="(block.data as any).text" />
+          <MdPreview :modelValue="getData(block).text" />
         </div>
       </div>
 
@@ -23,7 +23,7 @@
           <el-icon><MagicStick /></el-icon>
           <span>思考过程</span>
         </div>
-        <div class="block-thinking__body">{{ (block.data as any).thinking }}</div>
+        <div class="block-thinking__body">{{ getData(block).thinking }}</div>
       </div>
 
       <!-- ─── ToolUse：工具调用 ─── -->
@@ -37,20 +37,23 @@
             type="warning"
             effect="light"
           >
-            {{ (block.data as any).name }}
+            {{ getData(block).name }}
           </el-tag>
           <el-tag
-            v-if="(block.data as any).state"
+            v-if="getData(block).state"
             class="block-tool-use__state"
             size="small"
-            :type="getStateTagType((block.data as any).state)"
+            :type="getStateTagType(getData(block).state)"
           >
-            {{ (block.data as any).state }}
+            {{ getData(block).state }}
           </el-tag>
         </div>
         <el-collapse class="block-tool-use__collapse">
           <el-collapse-item title="输入参数" name="input">
-            <pre class="block-tool-use__code">{{ formatJson((block.data as any).input) }}</pre>
+            <pre class="block-tool-use__code">{{ formatJson(getData(block).input) }}</pre>
+          </el-collapse-item>
+          <el-collapse-item v-if="getData(block).content" title="输出内容" name="content">
+            <pre class="block-tool-use__code">{{ getData(block).content }}</pre>
           </el-collapse-item>
         </el-collapse>
       </div>
@@ -66,20 +69,20 @@
             type="success"
             effect="light"
           >
-            {{ (block.data as any).name }}
+            {{ getData(block).name }}
           </el-tag>
           <el-tag
-            v-if="(block.data as any).state"
+            v-if="getData(block).state"
             class="block-tool-result__state"
             size="small"
-            :type="getStateTagType((block.data as any).state)"
+            :type="getStateTagType(getData(block).state)"
           >
-            {{ (block.data as any).state }}
+            {{ getData(block).state }}
           </el-tag>
         </div>
         <el-collapse class="block-tool-result__collapse">
           <el-collapse-item title="输出内容" name="output">
-            <pre class="block-tool-result__code">{{ formatOutput((block.data as any).output) }}</pre>
+            <pre class="block-tool-result__code">{{ formatOutput(getData(block).output) }}</pre>
           </el-collapse-item>
         </el-collapse>
       </div>
@@ -92,9 +95,9 @@
         </div>
         <el-image
           class="block-image__img"
-          :src="(block.data as any).source?.url"
+          :src="getData(block).source?.url"
           fit="contain"
-          :preview-src-list="[(block.data as any).source?.url]"
+          :preview-src-list="[getData(block).source?.url]"
           preview-teleported
         >
           <template #error>
@@ -115,15 +118,15 @@
         <div class="block-data__body">
           <el-icon class="block-data__icon"><Document /></el-icon>
           <div class="block-data__info">
-            <div class="block-data__name">{{ (block.data as any).name || '未命名文件' }}</div>
-            <div class="block-data__url">{{ (block.data as any).source?.url }}</div>
+            <div class="block-data__name">{{ getData(block).name || '未命名文件' }}</div>
+            <div class="block-data__url">{{ getData(block).source?.url }}</div>
           </div>
           <el-button
-            v-if="(block.data as any).source?.url"
+            v-if="getData(block).source?.url"
             link
             type="primary"
             size="small"
-            @click="handleDownload((block.data as any).source?.url, (block.data as any).name)"
+            @click="handleDownload(getData(block).source?.url, getData(block).name)"
           >
             <el-icon><Download /></el-icon>
             下载
@@ -138,10 +141,10 @@
           <span>音频</span>
         </div>
         <audio
-          v-if="(block.data as any).source?.url"
+          v-if="getData(block).source?.url"
           class="block-audio__player"
           controls
-          :src="(block.data as any).source?.url"
+          :src="getData(block).source?.url"
         />
       </div>
 
@@ -152,10 +155,10 @@
           <span>视频</span>
         </div>
         <video
-          v-if="(block.data as any).source?.url"
+          v-if="getData(block).source?.url"
           class="block-video__player"
           controls
-          :src="(block.data as any).source?.url"
+          :src="getData(block).source?.url"
         />
       </div>
 
@@ -165,16 +168,16 @@
           <el-icon><InfoFilled /></el-icon>
           <span>提示</span>
           <el-tag
-            v-if="(block.data as any).source"
+            v-if="getData(block).source"
             class="block-hint__source"
             size="small"
             type="info"
             effect="plain"
           >
-            {{ (block.data as any).source }}
+            {{ getData(block).source }}
           </el-tag>
         </div>
-        <div class="block-hint__body">{{ (block.data as any).hint }}</div>
+        <div class="block-hint__body">{{ getData(block).hint }}</div>
       </div>
 
       <!-- ─── 未知类型：兜底展示 ─── -->
@@ -207,11 +210,15 @@ import type { TypeContentBlock } from './types'
 import { MdPreview } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 
-
 const props = defineProps<{
   /** 内容块数组，格式对应后端 TypeContentBlock */
   contentBlocks: TypeContentBlock[]
 }>()
+
+/** 安全获取 block.data（避免模板中 TS 断言） */
+const getData = (block: TypeContentBlock): Record<string, any> => {
+  return (block.data ?? {}) as Record<string, any>
+}
 
 /** 工具状态 → el-tag 类型映射 */
 const getStateTagType = (state: string): 'primary' | 'success' | 'warning' | 'danger' | 'info' => {
@@ -220,9 +227,11 @@ const getStateTagType = (state: string): 'primary' | 'success' | 'warning' | 'da
     RUNNING: 'warning',
     COMPLETED: 'success',
     SUCCESS: 'success',
+    ALLOWED: 'success',
     FAILED: 'danger',
     ERROR: 'danger',
     CANCELLED: 'info',
+    DENIED: 'danger',
   }
   return map[state] ?? 'info'
 }
@@ -230,6 +239,7 @@ const getStateTagType = (state: string): 'primary' | 'success' | 'warning' | 'da
 /** JSON 格式化 */
 const formatJson = (value: unknown): string => {
   if (value === null || value === undefined) return '—'
+  if (typeof value === 'string') return value
   try {
     return JSON.stringify(value, null, 2)
   } catch {
@@ -270,16 +280,11 @@ const handleDownload = (url: string, name?: string) => {
   margin: 0 -8px;
 
   &__item {
-    //border: 1px solid $color-border-lighter;
     border-left: 3px solid $color-info;
     border-radius: $border-radius-md;
     background: $color-bg-container;
     overflow: hidden;
     transition: box-shadow 0.2s;
-
-    //&:hover {
-    //  box-shadow: $shadow-sm;
-    //}
 
     // ─── 各类型主题色 ───
     &--Text {

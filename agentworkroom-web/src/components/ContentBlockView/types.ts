@@ -23,6 +23,7 @@ export interface TextBlockData {
 /** Thinking 块数据 */
 export interface ThinkingBlockData {
   thinking: string
+  metadata?: Record<string, any>
 }
 
 /** ToolUse 块数据 */
@@ -30,6 +31,8 @@ export interface ToolUseBlockData {
   id: string
   name: string
   input: Record<string, any>
+  /** 工具输出/结果内容 */
+  content?: string
   metadata?: Record<string, any>
   state?: string
 }

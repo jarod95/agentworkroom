@@ -28,24 +28,26 @@ public class ContentBlockListJson {
 		    // 2. ThinkingBlock —— 模型思考链（仅 ASSISTANT）
 		    ThinkingBlock.builder()
 		        .thinking("用户请求分析销售数据，需要先查询数据库再生成图表...")
+		        .metadata(Collections.EMPTY_MAP)
 		        .build(),
 
 		    // 3. ToolUseBlock —— 工具调用请求（仅 ASSISTANT）
 		    ToolUseBlock.builder()
 		        .id("toolu_001")
 		        .name("execute_sql")
+		        .content("content ...")
+		        .metadata(Collections.EMPTY_MAP)
 		        .input(Map.of(
 		            "sql", "SELECT * FROM sales WHERE quarter='Q3'",
 		            "database", "analytics_prod"
 		        ))
+		        .state(ToolCallState.ALLOWED)
 		        .build(),
 
 		    // 4. ToolResultBlock —— 工具执行结果（仅 TOOL 角色消息）
-		    ToolResultBlock.builder()
-		        .id("toolu_001")
-		        .name("toolu")
-		        .output(Collections.EMPTY_LIST)
-		        .build(),
+		    new ToolUseBlock(
+		    		"id","name",Collections.EMPTY_MAP,"",Collections.EMPTY_MAP,ToolCallState.ALLOWED
+		    		),
 
 		    // 5. ImageBlock —— 图片（USER / ASSISTANT，部分文档列出）
 		    ImageBlock.builder()
@@ -56,6 +58,7 @@ public class ContentBlockListJson {
 
 		    // 6. DataBlock —— 文件/二进制数据（USER / ASSISTANT，部分文档列出）
 		    DataBlock.builder()
+		    	.id("d")
 		    	 .name("tt.csv")
 		        .source((URLSource.builder().url("https://example.com/chart.png").build()))
 		        .build(),
