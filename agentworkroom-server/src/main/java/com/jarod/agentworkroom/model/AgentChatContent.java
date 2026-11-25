@@ -47,10 +47,16 @@ public class AgentChatContent {
     @Column(name = "user_id", nullable = true, length = 60)
     private String userId;
     
+
     /** 内容 */
     @Lob
-    @Column(nullable = false)
+    @Column
     private String content;
+    
+    /** 文本 */
+    @Lob
+    @Column(name="text_content", nullable = false)
+    private String textContent;
     
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

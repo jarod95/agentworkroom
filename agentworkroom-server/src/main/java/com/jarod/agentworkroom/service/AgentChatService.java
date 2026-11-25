@@ -42,7 +42,7 @@ public class AgentChatService {
     	
     	AgentChatContent agentChatConent=new AgentChatContent();
     	agentChatConent.setAgentChatId(agentChat.getId());
-    	agentChatConent.setContent(content);
+    	agentChatConent.setTextContent(content);
     	
     	agentChatContentService.add(agentChatConent);
     	return agentChat;

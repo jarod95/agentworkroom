@@ -66,18 +66,19 @@ public class AgentChatContentService {
         return agentChatContentRepository.findByAnswerAgentChatContentId(agentChatContentId);
     }
     
-    public void reply(Long id,String msg) {
-    	AgentChatContent content=this.findById(id);
-    	this.reply(content, msg);
+    public void reply(Long id, String content, String text) {
+    	AgentChatContent agentChatContent=this.findById(id);
+    	this.reply(agentChatContent, content, text);
     }
-    public void reply(AgentChatContent content, String msg) {
+    public void reply(AgentChatContent agentChatContent, String content, String text) {
     	AgentChatContent reply=new AgentChatContent();
-    	reply.setAgentChatId(content.getAgentChatId());
-    	reply.setAnswerAgentChatContentId(content.getId());
-    	reply.setContent(msg);
+    	reply.setAgentChatId(agentChatContent.getAgentChatId());
+    	reply.setAnswerAgentChatContentId(agentChatContent.getId());
+    	reply.setContent(content);
+    	reply.setTextContent(text);
     	reply.setCreatedAt(LocalDateTime.now());
     	reply.setRole(AgentChatContent.ROLE_ASSISTANT);
-    	reply.setUserId(content.getUserId());
+    	reply.setUserId(agentChatContent.getUserId());
     	agentChatContentRepository.save(reply);
     	
     }
