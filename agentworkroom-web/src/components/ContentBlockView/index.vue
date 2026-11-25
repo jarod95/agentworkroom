@@ -82,7 +82,7 @@
         </div>
         <el-collapse class="block-tool-result__collapse">
           <el-collapse-item title="输出内容" name="output">
-            <pre class="block-tool-result__code">{{ formatOutput(getData(block).output) }}</pre>
+            <ContentBlockView :content-blocks="getData(block).output"></ContentBlockView>
           </el-collapse-item>
         </el-collapse>
       </div>
@@ -209,6 +209,10 @@ import {
 import type { TypeContentBlock } from './types'
 import { MdPreview } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
+
+defineOptions({
+  name: 'ContentBlockView'
+})
 
 const props = defineProps<{
   /** 内容块数组，格式对应后端 TypeContentBlock */
