@@ -27,7 +27,6 @@ export const useAppStore = defineStore('app', () => {
   }
   const setShowAllContent = (show: boolean) => {
     showAllContent.value = show
-    console.error('showAllContent: '+show)
   }
 
   const toggleSidebar = () => {
