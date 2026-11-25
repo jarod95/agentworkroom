@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.jarod.agentworkroom.annotation.ResponseRaw;
 import com.jarod.agentworkroom.bean.agentscope.TypeContentBlock;
+import com.jarod.agentworkroom.bean.agentscope.TypeContentBlockUtils;
 import com.jarod.agentworkroom.model.AgentChatContent;
 import com.jarod.agentworkroom.service.AgentChatContentService;
 import com.jarod.agentworkroom.service.agent.AgentChatManagerService;
@@ -109,7 +110,7 @@ public class AgentChatContentController {
     		            // 可在此处将结果写入数据库
     		            log.info(id+" save reply message: ");
     		            log.info(text);
-    		            List<TypeContentBlock> list=finalMsg.getContent()==null?Collections.EMPTY_LIST:finalMsg.getContent().stream().map(el->new TypeContentBlock(el)).collect(Collectors.toList());
+    		            List<TypeContentBlock> list=TypeContentBlockUtils.convert(finalMsg.getContent());
     		            agentChatContentService.reply(content, JSONUtil.toJsonPrettyStr(list) , text);
     		        }
     		   }).doOnError(error -> {

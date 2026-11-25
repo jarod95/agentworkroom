@@ -1,19 +1,18 @@
 package com.jarod.agentworkroom.bean.agentscope;
 
-import io.agentscope.core.message.ContentBlock;
 import lombok.Data;
 
 @Data
-public class TypeContentBlock {
+public class TypeContentBlock  {
 	private String type;
-	private ContentBlock data;
+	private Object data;
 	public TypeContentBlock() {
 		
 	}
-	public TypeContentBlock(ContentBlock data) {
-		this(data==null?null:data.getClass().getSimpleName(),data);
+	public TypeContentBlock(Object data) {
+		this(data==null?null:data.getClass().getSimpleName().replace("Block", ""),data);
 	}
-	public TypeContentBlock(String type, ContentBlock data) {
+	public TypeContentBlock(String type, Object data) {
 		super();
 		this.type = type;
 		this.data = data;
