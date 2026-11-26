@@ -88,11 +88,13 @@
           type="textarea"
           :rows="3"
           resize="none"
-          placeholder="输入消息，按 Ctrl+Enter 发送"
+          placeholder="输入消息..."
           @keydown="handleKeydown"
         />
-        <div class="chat-detail__input-actions">
-          <span class="chat-detail__input-hint">Ctrl + Enter 发送</span>
+      </div>
+      <div class="chat-detail__input-actions">
+        <div class="chat-detail__input-actions-enter">Ctrl + Enter 发送</div>
+        <div class="chat-detail__input-actions-send">
           <el-button
             type="primary"
             :disabled="!canSend"
@@ -610,32 +612,64 @@ onUnmounted(() => {
 
   // ─── 输入区域 ───
   &__input-area {
-    flex-shrink: 0;
+    position: relative;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    height: 110px;
     padding: $spacing-md $spacing-lg $spacing-lg;
     background: $color-bg-container;
     border-top: 1px solid $color-border-lighter;
   }
 
   &__input-wrapper {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
     max-width: 90%;
     margin: 0 auto;
   }
 
   &__input-actions {
-    @include flex-between;
-    margin-top: $spacing-sm;
+    position: absolute;
+    bottom: 20px;
+    left: 5%;
+    right: 5%;
+
+        &-enter {
+          position: absolute;
+          left: $spacing-xs;
+          bottom: 0;
+          font-size: $font-size-xs;
+          color: $color-text-placeholder;
+        }
+        &-send {
+          position: absolute;
+          right: $spacing-xs;
+          bottom: 0;
+        }
   }
 
-  &__input-hint {
-    font-size: $font-size-xs;
-    color: $color-text-placeholder;
-  }
 
-  :deep(.el-textarea__inner) {
-    border-radius: $border-radius-lg;
-    font-size: $font-size-base;
-    min-height: 80px;
-  }
+    :deep(.el-textarea) {
+      height: 100%;
+      padding: $spacing-md 0;
+    }
+    :deep(.el-textarea__inner) {
+      border-radius: $border-radius-lg;
+      font-size: $font-size-base;
+      min-height: 80px;
+      height: 100%;
+      @include custom-scrollbar;
+    }
+    :deep(.el-button) {
+      border: none;
+    }
+    :deep(.el-button.is-disabled, .el-button.is-disabled:hover) {
+      background-color: $color-bg-disabled;
+    }
 }
 
 // ─── 模型选择弹窗 ───
