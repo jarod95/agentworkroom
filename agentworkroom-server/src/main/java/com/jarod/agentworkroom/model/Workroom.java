@@ -22,7 +22,6 @@ import jakarta.persistence.Column;
  * 以下对象为一对多映射关系:
  * 
  * WorkroomEmployee
- * WorkroomKnowledge
  * WorkroomSkill
  * WorkroomTools
  * 
@@ -59,7 +58,7 @@ public class Workroom {
      * 单选，使用radio组件，选项为： ALLOW（允许） DENY（拒绝） ASK（询问）
      * 
      *  */
-    @Column(name = "enable_plan", nullable = false, length=30)
+    @Column(name = "permission_rule", nullable = false, length=30)
     private String permissionRule;
     
     /** 
