@@ -24,6 +24,12 @@
           {{ getWorkspaceName(row.workspaceId) }}
         </template>
       </el-table-column>
+      <el-table-column prop="enablePlan" label="启用计划模式" min-width="120" />
+      <el-table-column prop="permissionRule" label="权限规则" min-width="120">
+          <template #default="{ row }">
+            {{ permissionRule[row.permissionRule] }}
+          </template>
+        </el-table-column>
       <el-table-column label="负责人" min-width="120">
         <template #default="{ row }">
           {{ getEmployeeName(row.managerId) }}
@@ -86,6 +92,12 @@ import WorkroomForm from './components/WorkroomForm.vue'
 // ─── 列表 ───
 const loading = ref(false)
 const workroomList = ref<WorkroomRecord[]>([])
+const permissionRuleName = ref<any>({
+  "ALLOW":"允许",
+  "DENY":"拒绝",
+  "ASK":"询问"
+})
+
 
 const fetchWorkroomList = async () => {
   loading.value = true

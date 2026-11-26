@@ -18,22 +18,27 @@ export interface WorkroomSkillRef {
   name: string
 }
 
+/** 权限规则 */
+export type PermissionRule = 'ALLOW' | 'DENY' | 'ASK'
+
 /** 工作室记录 */
 export interface WorkroomRecord {
   id: number
   /** 名称 */
   name: string
-  /** 是否启用计划模式 */
-  enablePlan: boolean,
   /** 工作区ID */
   workspaceId: number
+  /** 是否启用计划模式 */
+  enablePlan: boolean
+  /** 权限规则 */
+  permissionRule: PermissionRule
   /** 负责人ID */
   managerId: number
   /** 文件目录 */
   filePath: string
   /** 介绍 */
   descript?: string
-  /** 员工（必选） */
+  /** 员工（可选） */
   employes?: WorkroomEmployeeRef[]
   /** MCP（可选） */
   mcps?: WorkroomMcpRef[]
@@ -45,8 +50,9 @@ export interface WorkroomRecord {
 export interface WorkroomDTO {
   id?: number
   name: string
-  enablePlan: boolean
   workspaceId: number
+  enablePlan: boolean
+  permissionRule: PermissionRule
   managerId: number
   filePath: string
   descript?: string

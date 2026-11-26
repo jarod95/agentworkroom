@@ -43,6 +43,13 @@
           />
       </el-form-item>
 
+      <el-form-item label="权限规则" prop="permissionRule">
+        <el-radio-group v-model="formData.permissionRule">
+          <el-radio value="ALLOW">允许</el-radio>
+          <el-radio value="DENY">拒绝</el-radio>
+          <el-radio value="ASK">询问</el-radio>
+        </el-radio-group>
+      </el-form-item>
 
       <el-form-item label="负责人" prop="managerId">
         <el-select
@@ -165,6 +172,7 @@ import type {
   WorkroomEmployeeRef,
   WorkroomMcpRef,
   WorkroomSkillRef,
+  PermissionRule,
 } from '@/api/modules/business/workroom'
 import { getWorkspaceList } from '@/api/modules/business/workspace'
 import type { WorkspaceRecord } from '@/api/modules/business/workspace'
@@ -225,9 +233,10 @@ const fetchOptions = async () => {
 // ─── 表单数据 ───
 const formData = reactive<WorkroomDTO>({
   name: '',
-  enablePlan: false,
-  workspaceId: null,
-  managerId: null,
+  workspaceId: undefined,
+  enablePlan: true,
+  permissionRule: 'ALLOW',
+  managerId: undefined,
   filePath: '',
   descript: '',
   employes: [],
@@ -242,6 +251,9 @@ const formRules = {
   ],
   workspaceId: [
     { required: true, message: '请选择工作区', trigger: 'change' },
+  ],
+  permissionRule: [
+    { required: true, message: '请选择权限规则', trigger: 'change' },
   ],
   managerId: [
     { required: true, message: '请选择负责人', trigger: 'change' },
@@ -264,8 +276,9 @@ watch(
         Object.assign(formData, {
           id: props.data.id,
           name: props.data.name,
-          enablePlan: props.data.enablePlan,
           workspaceId: props.data.workspaceId,
+          enablePlan: props.data.enablePlan,
+          permissionRule: props.data.permissionRule,
           managerId: props.data.managerId,
           filePath: props.data.filePath,
           descript: props.data.descript ?? '',
@@ -277,9 +290,10 @@ watch(
         Object.assign(formData, {
           id: undefined,
           name: '',
-          enablePlan: false,
-          workspaceId: null,
-          managerId: null,
+          workspaceId: undefined,
+          enablePlan: true,
+          permissionRule: 'ALLOW',
+          managerId: undefined,
           filePath: '',
           descript: '',
           employes: [],
