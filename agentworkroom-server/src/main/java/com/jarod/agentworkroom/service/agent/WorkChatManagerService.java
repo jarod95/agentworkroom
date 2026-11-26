@@ -29,6 +29,8 @@ import com.jarod.agentworkroom.repository.WorkroomRepository;
 import com.jarod.agentworkroom.repository.WorkspaceRepository;
 import com.jarod.agentworkroom.utils.CollectionUtils;
 
+import io.agentscope.core.permission.PermissionContextState;
+import io.agentscope.core.permission.PermissionMode;
 import io.agentscope.core.skill.repository.FileSystemSkillRepository;
 import io.agentscope.core.skill.repository.GitSkillRepository;
 import io.agentscope.core.state.JsonFileAgentStateStore;
@@ -113,6 +115,10 @@ public class WorkChatManagerService {
 			toolsConfig.setMcpServers(mcpServers);
 		}
 		
+		PermissionContextState permissionContextState = PermissionContextState.builder()
+                .mode(PermissionMode.valueOf(workroom.getPermissionRule()))
+                .build();
+		
 		HarnessAgent.Builder builder=HarnessAgent.builder()
 			.name(workroom.getName())
 			.agentId(employeeManager.getName())
@@ -133,6 +139,7 @@ public class WorkChatManagerService {
                     this.getPath(workroom.getId(),workChat.getId()))
             )
 			.enablePlanMode(workroom.isEnablePlan())
+			.permissionContext(permissionContextState)
 			.enableTaskList()
 			.allowShellInPlanMode(true)
 			.toolsConfig(toolsConfig);
