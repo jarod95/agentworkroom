@@ -581,7 +581,7 @@ onUnmounted(() => {
   }
 
   &__msg-bubble {
-    max-width: 70%;
+    max-width: 80%;
     padding: $spacing-md $spacing-lg;
     border-radius: $border-radius-lg;
     line-height: 1.6;
@@ -617,7 +617,7 @@ onUnmounted(() => {
   }
 
   &__input-wrapper {
-    max-width: 800px;
+    max-width: 90%;
     margin: 0 auto;
   }
 

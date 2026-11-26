@@ -1,5 +1,6 @@
 <template>
   <div class="sidebar">
+    <div v-show="!appStore.sidebarCollapsed" class="sidebar__content">
     <!-- 上部固定区域 -->
     <div class="sidebar__header">
       <!-- 标题区域 -->
@@ -81,13 +82,22 @@
     <div class="sidebar__copyright">
        © 2026 jarodZG All Rights Reserved.
     </div>
+    </div>
+    <!-- 收起/展开按钮 -->
+    <el-button
+      class="sidebar__collapse-btn"
+      :icon="appStore.sidebarCollapsed ? ArrowRight : ArrowLeft"
+      circle
+      size="small"
+      @click="appStore.toggleSidebar()"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChatDotRound, Briefcase, Setting, Plus, ChatLineRound } from '@element-plus/icons-vue'
+import { ChatDotRound, Briefcase, Setting, Plus, ChatLineRound, ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
 import { bus } from '@/utils/bus'
 import { useAppStore, WorkMode } from '@/store/modules/app'
 import { getAgentChatTop10, getAgentChatList } from '@/api/modules/business/agent-chat'
@@ -163,9 +173,29 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .sidebar {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  &__collapse-btn {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: -11px;
+    z-index: 10;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    box-shadow: $shadow-sm;
+  }
 
   &__header {
     &-logo {
