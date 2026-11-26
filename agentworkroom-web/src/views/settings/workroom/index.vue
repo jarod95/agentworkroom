@@ -21,13 +21,21 @@
       <el-table-column prop="name" label="名称" min-width="120" />
       <el-table-column label="工作空间" min-width="120">
         <template #default="{ row }">
-          {{ getWorkspaceName(row.workspaceId) }}
+          <el-tag size="small">{{ getWorkspaceName(row.workspaceId) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="enablePlan" label="启用计划模式" min-width="120" />
+      <el-table-column prop="enablePlan" label="启用计划模式" min-width="120">
+          <template #default="{ row }">
+            <el-tag :type="row.enablePlan ? 'success' : 'info'" size="small">
+              {{ row.enablePlan ? '启用' : '禁用' }}
+            </el-tag>
+          </template>
+        </el-table-column>
       <el-table-column prop="permissionRule" label="权限规则" min-width="120">
           <template #default="{ row }">
-            {{ permissionRule[row.permissionRule] }}
+            <el-tag :type="row.permissionRule === 'ALLOW' ? 'success' : (row.permissionRule === 'DENY'?'danger':'info')" size="small">
+              {{ permissionRuleName[row.permissionRule] }}
+            </el-tag>
           </template>
         </el-table-column>
       <el-table-column label="负责人" min-width="120">

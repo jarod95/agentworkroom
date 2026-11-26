@@ -19,17 +19,39 @@
       class="mcp-settings__table"
     >
       <el-table-column prop="name" label="名称" min-width="120" />
-      <el-table-column prop="type" label="类型" width="140" align="center">
+      <el-table-column prop="transport" label="传输协议" width="110" align="center">
         <template #default="{ row }">
-          <el-tag :type="row.type === 'http' ? 'primary' : 'success'" size="small">
-            {{ row.type === 'http' ? 'Streamable HTTP' : 'SSE' }}
+          <el-tag
+            :type="transportTagType(row.transport)"
+            size="small"
+          >
+            {{ transportLabel(row.transport) }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="url" label="URL" min-width="200" show-overflow-tooltip />
-      <el-table-column prop="headerMap" label="Header" min-width="160" show-overflow-tooltip>
+      <el-table-column label="地址/命令" min-width="200" show-overflow-tooltip>
         <template #default="{ row }">
-          {{ row.headerMap || '-' }}
+          <span v-if="row.transport === 'stdio'">
+            {{ row.command }}<template v-if="row.args"> {{ row.args }}</template>
+          </span>
+          <span v-else>{{ row.url || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="toolsEnabled" label="Tools" width="80" align="center">
+        <template #default="{ row }">
+          <el-tag :type="row.toolsEnabled ? 'success' : 'info'" size="small">
+            {{ row.toolsEnabled ? '启用' : '禁用' }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column prop="timeout" label="超时(s)" width="90" align="center">
+        <template #default="{ row }">
+          {{ row.timeout ?? '-' }}
+        </template>
+      </el-table-column>
+      <el-table-column prop="initializationTimeout" label="连接超时(s)" width="120" align="center">
+        <template #default="{ row }">
+          {{ row.initializationTimeout ?? '-' }}
         </template>
       </el-table-column>
       <el-table-column label="操作" width="140" fixed="right" align="center">
@@ -58,7 +80,7 @@ import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Connection, Plus } from '@element-plus/icons-vue'
 import { getMcpList, deleteMcp } from '@/api/modules/business/mcp'
-import type { McpRecord } from '@/api/modules/business/mcp'
+import type { McpRecord, McpTransport } from '@/api/modules/business/mcp'
 import McpForm from './components/McpForm.vue'
 
 // ─── 列表 ───
@@ -73,6 +95,25 @@ const fetchMcpList = async () => {
   } finally {
     loading.value = false
   }
+}
+
+// ─── 传输协议展示 ───
+const transportLabel = (t: McpTransport): string => {
+  const map: Record<McpTransport, string> = {
+    stdio: 'stdio',
+    sse: 'SSE',
+    http: 'HTTP',
+  }
+  return map[t] ?? t
+}
+
+const transportTagType = (t: McpTransport): string => {
+  const map: Record<McpTransport, string> = {
+    stdio: 'warning',
+    sse: 'success',
+    http: 'primary',
+  }
+  return map[t] ?? 'info'
 }
 
 // ─── 弹窗 ───
