@@ -40,11 +40,6 @@
           {{ getNames(row.employes) }}
         </template>
       </el-table-column>
-      <el-table-column label="知识库" min-width="140" show-overflow-tooltip>
-        <template #default="{ row }">
-          {{ getNames(row.knowledges) }}
-        </template>
-      </el-table-column>
       <el-table-column label="MCP" min-width="120" show-overflow-tooltip>
         <template #default="{ row }">
           {{ getNames(row.mcps) }}

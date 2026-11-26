@@ -27,7 +27,6 @@
       <LlmSettings v-if="activeKey === 'llm'" />
       <McpSettings v-else-if="activeKey === 'mcp'" />
       <SkillSettings v-else-if="activeKey === 'skill'" />
-      <KnowledgeSettings v-else-if="activeKey === 'knowledge'" />
       <WorkspaceSettings v-else-if="activeKey === 'workspace'" />
       <EmployeeSettings v-else-if="activeKey === 'employee'" />
       <WorkroomSettings v-else-if="activeKey === 'workroom'" />
@@ -45,7 +44,6 @@ import {
   Cpu,
   Connection,
   MagicStick,
-  Collection,
   Folder,
   User,
   OfficeBuilding,
@@ -53,7 +51,6 @@ import {
 import LlmSettings from './llm/index.vue'
 import McpSettings from './mcp/index.vue'
 import SkillSettings from './skill/index.vue'
-import KnowledgeSettings from './knowledge/index.vue'
 import WorkspaceSettings from './workspace/index.vue'
 import EmployeeSettings from './employee/index.vue'
 import WorkroomSettings from './workroom/index.vue'
@@ -70,7 +67,6 @@ const menuItems: MenuItem[] = [
   { key: 'llm', label: '大模型', icon: Cpu },
   { key: 'mcp', label: 'MCP', icon: Connection },
   { key: 'skill', label: '技能', icon: MagicStick },
-  { key: 'knowledge', label: '知识库', icon: Collection },
   { key: 'workspace', label: '工作空间', icon: Folder },
   { key: 'employee', label: '员工', icon: User },
   { key: 'workroom', label: '工作室', icon: OfficeBuilding },

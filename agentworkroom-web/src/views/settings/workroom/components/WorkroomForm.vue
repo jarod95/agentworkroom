@@ -102,23 +102,6 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label="知识库" prop="knowledges">
-        <el-select
-          v-model="formData.knowledges"
-          multiple
-          placeholder="请选择知识库"
-          clearable
-          style="width: 100%"
-        >
-          <el-option
-            v-for="k in knowledgeOptions"
-            :key="k.id"
-            :label="k.name"
-            :value="k"
-          />
-        </el-select>
-      </el-form-item>
-
       <el-form-item label="MCP" prop="mcps">
         <el-select
           v-model="formData.mcps"
@@ -180,7 +163,6 @@ import type {
   WorkroomRecord,
   WorkroomDTO,
   WorkroomEmployeeRef,
-  WorkroomKnowledgeRef,
   WorkroomMcpRef,
   WorkroomSkillRef,
 } from '@/api/modules/business/workroom'
@@ -188,8 +170,6 @@ import { getWorkspaceList } from '@/api/modules/business/workspace'
 import type { WorkspaceRecord } from '@/api/modules/business/workspace'
 import { getEmployeeList } from '@/api/modules/business/employee'
 import type { EmployeeRecord } from '@/api/modules/business/employee'
-import { getKnowledgeList } from '@/api/modules/business/knowledge'
-import type { KnowledgeRecord } from '@/api/modules/business/knowledge'
 import { getMcpList } from '@/api/modules/business/mcp'
 import type { McpRecord } from '@/api/modules/business/mcp'
 import { getSkillList } from '@/api/modules/business/skill'
@@ -222,22 +202,19 @@ const handleFilePickerConfirm = (paths: string[]) => {
 // ─── 选项数据 ───
 const workspaceOptions = ref<WorkspaceRecord[]>([])
 const employeeOptions = ref<EmployeeRecord[]>([])
-const knowledgeOptions = ref<KnowledgeRecord[]>([])
 const mcpOptions = ref<McpRecord[]>([])
 const skillOptions = ref<SkillRecord[]>([])
 
 const fetchOptions = async () => {
   try {
-    const [wsRes, empRes, knRes, mcpRes, skRes] = await Promise.all([
+    const [wsRes, empRes, mcpRes, skRes] = await Promise.all([
       getWorkspaceList(),
       getEmployeeList(),
-      getKnowledgeList(),
       getMcpList(),
       getSkillList(),
     ])
     workspaceOptions.value = (wsRes as any).data ?? (wsRes as any) ?? []
     employeeOptions.value = (empRes as any).data ?? (empRes as any) ?? []
-    knowledgeOptions.value = (knRes as any).data ?? (knRes as any) ?? []
     mcpOptions.value = (mcpRes as any).data ?? (mcpRes as any) ?? []
     skillOptions.value = (skRes as any).data ?? (skRes as any) ?? []
   } catch {
@@ -254,7 +231,6 @@ const formData = reactive<WorkroomDTO>({
   filePath: '',
   descript: '',
   employes: [],
-  knowledges: [],
   mcps: [],
   skills: [],
 })
@@ -294,7 +270,6 @@ watch(
           filePath: props.data.filePath,
           descript: props.data.descript ?? '',
           employes: props.data.employes ?? [],
-          knowledges: props.data.knowledges ?? [],
           mcps: props.data.mcps ?? [],
           skills: props.data.skills ?? [],
         })
@@ -308,7 +283,6 @@ watch(
           filePath: '',
           descript: '',
           employes: [],
-          knowledges: [],
           mcps: [],
           skills: [],
         })

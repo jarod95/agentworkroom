@@ -6,12 +6,6 @@ export interface WorkroomEmployeeRef {
   name: string
 }
 
-/** 知识库（简略） */
-export interface WorkroomKnowledgeRef {
-  id: number
-  name: string
-}
-
 /** MCP（简略） */
 export interface WorkroomMcpRef {
   id: number
@@ -41,8 +35,6 @@ export interface WorkroomRecord {
   descript?: string
   /** 员工（必选） */
   employes?: WorkroomEmployeeRef[]
-  /** 知识库（可选） */
-  knowledges?: WorkroomKnowledgeRef[]
   /** MCP（可选） */
   mcps?: WorkroomMcpRef[]
   /** 技能（可选） */
@@ -59,7 +51,6 @@ export interface WorkroomDTO {
   filePath: string
   descript?: string
   employes?: WorkroomEmployeeRef[]
-  knowledges?: WorkroomKnowledgeRef[]
   mcps?: WorkroomMcpRef[]
   skills?: WorkroomSkillRef[]
 }

@@ -280,8 +280,8 @@ const handleDownload = (url: string, name?: string) => {
 .content-block-view {
   display: flex;
   flex-direction: column;
-  gap: $spacing-md;
-  margin: 0 -8px;
+  gap: 0;
+  margin: -16px -25px;
 
   &__item {
     border-left: 3px solid $color-info;
