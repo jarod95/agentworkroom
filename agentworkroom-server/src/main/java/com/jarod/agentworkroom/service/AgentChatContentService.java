@@ -70,15 +70,15 @@ public class AgentChatContentService {
     	AgentChatContent agentChatContent=this.findById(id);
     	this.reply(agentChatContent, content, text);
     }
-    public void reply(AgentChatContent agentChatContent, String content, String text) {
+    public void reply(AgentChatContent chatContent, String content, String text) {
     	AgentChatContent reply=new AgentChatContent();
-    	reply.setAgentChatId(agentChatContent.getAgentChatId());
-    	reply.setAnswerAgentChatContentId(agentChatContent.getId());
+    	reply.setAgentChatId(chatContent.getAgentChatId());
+    	reply.setAnswerAgentChatContentId(chatContent.getId());
     	reply.setContent(content);
     	reply.setTextContent(text);
     	reply.setCreatedAt(LocalDateTime.now());
     	reply.setRole(AgentChatContent.ROLE_ASSISTANT);
-    	reply.setUserId(agentChatContent.getUserId());
+    	reply.setUserId(chatContent.getUserId());
     	agentChatContentRepository.save(reply);
     	
     }

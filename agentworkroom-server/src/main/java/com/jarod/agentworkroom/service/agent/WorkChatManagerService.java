@@ -31,6 +31,7 @@ import com.jarod.agentworkroom.utils.CollectionUtils;
 
 import io.agentscope.core.skill.repository.FileSystemSkillRepository;
 import io.agentscope.core.skill.repository.GitSkillRepository;
+import io.agentscope.core.state.JsonFileAgentStateStore;
 import io.agentscope.harness.agent.HarnessAgent;
 import io.agentscope.harness.agent.IsolationScope;
 import io.agentscope.harness.agent.filesystem.spec.LocalFilesystemSpec;
@@ -75,8 +76,8 @@ public class WorkChatManagerService {
 			return agent.getAgent();
 		}
 	}
-	private Path getPath(Long workChatId) {
-		Path path=Paths.get("./.agentscope/workchat/workroom_"+workChatId);
+	private Path getPath(Long workRoomId, Long workChatId) {
+		Path path=Paths.get("./.agentscope/workchat/room_"+workRoomId+"/session_"+workChatId);
 		return path;
 	}
 	private HarnessAgent buildAgent(Long workChatId) {
@@ -128,6 +129,9 @@ public class WorkChatManagerService {
 			      .inheritEnv(true)
 				  .isolationScope(IsolationScope.SESSION)
 					)
+			.stateStore(new JsonFileAgentStateStore(
+                    this.getPath(workroom.getId(),workChat.getId()))
+            )
 			.enablePlanMode(workroom.isEnablePlan())
 			.enableTaskList()
 			.allowShellInPlanMode(true)

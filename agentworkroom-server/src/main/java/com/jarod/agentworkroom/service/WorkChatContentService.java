@@ -1,11 +1,13 @@
 package com.jarod.agentworkroom.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.jarod.agentworkroom.model.AgentChatContent;
 import com.jarod.agentworkroom.model.WorkChatContent;
 import com.jarod.agentworkroom.repository.WorkChatContentRepository;
 
@@ -53,4 +55,21 @@ public class WorkChatContentService {
     public List<WorkChatContent> findByWorkChatId(Long workChatId) {
         return workChatContentRepository.findByWorkChatId(workChatId);
     }
+
+    public void reply(Long id, String content, String text, String taskId) {
+    	WorkChatContent chatContent=this.findById(id);
+    	this.reply(chatContent, content, text, taskId);
+    }
+	public void reply(WorkChatContent chatContent, String content, String text, String taskId) {
+		WorkChatContent reply=new WorkChatContent();
+    	reply.setWorkChatId(chatContent.getWorkChatId());
+    	reply.setAnswerWorkChatContentId(chatContent.getId());
+    	reply.setContent(content);
+    	reply.setTextContent(text);
+    	reply.setCreatedAt(LocalDateTime.now());
+    	reply.setRole(AgentChatContent.ROLE_ASSISTANT);
+    	reply.setUserId(chatContent.getUserId());
+    	reply.setTaskId(taskId);
+    	workChatContentRepository.save(reply);
+	}
 }

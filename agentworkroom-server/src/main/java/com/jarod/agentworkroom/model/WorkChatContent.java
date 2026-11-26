@@ -43,8 +43,13 @@ public class WorkChatContent {
     
     /** 内容 */
     @Lob
-    @Column(nullable = false)
+    @Column
     private String content;
+    
+    /** 文本 */
+    @Lob
+    @Column(name="text_content", nullable = false)
+    private String textContent;
 
     /** 任务标识 */
     @Column(name = "task_id", nullable = false, length = 60)
