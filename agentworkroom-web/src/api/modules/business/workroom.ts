@@ -29,6 +29,8 @@ export interface WorkroomRecord {
   id: number
   /** 名称 */
   name: string
+  /** 是否启用计划模式 */
+  enablePlan: boolean,
   /** 工作区ID */
   workspaceId: number
   /** 负责人ID */
@@ -51,6 +53,7 @@ export interface WorkroomRecord {
 export interface WorkroomDTO {
   id?: number
   name: string
+  enablePlan: boolean
   workspaceId: number
   managerId: number
   filePath: string

@@ -25,6 +25,7 @@
             v-model="formData.location"
             placeholder="请输入工作空间本机目录"
             clearable
+            readonly
           />
           <el-button type="primary" @click="filePickerVisible = true">
             选择

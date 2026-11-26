@@ -20,7 +20,7 @@
       </el-form-item>
 
       <el-form-item label="类型" prop="type">
-        <el-radio-group v-model="formData.type">
+        <el-radio-group v-model="formData.type" @change="formData.location=''">
           <el-radio value="file">文件系统</el-radio>
           <el-radio value="git">GIT仓库</el-radio>
         </el-radio-group>
@@ -33,6 +33,7 @@
             :placeholder="formData.type === 'file' ? '请输入本机目录地址' : '请输入 GIT 仓库地址'"
             clearable
             class="skill-form__location-input"
+            :readonly="formData.type === 'file'"
           />
           <el-button v-if="formData.type === 'file'" type="primary" @click="filePickerVisible = true">
             选择

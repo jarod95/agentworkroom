@@ -34,6 +34,15 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="启用计划模式" prop="enablePlan">
+        <el-switch
+          v-model="formData.enablePlan"
+            inline-prompt
+            active-text="是"
+            inactive-text="否"
+          />
+      </el-form-item>
+
 
       <el-form-item label="负责人" prop="managerId">
         <el-select
@@ -57,7 +66,7 @@
             v-model="formData.filePath"
             placeholder="请输入文件目录"
             clearable
-            style="flex: 1"
+            readonly
           />
           <el-button type="primary" @click="filePickerVisible = true">
             选择
@@ -239,6 +248,7 @@ const fetchOptions = async () => {
 // ─── 表单数据 ───
 const formData = reactive<WorkroomDTO>({
   name: '',
+  enablePlan: false,
   workspaceId: null,
   managerId: null,
   filePath: '',
@@ -278,6 +288,7 @@ watch(
         Object.assign(formData, {
           id: props.data.id,
           name: props.data.name,
+          enablePlan: props.data.enablePlan,
           workspaceId: props.data.workspaceId,
           managerId: props.data.managerId,
           filePath: props.data.filePath,
@@ -291,6 +302,7 @@ watch(
         Object.assign(formData, {
           id: undefined,
           name: '',
+          enablePlan: false,
           workspaceId: null,
           managerId: null,
           filePath: '',
