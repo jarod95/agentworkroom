@@ -45,8 +45,10 @@ public class AgentChatManagerService {
 			if (agent==null) {
 				agent=new ReActAgentHolder(agentChatId, this.buildAgent(agentChatId));
 				agentMap.put(agentChatId, agent);
+			} else {
+				agent.setCreateAt(System.currentTimeMillis());
 			}
-			return agent.getReActAgent();
+			return agent.getAgent();
 		}
 	}
 	private Path getPath(Long agentChatId) {
@@ -60,36 +62,42 @@ public class AgentChatManagerService {
 		
 		agentScopeService.register(llm, llmModel);
 		
-		Toolkit toolkit = new Toolkit();
-		toolkit.registerTool(new TodoTools());
 		ReActAgent agent =
 		      ReActAgent.builder()
 		                .name("agent")
 		                .sysPrompt(agentChat.getPrompt())
 		                .model(llm.getProvider()+":"+llmModel.getModelId())
-		                .toolkit(toolkit)
 		                .stateStore(new JsonFileAgentStateStore(
-		                        this.getPath(agentChatId)))
+		                        this.getPath(agentChatId))
+		                )
+		                .maxIters(20)
 		                .build();
 		return agent;
 	}
 	public void removeAgent(Long agentChatId) {
 		synchronized (this) {
-			ReActAgentHolder agent=agentMap.remove(agentChatId);
-			if (agent!=null) {
-				agent.getReActAgent().close();
+			this.removeAgent(agentChatId, true);
+		}
+	}
+	public void removeAgent(Long agentChatId, boolean delete) {
+		ReActAgentHolder agent=agentMap.remove(agentChatId);
+		if (agent!=null) {
+			agent.getAgent().close();
+			if (delete) {
 				Path path=this.getPath(agentChatId);
 				FileUtil.del(path);
 			}
 		}
 	}
 	
-	@Scheduled(fixedDelay = 60000)
+	@Scheduled(fixedDelay = 600000)
 	public void takecare() {
-		long time=System.currentTimeMillis();
-		List<ReActAgentHolder> expireds=agentMap.values().stream().filter(el -> el.isExpired(time)).collect(Collectors.toList());
-		for (ReActAgentHolder agentHolder:expireds) {
-			removeAgent(agentHolder.getAgentChatId());
+		synchronized (this) {
+			long time=System.currentTimeMillis();
+			List<ReActAgentHolder> expireds=agentMap.values().stream().filter(el -> el.isExpired(time)).collect(Collectors.toList());
+			for (ReActAgentHolder agentHolder:expireds) {
+				removeAgent(agentHolder.getAgentChatId(), false);
+			}
 		}
 	}
 }

@@ -23,25 +23,95 @@ public class Mcp {
     private String name;
 
     /** 
-     * 类型 
-     * http:Streamable HTTP sse:SSE
+     * 传输协议
+     * 分别为： stdio sse http
      * 使用radioGroup
      *  */
     @Column(nullable = false, length = 100)
-    private String type;
-    
-    /** URL */
-    @Column(nullable = false, length = 200)
-    private String url;
+    private String transport;
     
     /** 
+     * 执行命令 
+     * 传输协议为 stdio 时显示和必填 否则不显示和选填
      * 
-     *  Header
-     *  
+     *  */
+    @Column(length = 100)
+    private String command;
+    
+
+    /** 
+     * 命令参数 （多个使用逗号分割） 
+     * 传输协议为 stdio 时显示和选填 否则不显示和选填
+     * 
+     *  */
+    @Column(length = 600)
+    private String args;
+    
+    /** 
+     * 环境变量
+     * 传输协议为 stdio 时显示和选填 否则不显示和选填
+     * 使用JSON编辑器
+     * 
+     *  */
+    @Column(length = 600)
+    private String env;
+    
+    
+    /** 
+     * URL
+     * 传输协议为 sse或http 时显示和必填 否则不显示和选填
+     * 
+     *  */
+    @Column(length = 200)
+    private String url;
+
+    /** 
+     * 
+     *  headers
+     *  传输协议为 sse或http 时显示和选填 否则不显示和选填
      *  使用JSON编辑器
      *  
      *  */
-    @Column(name="header_map", nullable = true, length = 200)
-    private String headerMap;
+    @Column(length = 600)
+    private String headers;
     
+
+    /** 
+     * 
+     *  参数
+     *  传输协议为 sse或http 时显示和选填 否则不显示和选填
+     *  使用JSON编辑器
+     *  
+     *  */
+    @Column(name="query_params",length = 600)
+    private String queryParams;
+    
+
+
+    /** 
+     * 
+     *  是否允许调用tools
+     *  默认true
+     *  
+     *  */
+    @Column(name="tools_enabled", nullable=false)
+    private Boolean toolsEnabled;
+    
+
+    /** 
+     * 
+     *  超时时间（秒）
+     *  
+     *  */
+    @Column
+    private Integer timeout;
+    
+
+    /** 
+     * 
+     *  连接超时时间（秒）
+     *  
+     *  */
+    @Column(name="initialization_timeout")
+    private Integer initializationTimeout;
 }

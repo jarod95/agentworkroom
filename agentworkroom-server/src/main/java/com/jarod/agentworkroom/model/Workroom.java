@@ -47,6 +47,12 @@ public class Workroom {
      *  */
     @Column(name = "workspace_id", nullable = false)
     private Long workspaceId;
+    /** 
+     * 是否启用计划模式
+     * 
+     *  */
+    @Column(name = "enable_plan", nullable = false)
+    private boolean enablePlan;
     
     /** 
      * 负责人
@@ -80,19 +86,6 @@ public class Workroom {
     )
     private List<Employee> employes = new ArrayList<>();
     
-    /**
-     * 知识库
-     * 可选
-     */
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    @JoinTable(
-        name = "system_workroom_knowledge",          // 中间表名
-        joinColumns = @JoinColumn(name = "workroom_id"),      // 当前方（一）外键
-        inverseJoinColumns = @JoinColumn(name = "knowledge_id") // 对方（多）外键
-    )
-    private List<Knowledge> knowledges = new ArrayList<>();
-
-
     /**
      * MCP
      * 可选

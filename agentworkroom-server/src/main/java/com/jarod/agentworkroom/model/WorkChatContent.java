@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.Data;
@@ -14,7 +15,13 @@ import jakarta.persistence.Column;
 
 /** 工作聊天内容 */
 @Entity
-@Table(name = "system_work_chat_content")
+@Table(name = "system_work_chat_content",
+	indexes = {
+		@Index(name="workchatcontent_agentchatid_index",columnList="work_chat_id"),
+		@Index(name="workchatcontent_taskid_index",columnList="task_id"),
+		@Index(name="workchatcontent_answerworkchatcontentid_index",columnList="answer_work_chat_content_id")
+	}
+)
 @Data
 public class WorkChatContent {
 
@@ -31,14 +38,22 @@ public class WorkChatContent {
     private String role;
     
     /** 用户ID */
-    @Column(name = "user_id", nullable = true, length = 60)
+    @Column(name = "user_id", nullable = false, length = 60)
     private String userId;
     
     /** 内容 */
     @Lob
     @Column(nullable = false)
     private String content;
+
+    /** 任务标识 */
+    @Column(name = "task_id", nullable = false, length = 60)
+    private String taskId;
     
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
+
+    /** 智能体聊天回复ID */
+    @Column(name = "answer_work_chat_content_id")
+    private Long answerWorkChatContentId;
 }

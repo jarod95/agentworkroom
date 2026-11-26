@@ -1,0 +1,157 @@
+package com.jarod.agentworkroom.service.agent;
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.Duration;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.jarod.agentworkroom.bean.agentscope.HarnessAgentHolder;
+import com.jarod.agentworkroom.model.Employee;
+import com.jarod.agentworkroom.model.Llm;
+import com.jarod.agentworkroom.model.LlmModel;
+import com.jarod.agentworkroom.model.Mcp;
+import com.jarod.agentworkroom.model.Skill;
+import com.jarod.agentworkroom.model.WorkChat;
+import com.jarod.agentworkroom.model.Workroom;
+import com.jarod.agentworkroom.model.Workspace;
+import com.jarod.agentworkroom.repository.EmployeeRepository;
+import com.jarod.agentworkroom.repository.LlmModelRepository;
+import com.jarod.agentworkroom.repository.LlmRepository;
+import com.jarod.agentworkroom.repository.McpRepository;
+import com.jarod.agentworkroom.repository.SkillRepository;
+import com.jarod.agentworkroom.repository.WorkChatRepository;
+import com.jarod.agentworkroom.repository.WorkroomRepository;
+import com.jarod.agentworkroom.repository.WorkspaceRepository;
+import com.jarod.agentworkroom.utils.CollectionUtils;
+
+import io.agentscope.core.skill.repository.FileSystemSkillRepository;
+import io.agentscope.core.skill.repository.GitSkillRepository;
+import io.agentscope.harness.agent.HarnessAgent;
+import io.agentscope.harness.agent.IsolationScope;
+import io.agentscope.harness.agent.filesystem.spec.LocalFilesystemSpec;
+import io.agentscope.harness.agent.memory.compaction.CompactionConfig;
+import io.agentscope.harness.agent.tools.McpServerConfig;
+import io.agentscope.harness.agent.tools.ToolsConfig;
+import io.agentscope.harness.agent.workspace.LocalFsMode;
+
+@Service
+public class WorkChatManagerService {
+    @Autowired
+    private WorkChatRepository workChatRepository;
+    @Autowired
+    private WorkspaceRepository workspaceRepository;
+    @Autowired
+    private WorkroomRepository workroomRepository;
+    @Autowired
+    private EmployeeRepository employeeRepository;
+    @Autowired
+    private McpRepository mcpRepository;
+    @Autowired
+    private SkillRepository skillRepository;
+
+    @Autowired
+    private LlmRepository llmRepository;
+    @Autowired
+    private LlmModelRepository llmModelRepository;
+    
+    @Autowired
+    private AgentScopeService agentScopeService;
+	
+	private Map<Long,HarnessAgentHolder> agentMap=new HashMap<>();
+	public HarnessAgent getAgent(Long workChatId) {
+		synchronized (this) {
+			HarnessAgentHolder agent=agentMap.get(workChatId);
+			if (agent==null) {
+				agent=new HarnessAgentHolder(workChatId, this.buildAgent(workChatId));
+				agentMap.put(workChatId, agent);
+			} else {
+				agent.setCreateAt(System.currentTimeMillis());
+			}
+			return agent.getAgent();
+		}
+	}
+	private Path getPath(Long workChatId) {
+		Path path=Paths.get("./.agentscope/workchat/workroom_"+workChatId);
+		return path;
+	}
+	private HarnessAgent buildAgent(Long workChatId) {
+		WorkChat workChat=workChatRepository.findById(workChatId).get();
+		Workroom workroom=workroomRepository.findById(workChat.getWorkroomId()).get();
+		Workspace workspace=workspaceRepository.findById(workroom.getWorkspaceId()).get();
+		
+		Employee employeeManager=employeeRepository.findById(workroom.getManagerId()).get();
+		
+		LlmModel employeeManagerLlmModel=llmModelRepository.findById(employeeManager.getLlmModelId()).get();
+		Llm employeeManagerLlm=llmRepository.findById(employeeManagerLlmModel.getLlmId()).get();
+		agentScopeService.register(employeeManagerLlm, employeeManagerLlmModel);
+		
+		
+		ToolsConfig toolsConfig = new ToolsConfig();
+		if (workroom.getMcps()!=null && workroom.getMcps().size()>0) {
+			Map<String, McpServerConfig> mcpServers = new LinkedHashMap<>();
+			for (Mcp mcp:workroom.getMcps()) {
+		        McpServerConfig mcpServer = new McpServerConfig();
+		        mcpServer.setArgs(CollectionUtils.toList(mcp.getArgs()));
+		        mcpServer.setCommand(mcp.getCommand());
+		        mcpServer.setEnv(CollectionUtils.toMapString(mcp.getEnv()));
+		        mcpServer.setHeaders(CollectionUtils.toMapString(mcp.getHeaders()));
+		        mcpServer.setInitializationTimeout(Duration.ofSeconds(mcp.getInitializationTimeout()));
+		        mcpServer.setQueryParams(CollectionUtils.toMapString(mcp.getQueryParams()));
+		        mcpServer.setTimeout(Duration.ofSeconds(mcp.getTimeout()));
+		        mcpServer.setTransport(mcp.getTransport());
+		        mcpServer.setUrl(mcp.getUrl());
+		        mcpServer.setDefaultToolsEnabled(mcp.getToolsEnabled());
+		        
+		        mcpServers.put(mcp.getName(), mcpServer);
+			}
+			toolsConfig.setMcpServers(mcpServers);
+		}
+		
+		HarnessAgent.Builder builder=HarnessAgent.builder()
+			.name(workroom.getName())
+			.agentId(employeeManager.getName())
+			.sysPrompt(employeeManager.getPrompt())
+			.model(employeeManagerLlm.getProvider()+":"+employeeManagerLlmModel.getModelId())
+			.workspace(Paths.get(workspace.getLocation()))
+			.compaction(CompactionConfig.builder()
+                 .triggerMessages(30)
+                 .keepMessages(20)
+                 .build())
+			.filesystem(new LocalFilesystemSpec()
+				  .project(Paths.get(workroom.getFilePath()))
+				  .mode(LocalFsMode.ROOTED)
+			      .inheritEnv(true)
+				  .isolationScope(IsolationScope.SESSION)
+					)
+			.enablePlanMode(workroom.isEnablePlan())
+			.enableTaskList()
+			.allowShellInPlanMode(true)
+			.toolsConfig(toolsConfig);
+			
+		if (workroom.getSkills()!=null && workroom.getSkills().size()>0) {
+			for (Skill skill:workroom.getSkills()) {
+				if ("file".equals(skill.getType())) {
+					builder.skillRepository(new FileSystemSkillRepository(Path.of(skill.getLocation())));
+				} else if ("git".equals(skill.getType())) {
+					builder.skillRepository(new GitSkillRepository(skill.getLocation()));
+				}
+			}
+		}
+		
+		HarnessAgent agent=builder.build();
+		return agent;
+	}
+	public void removeAgent(Long workChatId) {
+		synchronized (this) {
+			HarnessAgentHolder agent=agentMap.remove(workChatId);
+			if (agent!=null) {
+				agent.getAgent().close();
+			}
+		}
+	}
+}
