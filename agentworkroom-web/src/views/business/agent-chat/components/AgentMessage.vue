@@ -10,6 +10,7 @@
         <div class="chat-detail__msg-content__process-thinking">{{ (thinkingMessage?'Thinking: ':'') + thinkingMessage }}</div>
         <div class="chat-detail__msg-content__process-tool_call">{{ (toolCallMessage?'Tool: ':'') + toolCallMessage }}</div>
         <div class="chat-detail__msg-content__process-tool_result">{{ (toolResultMessage?'Result: ':'') + toolResultMessage }}</div>
+        <div class="chat-detail__msg-content__process-thinking">{{ (hintMessage?'Hint: ':'') + toolCallMessage }}</div>
       </div>
       <MdPreview :modelValue="textMessage" />
     </div>
@@ -32,6 +33,7 @@ const props = defineProps<{
 const thinkingMessage = ref<string>('')
 const toolCallMessage = ref<string>('')
 const toolResultMessage = ref<string>('')
+const hintMessage = ref<string>('')
 const textMessage = ref<string>('')
 
 const emit = defineEmits<{
@@ -55,6 +57,10 @@ const handleEvent = (e:any) => {
       break
     case eventType.TOOL_RESULT_DATA_DELTA:
       toolResultMessage.value+=e.delta
+      updated()
+      break
+    case eventType.HINT_BLOCK:
+      hintMessage.value+=e.delta
       updated()
       break
     case eventType.TEXT_BLOCK_DELTA:
