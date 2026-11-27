@@ -43,7 +43,9 @@ import io.agentscope.harness.agent.memory.compaction.CompactionConfig;
 import io.agentscope.harness.agent.tools.McpServerConfig;
 import io.agentscope.harness.agent.tools.ToolsConfig;
 import io.agentscope.harness.agent.workspace.LocalFsMode;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 public class WorkChatManagerService {
     @Autowired
@@ -115,6 +117,8 @@ public class WorkChatManagerService {
 		        mcpServer.setUrl(mcp.getUrl());
 		        mcpServer.setDefaultToolsEnabled(mcp.getToolsEnabled());
 		        
+		        log.info("add mcp "+mcp.getName());
+		        log.info(JSONUtil.toJsonPrettyStr(mcpServer));
 		        mcpServers.put(mcp.getName(), mcpServer);
 			}
 			toolsConfig.setMcpServers(mcpServers);
@@ -147,13 +151,17 @@ public class WorkChatManagerService {
 			.permissionContext(permissionContextState)
 			.enableTaskList()
 			.allowShellInPlanMode(true)
-			.toolsConfig(toolsConfig);
+			.disableWebTools()
+			.toolsConfig(toolsConfig)
+			.enablePendingToolRecovery(true);
 			
 		if (workroom.getSkills()!=null && workroom.getSkills().size()>0) {
 			for (Skill skill:workroom.getSkills()) {
 				if ("file".equals(skill.getType())) {
+					log.info("fileSystemSkillRepository "+skill.getLocation());
 					builder.skillRepository(new FileSystemSkillRepository(Path.of(skill.getLocation())));
 				} else if ("git".equals(skill.getType())) {
+					log.info("gitSkillRepository "+skill.getLocation());
 					builder.skillRepository(new GitSkillRepository(skill.getLocation()));
 				}
 			}

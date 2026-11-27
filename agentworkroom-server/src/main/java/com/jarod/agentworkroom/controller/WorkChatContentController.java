@@ -92,7 +92,7 @@ public class WorkChatContentController {
     	WorkChat workChat=workChatService.findById(content.getWorkChatId());
     	HarnessAgent agent=workChatManagerService.getAgent(workChat.getWorkroomId());
     	log.info("reply for: "+content.getTextContent());
-    	String sessionId="work_chat_"+content.getWorkChatId();
+    	String sessionId="work_chat_"+content.getWorkChatId()+"_"+content.getTaskId();
     	RuntimeContext context=RuntimeContext.builder()
     			.sessionId(sessionId)
     			.userId(content.getUserId())

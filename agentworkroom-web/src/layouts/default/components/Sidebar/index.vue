@@ -364,7 +364,7 @@ onMounted(() => {
     align-items: center;
     gap: $spacing-sm;
     padding: $spacing-sm;
-    margin-bottom: $spacing-xs;
+    margin-bottom: 0;
     border-radius: $border-radius-md;
     cursor: pointer;
     color: $color-text-regular;
