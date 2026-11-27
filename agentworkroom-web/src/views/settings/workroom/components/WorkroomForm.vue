@@ -44,11 +44,13 @@
       </el-form-item>
 
       <el-form-item label="权限规则" prop="permissionRule">
-        <el-radio-group v-model="formData.permissionRule">
-          <el-radio value="ALLOW">允许</el-radio>
-          <el-radio value="DENY">拒绝</el-radio>
-          <el-radio value="ASK">询问</el-radio>
-        </el-radio-group>
+        <el-select v-model="formData.permissionRule">
+          <el-option value="default" label="默认：所有操作都需要显式许可规则。"></el-option>
+          <el-option value="accept_edits" label="允许编辑：工作目录内的文件修改操作自动放行。"></el-option>
+          <el-option value="explore" label="浏览模式：只读模式，所有修改类工具请求均拒绝。"></el-option>
+          <el-option value="bypass" label="绕过校验：无需规则校验，允许执行全部操作。"></el-option>
+          <el-option value="dont_ask" label="禁止询问：原本需要弹窗确认（ASK）的判定降级为拒绝（DENY），适用于无人值守运行场景。"></el-option>
+        </el-select>
       </el-form-item>
 
       <el-form-item label="负责人" prop="managerId">

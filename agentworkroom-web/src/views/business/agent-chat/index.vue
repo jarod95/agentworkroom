@@ -414,7 +414,9 @@ const handleKeydown = (e: Event | KeyboardEvent) => {
   const ke = e as KeyboardEvent
   if (ke.key === 'Enter' && (ke.ctrlKey || ke.metaKey)) {
     ke.preventDefault()
-    handleSend()
+    if (!sending.value) {
+      handleSend()
+    }
   }
 }
 

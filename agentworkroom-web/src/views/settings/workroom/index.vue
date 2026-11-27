@@ -101,9 +101,11 @@ import WorkroomForm from './components/WorkroomForm.vue'
 const loading = ref(false)
 const workroomList = ref<WorkroomRecord[]>([])
 const permissionRuleName = ref<any>({
-  "ALLOW":"允许",
-  "DENY":"拒绝",
-  "ASK":"询问"
+  "default":"默认",
+  "accept_edits":"允许编辑",
+  "explore":"浏览模式",
+  "bypass":"绕过校验",
+  "dont_ask":"禁止询问"
 })
 
 

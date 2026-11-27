@@ -36,6 +36,7 @@ export const useAppStore = defineStore('app', () => {
   return {
     currentMode,
     sidebarCollapsed,
+    showAllContent,
     isChatMode,
     isWorkMode,
     setMode,
