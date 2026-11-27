@@ -13,4 +13,9 @@ public interface WorkChatContentRepository extends JpaRepository<WorkChatContent
      * 根据工作聊天ID查询所有聊天内容
      */
     List<WorkChatContent> findByWorkChatId(Long workChatId);
+
+    /**
+     * 根据回复的工作聊天内容ID查询聊天内容
+     */
+    WorkChatContent findByAnswerWorkChatContentId(Long answerWorkChatContentId);
 }

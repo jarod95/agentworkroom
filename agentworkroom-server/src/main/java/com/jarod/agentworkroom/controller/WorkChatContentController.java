@@ -76,6 +76,14 @@ public class WorkChatContentController {
     public Object findByWorkChatId(@PathVariable Long workChatId) {
         return workChatContentService.findByWorkChatId(workChatId);
     }
+
+    /**
+     * 根据工作聊天内容ID查询聊天内容（回复）
+     */
+    @GetMapping("/by-chat-answer/{workChatContentId}")
+    public Object findByAnswerWorkChatContentId(@PathVariable Long workChatContentId) {
+        return workChatContentService.findByAnswerWorkChatContentId(workChatContentId);
+    }
     
     @ResponseRaw
     @RequestMapping("/reply/{id}")

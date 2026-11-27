@@ -59,6 +59,13 @@ public class WorkChatContentService {
         return workChatContentRepository.findByWorkChatId(workChatId);
     }
 
+    /**
+     * 根据回复的工作聊天内容ID查询聊天内容
+     */
+    public WorkChatContent findByAnswerWorkChatContentId(Long answerWorkChatContentId) {
+        return workChatContentRepository.findByAnswerWorkChatContentId(answerWorkChatContentId);
+    }
+
     public void reply(Long id, String content, String text, String taskId) {
     	WorkChatContent chatContent=this.findById(id);
     	this.reply(chatContent, content, text, taskId);
