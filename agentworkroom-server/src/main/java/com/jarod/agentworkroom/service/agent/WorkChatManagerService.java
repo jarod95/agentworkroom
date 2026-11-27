@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 
+import org.apache.poi.util.StringUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +30,7 @@ import com.jarod.agentworkroom.repository.WorkroomRepository;
 import com.jarod.agentworkroom.repository.WorkspaceRepository;
 import com.jarod.agentworkroom.utils.CollectionUtils;
 
+import cn.hutool.json.JSONUtil;
 import io.agentscope.core.permission.PermissionContextState;
 import io.agentscope.core.permission.PermissionMode;
 import io.agentscope.core.skill.repository.FileSystemSkillRepository;
@@ -99,7 +101,10 @@ public class WorkChatManagerService {
 			Map<String, McpServerConfig> mcpServers = new LinkedHashMap<>();
 			for (Mcp mcp:workroom.getMcps()) {
 		        McpServerConfig mcpServer = new McpServerConfig();
-		        mcpServer.setArgs(CollectionUtils.toList(mcp.getArgs()));
+		        
+		        if (StringUtil.isNotBlank(mcp.getArgs())) {
+			        mcpServer.setArgs(JSONUtil.toList(mcp.getArgs(), String.class));
+		        }
 		        mcpServer.setCommand(mcp.getCommand());
 		        mcpServer.setEnv(CollectionUtils.toMapString(mcp.getEnv()));
 		        mcpServer.setHeaders(CollectionUtils.toMapString(mcp.getHeaders()));

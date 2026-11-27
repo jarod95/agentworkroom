@@ -38,11 +38,13 @@
         </el-form-item>
 
         <el-form-item label="命令参数" prop="args">
-          <el-input
+          <JsonEditor
             v-model="formData.args"
-            placeholder="多个参数使用逗号分割，如 -y,@modelcontextprotocol/server-filesystem"
-            clearable
+            height="180px"
           />
+          <div class="mcp-form__hint">
+            JSON 格式，如 ["--retry-times=2", "--connection-timeout=10"]
+          </div>
         </el-form-item>
 
         <el-form-item label="环境变量" prop="env">
@@ -186,6 +188,25 @@ const validateJson = (field: string) => {
   }
 }
 
+/** 校验 JSON 数组字符串 */
+const validateJsonArray = (field: string) => {
+  return (_rule: any, value: string, callback: (err?: Error) => void) => {
+    if (!value) {
+      callback()
+      return
+    }
+    try {
+      if (Array.isArray(JSON.parse(value))) {
+        callback()
+      } else {
+        throw new TypeError('必须是数组')
+      }
+    } catch (e: any) {
+      callback(new Error(`${field} JSON 格式错误：${e.message}`))
+    }
+  }
+}
+
 /** 动态校验规则：根据 transport 切换必填项 */
 const formRules = computed<FormRules>(() => {
   const rules: FormRules = {
@@ -204,6 +225,7 @@ const formRules = computed<FormRules>(() => {
       { min: 1, max: 100, message: '长度在 1 到 100 个字符', trigger: 'blur' },
     ]
     rules.args = [
+      { validator: validateJsonArray('参数'), trigger: 'blur' },
       { max: 600, message: '长度不能超过 600 个字符', trigger: 'blur' },
     ]
     rules.env = [
