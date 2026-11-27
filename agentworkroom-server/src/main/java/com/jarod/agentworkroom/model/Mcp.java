@@ -42,6 +42,7 @@ public class Mcp {
     /** 
      * 命令参数 （多个使用逗号分割） 
      * 传输协议为 stdio 时显示和选填 否则不显示和选填
+     * 使用JSON编辑器，只能输入json数组，比如["--max-result=5", "--fetch-content-count=2"]
      * 
      *  */
     @Column(length = 600)
