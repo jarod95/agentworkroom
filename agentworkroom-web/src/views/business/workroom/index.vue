@@ -75,7 +75,7 @@
       <!-- 空状态 -->
       <div v-if="!loading && messages.length === 0" class="chat-detail__empty">
         <el-icon :size="48" color="#c0c4cc"><Briefcase /></el-icon>
-        <p>输入消息开始工作</p>
+        <p>输入任务开始工作</p>
       </div>
     </div>
 
@@ -88,7 +88,7 @@
           type="textarea"
           :rows="3"
           resize="none"
-          placeholder="输入消息..."
+          placeholder="输入任务..."
           @keydown="handleKeydown"
         />
       </div>

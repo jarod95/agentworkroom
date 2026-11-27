@@ -27,7 +27,8 @@
         <el-button
           v-if="appStore.currentMode === WorkMode.CHAT"
           class="sidebar__new-chat-btn"
-          type="primary"
+          type="success"
+          size="small"
           plain
           @click="handleNewChat"
         >
@@ -39,7 +40,8 @@
         <el-button
           v-if="appStore.currentMode === WorkMode.WORK"
           class="sidebar__new-chat-btn"
-          type="primary"
+          type="success"
+          size="small"
           plain
           @click="handleNewWork"
         >
