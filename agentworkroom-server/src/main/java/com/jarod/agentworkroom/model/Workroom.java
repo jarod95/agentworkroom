@@ -55,7 +55,12 @@ public class Workroom {
     /** 
      * 权限规则
      * 
-     * 单选，使用radio组件，选项为： ALLOW（允许） DENY（拒绝） ASK（询问）
+     * 单选，
+     **DEFAULT（默认）**：所有操作都需要显式许可规则。
+	 **ACCEPT_EDITS（允许编辑）**：工作目录内的文件修改操作自动放行。
+	 **EXPLORE（浏览模式）**：只读模式；所有修改类工具请求均拒绝。
+	 **BYPASS（绕过校验）**：无需规则校验，允许执行全部操作。
+	 **DONT_ASK（禁止询问）**：原本需要弹窗确认（ASK）的判定降级为拒绝（DENY），适用于无人值守运行场景。
      * 
      *  */
     @Column(name = "permission_rule", nullable = false, length=30)
