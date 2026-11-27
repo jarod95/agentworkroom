@@ -77,7 +77,6 @@ public class ContentBlockListJson {
 		     new HintBlock("001","hit","source")
 		);
 		
-		
 		System.out.println(JSONUtil.toJsonPrettyStr(
 				allContentBlocks.stream().map(el->new TypeContentBlock(el)).collect(Collectors.toList())
 				));
