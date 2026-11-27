@@ -93,7 +93,7 @@
         />
       </div>
       <div class="chat-detail__input-actions">
-        <div class="chat-detail__input-actions-enter">Ctrl + Enter 发送</div>
+        <div class="chat-detail__input-actions-enter" v-show="canSend">Ctrl + Enter 发送</div>
         <div class="chat-detail__input-actions-send">
           <el-button
             type="primary"
@@ -190,6 +190,7 @@ const messages = ref<WorkChatContentRecord[]>([])
 const chatTitle = ref('新工作')
 const workroomName = ref('')
 const currentChatId = ref<number | null>(null)
+const currentTaskId = ref<string | undefined>('')
 
 // 工作室选择
 const workroomDialogVisible = ref(false)
@@ -230,6 +231,9 @@ const loadChat = async (chatId: number) => {
     currentChatId.value = chat.id
     chatTitle.value = chat.name
     messages.value = contents
+    if (contents && contents.length>0) {
+      currentTaskId.value=contents[0].taskId
+    }
 
     if (chat.workroomId) {
       const workroomRes: any = await getWorkroomById(chat.workroomId)
@@ -272,6 +276,7 @@ const doSend = async (text: string) => {
       role: 'user',
       textContent: text,
       userId: '0',
+      taskId: currentTaskId.value
     })
     const userMsg: WorkChatContentRecord = addWorkChatContentRes.data ?? addWorkChatContentRes
     userMsg.content = JSON.parse(userMsg.content)
@@ -330,6 +335,7 @@ const handleConfirmWorkroom = async () => {
       el.content = JSON.parse(el.content)
     })
     messages.value = contents
+    currentTaskId.value = contents[0].taskId
 
     inputText.value = ''
     workroomDialogVisible.value = false

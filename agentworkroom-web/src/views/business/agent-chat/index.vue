@@ -93,7 +93,7 @@
         />
       </div>
       <div class="chat-detail__input-actions">
-        <div class="chat-detail__input-actions-enter">Ctrl + Enter 发送</div>
+        <div class="chat-detail__input-actions-enter" v-show="canSend">Ctrl + Enter 发送</div>
         <div class="chat-detail__input-actions-send">
           <el-button
             type="primary"

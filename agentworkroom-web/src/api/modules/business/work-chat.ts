@@ -33,6 +33,7 @@ export interface WorkChatContentDTO {
   role: string
   textContent: string
   userId?: string
+  taskId?: string
 }
 
 /** 查询所有工作 */
