@@ -53,4 +53,8 @@ public class WorkChatService {
     public List<WorkChat> findByWorkroomId(Long workroomId) {
         return workChatRepository.findByWorkroomId(workroomId);
     }
+
+	public List<WorkChat> findTop10() {
+		return workChatRepository.findTop10ByOrderByIdDesc();
+	}
 }

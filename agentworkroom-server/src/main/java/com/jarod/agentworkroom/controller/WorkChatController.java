@@ -55,6 +55,14 @@ public class WorkChatController {
     }
 
     /**
+     * 查询10个工作聊天
+     */
+    @GetMapping("/top10")
+    public Object findTop10() {
+        return workChatService.findTop10();
+    }
+
+    /**
      * 根据工作室ID查询所有工作聊天
      */
     @GetMapping("/by-workroom/{workroomId}")
