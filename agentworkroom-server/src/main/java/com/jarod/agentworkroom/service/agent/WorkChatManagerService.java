@@ -121,7 +121,7 @@ public class WorkChatManagerService {
 		}
 		
 		PermissionContextState permissionContextState = PermissionContextState.builder()
-                .mode(PermissionMode.valueOf(workroom.getPermissionRule()))
+                .mode(PermissionMode.fromString(workroom.getPermissionRule()))
                 .build();
 		
 		HarnessAgent.Builder builder=HarnessAgent.builder()
