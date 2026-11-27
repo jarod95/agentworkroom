@@ -34,6 +34,18 @@
           <el-icon><Plus /></el-icon>
           <span>新增对话</span>
         </el-button>
+
+        <!-- 新增工作按钮 -->
+        <el-button
+          v-if="appStore.currentMode === WorkMode.WORK"
+          class="sidebar__new-chat-btn"
+          type="primary"
+          plain
+          @click="handleNewWork"
+        >
+          <el-icon><Plus /></el-icon>
+          <span>新增工作</span>
+        </el-button>
       </div>
     </div>
     <!-- 内容区域 -->
@@ -57,11 +69,40 @@
           </div>
         </div>
         <el-button
-          v-if="showLoadAll"
+          v-if="showLoadAllChat"
           class="sidebar__load-all-btn"
           text
-          :loading="loadAllLoading"
-          @click="handleLoadAll"
+          :loading="loadAllChatLoading"
+          @click="handleLoadAllChat"
+        >
+          加载所有
+        </el-button>
+      </div>
+
+      <!-- 工作列表 -->
+      <div v-if="appStore.currentMode === WorkMode.WORK" class="sidebar__chat-list">
+        <!-- div class="sidebar__chat-list-label">工作列表</div -->
+        <div v-loading="workListLoading" class="sidebar__chat-list-body">
+          <div
+            v-for="item in workList"
+            :key="item.id"
+            class="sidebar__chat-item"
+            :class="{ 'sidebar__chat-item--active': isActiveWork(item.id) }"
+            @click="handleWorkClick(item)"
+          >
+            <el-icon class="sidebar__chat-item-icon"><Briefcase /></el-icon>
+            <span class="sidebar__chat-item-name">{{ item.name }}</span>
+          </div>
+          <div v-if="!workListLoading && workList.length === 0" class="sidebar__chat-empty">
+            暂无工作
+          </div>
+        </div>
+        <el-button
+          v-if="showLoadAllWork"
+          class="sidebar__load-all-btn"
+          text
+          :loading="loadAllWorkLoading"
+          @click="handleLoadAllWork"
         >
           加载所有
         </el-button>
@@ -97,11 +138,13 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChatDotRound, Briefcase, Setting, Plus, ChatLineRound, ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
+import { ChatDotRound, Briefcase, Setting, Plus, ChatLineRound, ArrowLeft, ArrowRight, Document } from '@element-plus/icons-vue'
 import { bus } from '@/utils/bus'
 import { useAppStore, WorkMode } from '@/store/modules/app'
 import { getAgentChatTop10, getAgentChatList } from '@/api/modules/business/agent-chat'
 import type { AgentChatRecord } from '@/api/modules/business/agent-chat'
+import { getWorkChatTop10, getWorkChatList } from '@/api/modules/business/work-chat'
+import type { WorkChatRecord } from '@/api/modules/business/work-chat'
 import Logo from './Logo.vue'
 
 const route = useRoute()
@@ -111,12 +154,12 @@ const appStore = useAppStore()
 // ─── 对话列表 ───
 const chatList = ref<AgentChatRecord[]>([])
 const chatListLoading = ref(false)
-const loadAllLoading = ref(false)
+const loadAllChatLoading = ref(false)
 /** 是否已加载全部对话 */
-const loadedAll = ref(false)
+const loadedAllChat = ref(false)
 
 /** 返回数据数量 >= 10 时显示"加载所有"按钮 */
-const showLoadAll = computed(() => !loadedAll.value && chatList.value.length >= 10)
+const showLoadAllChat = computed(() => !loadedAllChat.value && chatList.value.length >= 10)
 
 const fetchTop10 = async () => {
   chatListLoading.value = true
@@ -128,20 +171,20 @@ const fetchTop10 = async () => {
   }
 }
 
-const handleLoadAll = async () => {
-  loadAllLoading.value = true
+const handleLoadAllChat = async () => {
+  loadAllChatLoading.value = true
   try {
     const res: any = await getAgentChatList()
     chatList.value = res.data ?? res ?? []
-    loadedAll.value = true
+    loadedAllChat.value = true
   } finally {
-    loadAllLoading.value = false
+    loadAllChatLoading.value = false
   }
 }
 
 const reloadChat = () => {
-  if (loadedAll.value == true) {
-    handleLoadAll()
+  if (loadedAllChat.value == true) {
+    handleLoadAllChat()
   } else {
     fetchTop10()
   }
@@ -160,14 +203,69 @@ const handleNewChat = () => {
   router.push('/agent-chat/_')
 }
 
+// ─── 工作列表 ───
+const workList = ref<WorkChatRecord[]>([])
+const workListLoading = ref(false)
+const loadAllWorkLoading = ref(false)
+/** 是否已加载全部工作 */
+const loadedAllWork = ref(false)
+
+/** 返回数据数量 >= 10 时显示"加载所有"按钮 */
+const showLoadAllWork = computed(() => !loadedAllWork.value && workList.value.length >= 10)
+
+const fetchWorkTop10 = async () => {
+  workListLoading.value = true
+  try {
+    const res: any = await getWorkChatTop10()
+    workList.value = res.data ?? res ?? []
+  } finally {
+    workListLoading.value = false
+  }
+}
+
+const handleLoadAllWork = async () => {
+  loadAllWorkLoading.value = true
+  try {
+    const res: any = await getWorkChatList()
+    workList.value = res.data ?? res ?? []
+    loadedAllWork.value = true
+  } finally {
+    loadAllWorkLoading.value = false
+  }
+}
+
+const reloadWork = () => {
+  if (loadedAllWork.value == true) {
+    handleLoadAllWork()
+  } else {
+    fetchWorkTop10()
+  }
+}
+
+const isActiveWork = (id: number) => {
+  const currentId = Number(route.params.workChatId)
+  return !Number.isNaN(currentId) && currentId === id
+}
+
+const handleWorkClick = (item: WorkChatRecord) => {
+  router.push(`/work-chat/${item.id}`)
+}
+
+const handleNewWork = () => {
+  router.push('/work-chat/_')
+}
+
 const handleSettings = () => {
   router.push('/settings')
 }
 
 onMounted(() => {
   fetchTop10()
+  fetchWorkTop10()
   bus.on('agent-chat:delete', reloadChat)
   bus.on('agent-chat:add', reloadChat)
+  bus.on('work-chat:delete', reloadWork)
+  bus.on('work-chat:add', reloadWork)
 })
 </script>
 

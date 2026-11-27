@@ -27,6 +27,12 @@ const businessRoutes: RouteRecordRaw[] = [
         meta: { title: '工作', icon: 'Briefcase' },
       },
       {
+        path: 'work-chat/:workChatId',
+        name: 'WorkChat',
+        component: () => import('@/views/business/workroom/index.vue'),
+        meta: { title: '工作', icon: 'Briefcase' },
+      },
+      {
         path: 'settings',
         name: 'Settings',
         component: () => import('@/views/settings/index.vue'),
