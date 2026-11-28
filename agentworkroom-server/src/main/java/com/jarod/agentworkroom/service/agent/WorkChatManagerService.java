@@ -170,12 +170,22 @@ public class WorkChatManagerService {
 		
 		if (workroom.getEmployes()!=null && workroom.getEmployes().size()>0) {
 			for (Employee employee:workroom.getEmployes()) {
+				LlmModel employeeLlmModel=llmModelRepository.findById(employee.getLlmModelId()).get();
+				Llm employeeLlm=llmRepository.findById(employeeLlmModel.getLlmId()).get();
+				agentScopeService.register(employeeLlm, employeeLlmModel);
 				builder.subagent(
 						SubagentDeclaration.builder()
 						.name(employee.getName()) // 对应 agent_spawn 时的 agent_id
+						.model(employeeLlm.getProvider()+":"+employeeLlmModel.getModelId())
 					    .description(employee.getPosition())
 					    .inlineAgentsBody(employee.getPrompt())
-						.build()
+					    .inheritParentPermissions(true)
+					    .persistSession(true)
+					    .enablePendingToolRecovery(true)
+					    .steps(20)
+					    .temperature(employeeLlmModel.getDefaultTemperature())
+					    .topP(employeeLlmModel.getDefaultTopP())
+					    .build()
 					);
 			}
 		}
