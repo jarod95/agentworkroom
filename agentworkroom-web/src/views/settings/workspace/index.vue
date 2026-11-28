@@ -25,6 +25,16 @@
           {{ row.descript || '-' }}
         </template>
       </el-table-column>
+      <el-table-column label="MCP" min-width="120" show-overflow-tooltip>
+        <template #default="{ row }">
+          {{ getNames(row.mcps) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="技能" min-width="120" show-overflow-tooltip>
+        <template #default="{ row }">
+          {{ getNames(row.skills) }}
+        </template>
+      </el-table-column>
       <el-table-column label="操作" width="140" fixed="right" align="center">
         <template #default="{ row }">
           <el-button link type="primary" @click="handleEdit(row)">修改</el-button>
@@ -66,6 +76,11 @@ const fetchWorkspaceList = async () => {
   } finally {
     loading.value = false
   }
+}
+
+const getNames = (list?: { name: string }[]): string => {
+  if (!list || list.length === 0) return '-'
+  return list.map((item) => item.name).join('、')
 }
 
 // ─── 弹窗 ───

@@ -6,18 +6,6 @@ export interface WorkroomEmployeeRef {
   name: string
 }
 
-/** MCP（简略） */
-export interface WorkroomMcpRef {
-  id: number
-  name: string
-}
-
-/** 技能（简略） */
-export interface WorkroomSkillRef {
-  id: number
-  name: string
-}
-
 /** 权限规则 */
 export type PermissionRule = 'default' | 'accept_edits' | 'explore' | 'bypass' | 'dont_ask'
 
@@ -40,10 +28,6 @@ export interface WorkroomRecord {
   descript?: string
   /** 员工（可选） */
   employes?: WorkroomEmployeeRef[]
-  /** MCP（可选） */
-  mcps?: WorkroomMcpRef[]
-  /** 技能（可选） */
-  skills?: WorkroomSkillRef[]
 }
 
 /** 工作室 DTO */
@@ -57,8 +41,6 @@ export interface WorkroomDTO {
   filePath: string
   descript?: string
   employes?: WorkroomEmployeeRef[]
-  mcps?: WorkroomMcpRef[]
-  skills?: WorkroomSkillRef[]
 }
 
 /** 查询所有工作室 */

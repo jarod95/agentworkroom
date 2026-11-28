@@ -111,42 +111,6 @@
           />
         </el-select>
       </el-form-item>
-
-      <el-form-item label="MCP" prop="mcps">
-        <el-select
-          v-model="formData.mcps"
-          multiple
-          placeholder="请选择MCP"
-          clearable
-          style="width: 100%"
-		  value-key="id"
-        >
-          <el-option
-            v-for="m in mcpOptions"
-            :key="m.id"
-            :label="m.name"
-            :value="m"
-          />
-        </el-select>
-      </el-form-item>
-
-      <el-form-item label="技能" prop="skills">
-        <el-select
-          v-model="formData.skills"
-          multiple
-          placeholder="请选择技能"
-          clearable
-          style="width: 100%"
-		  value-key="id"
-        >
-          <el-option
-            v-for="s in skillOptions"
-            :key="s.id"
-            :label="s.name"
-            :value="s"
-          />
-        </el-select>
-      </el-form-item>
     </el-form>
 
     <template #footer>
@@ -175,18 +139,12 @@ import type {
   WorkroomRecord,
   WorkroomDTO,
   WorkroomEmployeeRef,
-  WorkroomMcpRef,
-  WorkroomSkillRef,
   PermissionRule,
 } from '@/api/modules/business/workroom'
 import { getWorkspaceList } from '@/api/modules/business/workspace'
 import type { WorkspaceRecord } from '@/api/modules/business/workspace'
 import { getEmployeeList } from '@/api/modules/business/employee'
 import type { EmployeeRecord } from '@/api/modules/business/employee'
-import { getMcpList } from '@/api/modules/business/mcp'
-import type { McpRecord } from '@/api/modules/business/mcp'
-import { getSkillList } from '@/api/modules/business/skill'
-import type { SkillRecord } from '@/api/modules/business/skill'
 import BaseDialog from '@/components/BaseDialog/index.vue'
 import FilePicker from '@/components/FilePicker/index.vue'
 
@@ -215,21 +173,15 @@ const handleFilePickerConfirm = (paths: string[]) => {
 // ─── 选项数据 ───
 const workspaceOptions = ref<WorkspaceRecord[]>([])
 const employeeOptions = ref<EmployeeRecord[]>([])
-const mcpOptions = ref<McpRecord[]>([])
-const skillOptions = ref<SkillRecord[]>([])
 
 const fetchOptions = async () => {
   try {
-    const [wsRes, empRes, mcpRes, skRes] = await Promise.all([
+    const [wsRes, empRes] = await Promise.all([
       getWorkspaceList(),
       getEmployeeList(),
-      getMcpList(),
-      getSkillList(),
     ])
     workspaceOptions.value = (wsRes as any).data ?? (wsRes as any) ?? []
     employeeOptions.value = (empRes as any).data ?? (empRes as any) ?? []
-    mcpOptions.value = (mcpRes as any).data ?? (mcpRes as any) ?? []
-    skillOptions.value = (skRes as any).data ?? (skRes as any) ?? []
   } catch {
     // 选项加载失败不阻塞表单
   }
@@ -245,8 +197,6 @@ const formData = reactive<WorkroomDTO>({
   filePath: '',
   descript: '',
   employes: [],
-  mcps: [],
-  skills: [],
 })
 
 const formRules = {
@@ -288,8 +238,6 @@ watch(
           filePath: props.data.filePath,
           descript: props.data.descript ?? '',
           employes: props.data.employes ?? [],
-          mcps: props.data.mcps ?? [],
-          skills: props.data.skills ?? [],
         })
       } else {
         Object.assign(formData, {
@@ -302,8 +250,6 @@ watch(
           filePath: '',
           descript: '',
           employes: [],
-          mcps: [],
-          skills: [],
         })
       }
       formRef.value?.clearValidate()

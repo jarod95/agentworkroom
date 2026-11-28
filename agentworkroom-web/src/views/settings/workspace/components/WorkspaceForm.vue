@@ -2,7 +2,7 @@
   <BaseDialog
     :visible="visible"
     :title="isEdit ? '修改工作空间' : '新增工作空间'"
-    width="600px"
+    width="700px"
     @update:visible="$emit('update:visible', $event)"
   >
     <el-form
@@ -43,6 +43,42 @@
           show-word-limit
         />
       </el-form-item>
+
+      <el-form-item label="MCP" prop="mcps">
+        <el-select
+          v-model="formData.mcps"
+          multiple
+          placeholder="请选择MCP"
+          clearable
+          style="width: 100%"
+		  value-key="id"
+        >
+          <el-option
+            v-for="m in mcpOptions"
+            :key="m.id"
+            :label="m.name"
+            :value="m"
+          />
+        </el-select>
+      </el-form-item>
+
+      <el-form-item label="技能" prop="skills">
+        <el-select
+          v-model="formData.skills"
+          multiple
+          placeholder="请选择技能"
+          clearable
+          style="width: 100%"
+		  value-key="id"
+        >
+          <el-option
+            v-for="s in skillOptions"
+            :key="s.id"
+            :label="s.name"
+            :value="s"
+          />
+        </el-select>
+      </el-form-item>
     </el-form>
 
     <template #footer>
@@ -64,11 +100,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, watch } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { ElMessage, type FormInstance } from 'element-plus'
 import { addWorkspace, updateWorkspace } from '@/api/modules/business/workspace'
 import type { WorkspaceRecord, WorkspaceDTO } from '@/api/modules/business/workspace'
+import { getMcpList } from '@/api/modules/business/mcp'
+import type { McpRecord } from '@/api/modules/business/mcp'
+import { getSkillList } from '@/api/modules/business/skill'
+import type { SkillRecord } from '@/api/modules/business/skill'
 import BaseDialog from '@/components/BaseDialog/index.vue'
+import FilePicker from '@/components/FilePicker/index.vue'
 
 const props = defineProps<{
   visible: boolean
@@ -92,11 +133,30 @@ const handleFilePickerConfirm = (paths: string[]) => {
   }
 }
 
+// ─── 选项数据 ───
+const mcpOptions = ref<McpRecord[]>([])
+const skillOptions = ref<SkillRecord[]>([])
+
+const fetchOptions = async () => {
+  try {
+    const [mcpRes, skRes] = await Promise.all([
+      getMcpList(),
+      getSkillList(),
+    ])
+    mcpOptions.value = (mcpRes as any).data ?? (mcpRes as any) ?? []
+    skillOptions.value = (skRes as any).data ?? (skRes as any) ?? []
+  } catch {
+    // 选项加载失败不阻塞表单
+  }
+}
+
 // ─── 表单数据 ───
 const formData = reactive<WorkspaceDTO>({
   name: '',
   location: '',
   descript: '',
+  mcps: [],
+  skills: [],
 })
 
 const formRules = {
@@ -124,6 +184,8 @@ watch(
           name: props.data.name,
           location: props.data.location,
           descript: props.data.descript ?? '',
+          mcps: props.data.mcps ?? [],
+          skills: props.data.skills ?? [],
         })
       } else {
         Object.assign(formData, {
@@ -131,6 +193,8 @@ watch(
           name: '',
           location: '',
           descript: '',
+          mcps: [],
+          skills: [],
         })
       }
       formRef.value?.clearValidate()
@@ -157,4 +221,8 @@ const handleSubmit = async () => {
     submitLoading.value = false
   }
 }
+
+onMounted(() => {
+  fetchOptions()
+})
 </script>
