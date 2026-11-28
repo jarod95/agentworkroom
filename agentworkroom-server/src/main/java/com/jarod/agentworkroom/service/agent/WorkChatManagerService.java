@@ -132,6 +132,7 @@ public class WorkChatManagerService {
 		HarnessAgent.Builder builder=HarnessAgent.builder()
 			.name(workroom.getName())
 			.agentId(employeeManager.getName())
+			.description(employeeManager.getDescript())
 			.sysPrompt(employeeManager.getPrompt())
 			.model(employeeManagerLlm.getProvider()+":"+employeeManagerLlmModel.getModelId())
 			.workspace(Paths.get(workspace.getLocation()))
@@ -143,7 +144,7 @@ public class WorkChatManagerService {
 				  .project(Paths.get(workroom.getFilePath()))
 				  .mode(LocalFsMode.ROOTED)
 			      .inheritEnv(true)
-				  .isolationScope(IsolationScope.SESSION)
+				  .isolationScope(IsolationScope.GLOBAL)
 					)
 			.stateStore(new JsonFileAgentStateStore(
                     this.getPath(workroom.getId(),workChat.getId()))
@@ -177,7 +178,7 @@ public class WorkChatManagerService {
 						SubagentDeclaration.builder()
 						.name(employee.getName()) // 对应 agent_spawn 时的 agent_id
 						.model(employeeLlm.getProvider()+":"+employeeLlmModel.getModelId())
-					    .description(employee.getPosition())
+					    .description(employee.getDescript())
 					    .inlineAgentsBody(employee.getPrompt())
 					    .inheritParentPermissions(true)
 					    .persistSession(true)

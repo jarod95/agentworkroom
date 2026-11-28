@@ -28,7 +28,7 @@ public class Employee‌ {
     private String position‌;
     
     /** 简介 3行文本框*/
-    @Column(nullable = true, length = 200)
+    @Column(nullable = false, length = 200)
     private String descript;
 
     /** 
