@@ -40,6 +40,7 @@ import io.agentscope.harness.agent.HarnessAgent;
 import io.agentscope.harness.agent.IsolationScope;
 import io.agentscope.harness.agent.filesystem.spec.LocalFilesystemSpec;
 import io.agentscope.harness.agent.memory.compaction.CompactionConfig;
+import io.agentscope.harness.agent.subagent.SubagentDeclaration;
 import io.agentscope.harness.agent.tools.McpServerConfig;
 import io.agentscope.harness.agent.tools.ToolsConfig;
 import io.agentscope.harness.agent.workspace.LocalFsMode;
@@ -164,6 +165,18 @@ public class WorkChatManagerService {
 					log.info("gitSkillRepository "+skill.getLocation());
 					builder.skillRepository(new GitSkillRepository(skill.getLocation()));
 				}
+			}
+		}
+		
+		if (workroom.getEmployes()!=null && workroom.getEmployes().size()>0) {
+			for (Employee employee:workroom.getEmployes()) {
+				builder.subagent(
+						SubagentDeclaration.builder()
+						.name(employee.getName()) // 对应 agent_spawn 时的 agent_id
+					    .description(employee.getPosition())
+					    .inlineAgentsBody(employee.getPrompt())
+						.build()
+					);
 			}
 		}
 		
