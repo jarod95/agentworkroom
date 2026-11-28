@@ -99,9 +99,9 @@ public class WorkChatManagerService {
 		
 		
 		ToolsConfig toolsConfig = new ToolsConfig();
-		if (workroom.getMcps()!=null && workroom.getMcps().size()>0) {
+		if (workspace.getMcps()!=null && workspace.getMcps().size()>0) {
 			Map<String, McpServerConfig> mcpServers = new LinkedHashMap<>();
-			for (Mcp mcp:workroom.getMcps()) {
+			for (Mcp mcp:workspace.getMcps()) {
 		        McpServerConfig mcpServer = new McpServerConfig();
 		        
 		        if (StringUtil.isNotBlank(mcp.getArgs())) {
@@ -135,9 +135,9 @@ public class WorkChatManagerService {
 			.model(employeeManagerLlm.getProvider()+":"+employeeManagerLlmModel.getModelId())
 			.workspace(Paths.get(workspace.getLocation()))
 			.compaction(CompactionConfig.builder()
-                 .triggerMessages(30)
-                 .keepMessages(20)
-                 .build())
+                  .triggerMessages(30)
+                  .keepMessages(20)
+                  .build())
 			.filesystem(new LocalFilesystemSpec()
 				  .project(Paths.get(workroom.getFilePath()))
 				  .mode(LocalFsMode.ROOTED)
@@ -155,8 +155,8 @@ public class WorkChatManagerService {
 			.toolsConfig(toolsConfig)
 			.enablePendingToolRecovery(true);
 			
-		if (workroom.getSkills()!=null && workroom.getSkills().size()>0) {
-			for (Skill skill:workroom.getSkills()) {
+		if (workspace.getSkills()!=null && workspace.getSkills().size()>0) {
+			for (Skill skill:workspace.getSkills()) {
 				if ("file".equals(skill.getType())) {
 					log.info("fileSystemSkillRepository "+skill.getLocation());
 					builder.skillRepository(new FileSystemSkillRepository(Path.of(skill.getLocation())));

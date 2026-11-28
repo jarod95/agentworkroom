@@ -9,8 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.jarod.agentworkroom.model.Workroom;
 import com.jarod.agentworkroom.repository.EmployeeRepository;
-import com.jarod.agentworkroom.repository.McpRepository;
-import com.jarod.agentworkroom.repository.SkillRepository;
 import com.jarod.agentworkroom.repository.WorkroomRepository;
 import com.jarod.agentworkroom.service.agent.WorkChatManagerService;
 
@@ -22,10 +20,6 @@ public class WorkroomService {
     @Autowired
     private EmployeeRepository employeeRepository;
     @Autowired
-    private McpRepository mcpRepository;
-    @Autowired
-    private SkillRepository skillRepository;
-    @Autowired
     private WorkChatManagerService workChatManagerService;
 
     /**
@@ -34,18 +28,6 @@ public class WorkroomService {
     public void toPerstist(Workroom workroom) {
     	workroom.setEmployes(employeeRepository.findAllById(
     			workroom.getEmployes()
-    			.stream()
-    			.map(el->el.getId())
-    			.collect(Collectors.toList())
-    		));
-    	workroom.setMcps(mcpRepository.findAllById(
-    			workroom.getMcps()
-    			.stream()
-    			.map(el->el.getId())
-    			.collect(Collectors.toList())
-    		));
-    	workroom.setSkills(skillRepository.findAllById(
-    			workroom.getSkills()
     			.stream()
     			.map(el->el.getId())
     			.collect(Collectors.toList())
