@@ -101,6 +101,7 @@
           placeholder="请选择员工"
           clearable
           style="width: 100%"
+		  value-key="id"
         >
           <el-option
             v-for="emp in employeeOptions"
@@ -118,6 +119,7 @@
           placeholder="请选择MCP"
           clearable
           style="width: 100%"
+		  value-key="id"
         >
           <el-option
             v-for="m in mcpOptions"
@@ -135,6 +137,7 @@
           placeholder="请选择技能"
           clearable
           style="width: 100%"
+		  value-key="id"
         >
           <el-option
             v-for="s in skillOptions"
@@ -237,7 +240,7 @@ const formData = reactive<WorkroomDTO>({
   name: '',
   workspaceId: undefined,
   enablePlan: true,
-  permissionRule: 'ALLOW',
+  permissionRule: 'default',
   managerId: undefined,
   filePath: '',
   descript: '',
@@ -294,7 +297,7 @@ watch(
           name: '',
           workspaceId: undefined,
           enablePlan: true,
-          permissionRule: 'ALLOW',
+          permissionRule: 'default',
           managerId: undefined,
           filePath: '',
           descript: '',

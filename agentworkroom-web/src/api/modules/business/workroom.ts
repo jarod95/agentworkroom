@@ -19,7 +19,7 @@ export interface WorkroomSkillRef {
 }
 
 /** 权限规则 */
-export type PermissionRule = 'ALLOW' | 'DENY' | 'ASK'
+export type PermissionRule = 'default' | 'accept_edits' | 'explore' | 'bypass' | 'dont_ask'
 
 /** 工作室记录 */
 export interface WorkroomRecord {

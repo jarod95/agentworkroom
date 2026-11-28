@@ -42,7 +42,7 @@ const sseRequests = {
         console.log('SSE 连接已建立');
       },
       onmessage: (event) => {
-        // console.log('收到消息:', event.data);
+        //console.log('收到消息:', event);
         // 处理流式数据，如 AI 逐字输出
         bus.emit(sse.type+":message:"+sse.id,event)
       },
