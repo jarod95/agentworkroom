@@ -9,7 +9,7 @@
         <el-switch
             v-model="appStore.showAllContent"
             inline-prompt
-            active-text="全部"
+            active-text="输出"
             inactive-text="文本"
             @change="appStore.setShowAllContent"
           />
@@ -64,8 +64,7 @@
           </div>
           <div class="chat-detail__msg-bubble chat-detail__msg-bubble--assistant">
             <div class="chat-detail__msg-content">
-              <contentBlockView v-if="appStore.showAllContent" :content-blocks="msg.content"></contentBlockView>
-              <MdPreview v-else :modelValue="msg.textContent" />
+              <AssistantMessage :message="msg"></AssistantMessage>
             </div>
           </div>
         </template>
@@ -192,7 +191,7 @@ import { MdPreview } from 'md-editor-v3';
 import { saveAsDocx } from '@/utils/fileUtils';
 
 import agentMessage from './components/AgentMessage.vue'
-import contentBlockView from '@/components/ContentBlockView/index.vue'
+import AssistantMessage from '@/components/AssistantMessage/index.vue'
 
 import { useAppStore } from '@/store/modules/app'
 const appStore = useAppStore()

@@ -61,4 +61,15 @@ public class WorkChatContent {
     /** 智能体聊天回复ID */
     @Column(name = "answer_work_chat_content_id")
     private Long answerWorkChatContentId;
+    
+    /** 是否需要确认 */
+    @Column(name = "approve_need")
+    private Boolean approveNeed;
+    
+    /** 确认结果 */
+    @Column(name = "approve_result")
+    private Boolean approveResult;
+    /** 确认时间 */
+    @Column(name = "approve_at")
+    private LocalDateTime approveAt;
 }

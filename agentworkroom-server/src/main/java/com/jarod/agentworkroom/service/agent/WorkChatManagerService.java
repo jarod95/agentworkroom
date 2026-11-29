@@ -130,7 +130,7 @@ public class WorkChatManagerService {
                 .build();
 		
 		HarnessAgent.Builder builder=HarnessAgent.builder()
-			.name(workroom.getName())
+			.name(employeeManager.getName())
 			.agentId(employeeManager.getName())
 			.description(employeeManager.getDescript())
 			.sysPrompt(employeeManager.getPrompt())

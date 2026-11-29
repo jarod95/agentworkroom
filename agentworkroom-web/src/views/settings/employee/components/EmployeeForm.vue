@@ -130,6 +130,7 @@ const formRules = {
     { min: 1, max: 50, message: '长度在 1 到 50 个字符', trigger: 'blur' },
   ],
   descript: [
+    { required: true, message: '请输入简介', trigger: 'blur' },
     { max: 200, message: '长度不能超过 200 个字符', trigger: 'blur' },
   ],
   llmModelId: [

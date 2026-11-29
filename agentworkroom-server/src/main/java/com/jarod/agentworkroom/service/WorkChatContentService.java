@@ -66,11 +66,11 @@ public class WorkChatContentService {
         return workChatContentRepository.findByAnswerWorkChatContentId(answerWorkChatContentId);
     }
 
-    public void reply(Long id, String content, String text, String taskId) {
+    public void reply(Long id, String content, String text, String taskId, Boolean approveNeed) {
     	WorkChatContent chatContent=this.findById(id);
-    	this.reply(chatContent, content, text, taskId);
+    	this.reply(chatContent, content, text, taskId, approveNeed);
     }
-	public void reply(WorkChatContent chatContent, String content, String text, String taskId) {
+	public void reply(WorkChatContent chatContent, String content, String text, String taskId, Boolean approveNeed) {
 		WorkChatContent reply=new WorkChatContent();
     	reply.setWorkChatId(chatContent.getWorkChatId());
     	reply.setAnswerWorkChatContentId(chatContent.getId());
@@ -80,6 +80,7 @@ public class WorkChatContentService {
     	reply.setRole(AgentChatContent.ROLE_ASSISTANT);
     	reply.setUserId(chatContent.getUserId());
     	reply.setTaskId(taskId);
+    	reply.setApproveNeed(approveNeed);
     	workChatContentRepository.save(reply);
 	}
 }
