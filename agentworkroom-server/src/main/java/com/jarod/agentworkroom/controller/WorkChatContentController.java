@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.jarod.agentworkroom.annotation.ResponseRaw;
+import com.jarod.agentworkroom.bean.agentscope.ConfirmResult;
 import com.jarod.agentworkroom.bean.agentscope.TypeContentBlock;
 import com.jarod.agentworkroom.bean.agentscope.TypeContentBlockUtils;
 import com.jarod.agentworkroom.model.WorkChatContent;
@@ -134,8 +135,8 @@ public class WorkChatContentController {
     /**
      * 根据工作聊天内容ID查询聊天内容（回复）
      */
-    @GetMapping("/by-chat-answer/confirm/{workChatContentId}")
-    public Object confirmByAnswerWorkChatContentId(@PathVariable Long workChatContentId,@RequestParam boolean result) {
-        return workChatContentService.confirmByAnswerWorkChatContentId(workChatContentId,result);
+    @PostMapping("/by-chat-answer/confirm/{workChatContentId}")
+    public Object confirmByAnswerWorkChatContentId(@PathVariable Long workChatContentId,@RequestBody ConfirmResult result) {
+        return workChatContentService.confirmByAnswerWorkChatContentId(workChatContentId,result.isApprove());
     }
 }
