@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.jarod.agentworkroom.annotation.ResponseRaw;
 import com.jarod.agentworkroom.bean.agentscope.TypeContentBlock;
 import com.jarod.agentworkroom.bean.agentscope.TypeContentBlockUtils;
-import com.jarod.agentworkroom.model.WorkChat;
 import com.jarod.agentworkroom.model.WorkChatContent;
 import com.jarod.agentworkroom.service.WorkChatContentService;
 import com.jarod.agentworkroom.service.WorkChatService;
@@ -72,6 +71,14 @@ public class WorkChatContentController {
     }
 
     /**
+     * 根据ID查询其后的工作聊天内容
+     */
+    @GetMapping("/ge/{id}")
+    public Object findByIdGe(@PathVariable Long id) {
+        return workChatContentService.findByIdGreaterThanEqual(id);
+    }
+    
+    /**
      * 根据工作聊天ID查询所有聊天内容
      */
     @GetMapping("/by-chat/{workChatId}")
@@ -93,11 +100,7 @@ public class WorkChatContentController {
     	WorkChatContent content=workChatContentService.findById(id);
     	HarnessAgent agent=workChatManagerService.getAgent(content.getWorkChatId());
     	log.info("reply for: "+content.getTextContent());
-    	String sessionId="work_chat_"+content.getWorkChatId()+"_"+content.getTaskId();
-    	RuntimeContext context=RuntimeContext.builder()
-    			.sessionId(sessionId)
-    			.userId(content.getUserId())
-    			.build();
+    	RuntimeContext context=workChatManagerService.buildRuntimeContext(content);
     	return agent.streamEvents(new UserMessage(content.getUserId(), content.getTextContent()), context)
     			.doOnNext(event -> {
     				if (event instanceof RequireUserConfirmEvent confirmEvent) {
@@ -112,13 +115,14 @@ public class WorkChatContentController {
     		            log.info(text);
     		            List<TypeContentBlock> list=TypeContentBlockUtils.convert(finalMsg.getContent());
     		            Boolean approveNeed=context.get("_approveNeed");
-    		            workChatContentService.reply(content, JSONUtil.toJsonPrettyStr(list) , text, sessionId, approveNeed);
+    		            workChatContentService.reply(content, JSONUtil.toJsonPrettyStr(list) , text, context.getSessionId(), approveNeed);
     		        }
     		   }).doOnError(error -> {
     			   String text="出错了："+error.getLocalizedMessage();
     			   log.error("doOnError： "+text);
     			   List<ContentBlock> contentBlock=ListUtil.toList(TextBlock.builder().text(text).build());
-    			   workChatContentService.reply(content, JSONUtil.toJsonPrettyStr(contentBlock), text, sessionId, null);
+    			   List<TypeContentBlock> list=TypeContentBlockUtils.convert(contentBlock);
+    			   workChatContentService.reply(content, JSONUtil.toJsonPrettyStr(list), text, context.getSessionId(), null);
     		   }).onErrorResume(error-> {
     			   log.error("onErrorResume",error);
     			   return Flux.just();
@@ -131,7 +135,7 @@ public class WorkChatContentController {
      * 根据工作聊天内容ID查询聊天内容（回复）
      */
     @GetMapping("/by-chat-answer/confirm/{workChatContentId}")
-    public Object confirmByAnswerWorkChatContentId(@PathVariable Long workChatContentId,@RequestParam String result) {
-        return workChatContentService.findByAnswerWorkChatContentId(workChatContentId);
+    public Object confirmByAnswerWorkChatContentId(@PathVariable Long workChatContentId,@RequestParam boolean result) {
+        return workChatContentService.confirmByAnswerWorkChatContentId(workChatContentId,result);
     }
 }

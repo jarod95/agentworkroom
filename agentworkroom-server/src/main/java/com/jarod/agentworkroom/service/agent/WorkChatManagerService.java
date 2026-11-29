@@ -18,6 +18,7 @@ import com.jarod.agentworkroom.model.LlmModel;
 import com.jarod.agentworkroom.model.Mcp;
 import com.jarod.agentworkroom.model.Skill;
 import com.jarod.agentworkroom.model.WorkChat;
+import com.jarod.agentworkroom.model.WorkChatContent;
 import com.jarod.agentworkroom.model.Workroom;
 import com.jarod.agentworkroom.model.Workspace;
 import com.jarod.agentworkroom.repository.EmployeeRepository;
@@ -31,6 +32,7 @@ import com.jarod.agentworkroom.repository.WorkspaceRepository;
 import com.jarod.agentworkroom.utils.CollectionUtils;
 
 import cn.hutool.json.JSONUtil;
+import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.permission.PermissionContextState;
 import io.agentscope.core.permission.PermissionMode;
 import io.agentscope.core.skill.repository.FileSystemSkillRepository;
@@ -86,6 +88,14 @@ public class WorkChatManagerService {
 	private Path getPath(Long workRoomId, Long workChatId) {
 		Path path=Paths.get("./.agentscope/workchat/room_"+workRoomId+"/session_"+workChatId);
 		return path;
+	}
+	public RuntimeContext buildRuntimeContext(WorkChatContent content) {
+		String sessionId="work_chat_"+content.getWorkChatId()+"_"+content.getTaskId();
+    	RuntimeContext context=RuntimeContext.builder()
+    			.sessionId(sessionId)
+    			.userId(content.getUserId())
+    			.build();
+    	return context;
 	}
 	private HarnessAgent buildAgent(Long workChatId) {
 		WorkChat workChat=workChatRepository.findById(workChatId).get();
