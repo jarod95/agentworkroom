@@ -30,6 +30,7 @@ const sseRequests = {
       message: '',
       error: ''
     }
+    this.sseMap.set(sse.type+sse.id,true)
     fetchEventSource(sse.url, {
       method: 'GET',
       openWhenHidden: true, // 页面隐藏时连接
@@ -38,7 +39,6 @@ const sseRequests = {
           bus.emit(sse.type+":end", sse)
           throw new Error(`连接失败: ${response.status}`);
         }
-        this.sseMap.set(sse.type+sse.id,true)
         console.log('SSE 连接已建立');
       },
       onmessage: (event) => {

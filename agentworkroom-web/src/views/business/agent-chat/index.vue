@@ -441,7 +441,7 @@ const formatTokens = (val: number): string => {
 // ─── 监听 params 变化 ───
 watch(() => route.params.agentChatId, (newId, oldId) => {
   if (newId !== oldId) {
-    //sending.value = false
+    sending.value = false
     const id = Number(newId)
     if (id) {
       loadChat(id)
