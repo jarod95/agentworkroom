@@ -298,7 +298,6 @@ const doSend = async (text: string) => {
     messages.value.push(userMsg)
     inputText.value = ''
 
-    await nextTick()
     scrollToBottom()
 
     if (userMsg.id) {
@@ -366,6 +365,9 @@ const handleConfirmModel = async () => {
 
     const contentsRes: any = await getAgentChatContents(chat.id)
     const contents: AgentChatContentRecord[] = contentsRes.data ?? contentsRes ?? []
+    contents.forEach(el => {
+      el.content = JSON.parse(el.content)
+    })
     messages.value = contents
 
     inputText.value = ''
@@ -439,7 +441,7 @@ const formatTokens = (val: number): string => {
 // ─── 监听 params 变化 ───
 watch(() => route.params.agentChatId, (newId, oldId) => {
   if (newId !== oldId) {
-    sending.value = false
+    //sending.value = false
     const id = Number(newId)
     if (id) {
       loadChat(id)

@@ -10,6 +10,7 @@ declare module 'vue' {
     AssistantMessage: typeof import('./../components/AssistantMessage/index.vue')['default']
     BaseDialog: typeof import('./../components/BaseDialog/index.vue')['default']
     ContentBlockView: typeof import('./../components/ContentBlockView/index.vue')['default']
+    ElAlert: typeof import('element-plus/es')['ElAlert']
     ElButton: typeof import('element-plus/es')['ElButton']
     ElButtonGroup: typeof import('element-plus/es')['ElButtonGroup']
     ElCard: typeof import('element-plus/es')['ElCard']

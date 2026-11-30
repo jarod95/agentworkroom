@@ -18,7 +18,9 @@ export interface WorkChatContentRecord {
   textContent: string
   taskId?: string
   createdAt: string
-  answerWorkChatContentId?: number
+  answerWorkChatContentId?: number,
+  approveNeed: boolean,
+  approveResult: boolean
 }
 
 /** 新增工作参数 */

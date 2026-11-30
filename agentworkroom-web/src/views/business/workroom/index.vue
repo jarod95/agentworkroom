@@ -69,6 +69,7 @@
           </div>
         </template>
       </div>
+
       <agentMessage v-if="currentChatId && sending" type="work-chat" :agent-id="currentChatId" @updated="scrollToBottom"></agentMessage>
 
       <!-- 空状态 -->
@@ -241,7 +242,6 @@ const loadChat = async (chatId: number) => {
         workroomName.value = workroom.name
       }
     }
-
     scrollToBottom()
 
     if (sseRequests.isSending('work-chat', currentChatId.value)) {
@@ -281,8 +281,6 @@ const doSend = async (text: string) => {
     userMsg.content = JSON.parse(userMsg.content)
     messages.value.push(userMsg)
     inputText.value = ''
-
-    await nextTick()
     scrollToBottom()
 
     if (userMsg.id) {
@@ -398,7 +396,7 @@ const scrollToBottom = () => {
 // ─── 监听 params 变化 ───
 watch(() => route.params.workChatId, (newId, oldId) => {
   if (newId !== oldId) {
-    sending.value = false
+    //sending.value = false
     const id = Number(newId)
     if (id) {
       loadChat(id)
@@ -416,13 +414,19 @@ const loadAnswerChat = async (sse: any) => {
   if (sse.id != currentChatId.value) return
   try {
     const contentRes = await getAnswerWorkChatContent(sse.key)
-    const content: WorkChatContentRecord = contentRes.data ?? contentRes ?? []
-    const exists = messages.value.some(item => item.id === content.id)
-    if (!exists) {
-      content.content = JSON.parse(content.content)
-      messages.value.push(content)
-      scrollToBottom()
+    const contents: WorkChatContentRecord[] = contentRes.data ?? contentRes ?? []
+    contents.forEach(el => {
+      el.content = JSON.parse(el.content)
+    })
+    for (let i=messages.value.length-1;i>0;i--) {
+      if (messages.value[i].role === 'assistant') {
+        messages.value.splice(i, 1)
+      } else {
+        break
+      }
     }
+    messages.value.push(...contents)
+    scrollToBottom()
   } finally {
     sending.value = false
   }
@@ -435,6 +439,7 @@ onMounted(() => {
     loadChat(chatId)
   }
   bus.on('work-chat:end', (sse) => loadAnswerChat(sse))
+
 })
 
 onUnmounted(() => {
