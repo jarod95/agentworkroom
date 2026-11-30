@@ -157,7 +157,7 @@ public class WorkChatManagerService {
 				  .project(Paths.get(workroom.getFilePath()))
 				  .mode(LocalFsMode.ROOTED)
 			      .inheritEnv(true)
-				  .isolationScope(IsolationScope.GLOBAL)
+				  .isolationScope(IsolationScope.SESSION)
 					)
 			.stateStore(new JsonFileAgentStateStore(
                     this.getPath(workroom.getId(),workChat.getId()))

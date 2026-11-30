@@ -92,7 +92,7 @@ public class WorkChatContentService {
     /**
      * 根据回复的工作聊天内容ID查询聊天内容
      */
-    public WorkChatContent findByAnswerWorkChatContentId(Long answerWorkChatContentId) {
+    public List<WorkChatContent> findByAnswerWorkChatContentId(Long answerWorkChatContentId) {
         return workChatContentRepository.findByAnswerWorkChatContentId(answerWorkChatContentId);
     }    
    
@@ -120,7 +120,7 @@ public class WorkChatContentService {
     		            log.info(text);
     		            List<TypeContentBlock> list=TypeContentBlockUtils.convert(finalMsg.getContent());
     		            Boolean approveNeed=context.get("_approveNeed");
-    		            reply(content, JSONUtil.toJsonPrettyStr(list) , text, context.getSessionId(), approveNeed);
+    		            reply(content, JSONUtil.toJsonPrettyStr(list) , text, content.getTaskId(), approveNeed);
     		            if (isApprove) {
     		            	updateApproveById(content.getId(), content.getApproveResult());
     		            }
@@ -130,7 +130,7 @@ public class WorkChatContentService {
     			   log.error("doOnError： "+text);
     			   List<ContentBlock> contentBlock=ListUtil.toList(TextBlock.builder().text(text).build());
     			   List<TypeContentBlock> list=TypeContentBlockUtils.convert(contentBlock);
-    			   reply(content, JSONUtil.toJsonPrettyStr(list), text, context.getSessionId(), null);
+    			   reply(content, JSONUtil.toJsonPrettyStr(list), text, content.getTaskId(), null);
     		   }).onErrorResume(error-> {
     			   log.error("onErrorResume",error);
     			   return Flux.just();

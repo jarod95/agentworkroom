@@ -20,7 +20,7 @@ public interface WorkChatContentRepository extends JpaRepository<WorkChatContent
     /**
      * 根据回复的工作聊天内容ID查询聊天内容
      */
-    WorkChatContent findByAnswerWorkChatContentId(Long answerWorkChatContentId);
+    List<WorkChatContent> findByAnswerWorkChatContentId(Long answerWorkChatContentId);
     
     @Modifying(clearAutomatically = true)
     @Query(value = "update SYSTEM_WORK_CHAT_CONTENT set APPROVE_RESULT=:approveResult, APPROVE_At=:approveAt where id=:id", nativeQuery = true)
