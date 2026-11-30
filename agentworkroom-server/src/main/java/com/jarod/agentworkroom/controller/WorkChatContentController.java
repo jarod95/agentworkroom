@@ -94,47 +94,21 @@ public class WorkChatContentController {
     public Object findByAnswerWorkChatContentId(@PathVariable Long workChatContentId) {
         return workChatContentService.findByAnswerWorkChatContentId(workChatContentId);
     }
-    
+
+
+    /**
+     * 根据工作聊天内容IDh回复聊天内容
+     */
     @ResponseRaw
     @RequestMapping("/reply/{id}")
     public Object reply(@PathVariable Long id) {
-    	WorkChatContent content=workChatContentService.findById(id);
-    	HarnessAgent agent=workChatManagerService.getAgent(content.getWorkChatId());
-    	log.info("reply for: "+content.getTextContent());
-    	RuntimeContext context=workChatManagerService.buildRuntimeContext(content);
-    	return agent.streamEvents(new UserMessage(content.getUserId(), content.getTextContent()), context)
-    			.doOnNext(event -> {
-    				if (event instanceof RequireUserConfirmEvent confirmEvent) {
-    					log.info("need user confirm");
-    					context.put("_approveNeed", Boolean.TRUE);
-    				} else if (event instanceof AgentResultEvent resultEvent) {
-    		            // 获取最终结果消息
-    		            Msg finalMsg = resultEvent.getResult();
-    		            String text = finalMsg.getTextContent();
-    		            // 可在此处将结果写入数据库
-    		            log.info(id+" save reply message: ");
-    		            log.info(text);
-    		            List<TypeContentBlock> list=TypeContentBlockUtils.convert(finalMsg.getContent());
-    		            Boolean approveNeed=context.get("_approveNeed");
-    		            workChatContentService.reply(content, JSONUtil.toJsonPrettyStr(list) , text, context.getSessionId(), approveNeed);
-    		        }
-    		   }).doOnError(error -> {
-    			   String text="出错了："+error.getLocalizedMessage();
-    			   log.error("doOnError： "+text);
-    			   List<ContentBlock> contentBlock=ListUtil.toList(TextBlock.builder().text(text).build());
-    			   List<TypeContentBlock> list=TypeContentBlockUtils.convert(contentBlock);
-    			   workChatContentService.reply(content, JSONUtil.toJsonPrettyStr(list), text, context.getSessionId(), null);
-    		   }).onErrorResume(error-> {
-    			   log.error("onErrorResume",error);
-    			   return Flux.just();
-    		  });
+    	return workChatContentService.reply(id);
     }
-    
-
 
     /**
      * 根据工作聊天内容ID查询聊天内容（回复）
      */
+    @ResponseRaw
     @PostMapping("/by-chat-answer/confirm/{workChatContentId}")
     public Object confirmByAnswerWorkChatContentId(@PathVariable Long workChatContentId,@RequestBody ConfirmResult result) {
         return workChatContentService.confirmByAnswerWorkChatContentId(workChatContentId,result.isApprove());

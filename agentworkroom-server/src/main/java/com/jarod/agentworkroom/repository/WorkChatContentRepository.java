@@ -2,6 +2,7 @@ package com.jarod.agentworkroom.repository;
 
 import com.jarod.agentworkroom.model.WorkChatContent;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -21,7 +22,7 @@ public interface WorkChatContentRepository extends JpaRepository<WorkChatContent
      */
     WorkChatContent findByAnswerWorkChatContentId(Long answerWorkChatContentId);
     
-    
+    @Modifying(clearAutomatically = true)
     @Query(value = "update SYSTEM_WORK_CHAT_CONTENT set APPROVE_RESULT=:approveResult, APPROVE_At=:approveAt where id=:id", nativeQuery = true)
     void updateApproveById(Long id, boolean approveResult, LocalDateTime approveAt);
     

@@ -1,7 +1,5 @@
 package com.jarod.agentworkroom.controller;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,33 +10,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.jarod.agentworkroom.annotation.ResponseRaw;
-import com.jarod.agentworkroom.bean.agentscope.TypeContentBlock;
-import com.jarod.agentworkroom.bean.agentscope.TypeContentBlockUtils;
 import com.jarod.agentworkroom.model.AgentChatContent;
 import com.jarod.agentworkroom.service.AgentChatContentService;
-import com.jarod.agentworkroom.service.agent.AgentChatManagerService;
 
-import cn.hutool.core.collection.ListUtil;
-import cn.hutool.json.JSONUtil;
-import io.agentscope.core.ReActAgent;
-import io.agentscope.core.event.AgentResultEvent;
-import io.agentscope.core.message.ContentBlock;
-import io.agentscope.core.message.Msg;
-import io.agentscope.core.message.TextBlock;
-import io.agentscope.core.message.UserMessage;
-import lombok.extern.slf4j.Slf4j;
-import reactor.core.publisher.Flux;
-
-@Slf4j
 @RestController
 @RequestMapping("/api/agent-chat-content")
 public class AgentChatContentController {
 
     @Autowired
     private AgentChatContentService agentChatContentService;
-    
-    @Autowired
-    private AgentChatManagerService agentChatManagerService;
 
     /**
      * 新增智能体聊天内容
@@ -89,29 +69,6 @@ public class AgentChatContentController {
     @ResponseRaw
     @RequestMapping("/reply/{id}")
     public Object reply(@PathVariable Long id) {
-    	AgentChatContent content=this.agentChatContentService.findById(id);
-    	ReActAgent agent=agentChatManagerService.getAgent(content.getAgentChatId());
-    	log.info("reply for: "+content.getTextContent());
-    	return agent.streamEvents(new UserMessage(content.getUserId(), content.getTextContent()))
-    			.doOnNext(event -> {
-    		        if (event instanceof AgentResultEvent resultEvent) {
-    		            // 获取最终结果消息
-    		            Msg finalMsg = resultEvent.getResult();
-    		            String text = finalMsg.getTextContent();
-    		            // 可在此处将结果写入数据库
-    		            log.info(id+" save reply message: ");
-    		            log.info(text);
-    		            List<TypeContentBlock> list=TypeContentBlockUtils.convert(finalMsg.getContent());
-    		            agentChatContentService.reply(content, JSONUtil.toJsonPrettyStr(list) , text);
-    		        }
-    		   }).doOnError(error -> {
-    			   String text="出错了："+error.getLocalizedMessage();
-    			   log.error("doOnError： "+text);
-    			   List<ContentBlock> contentBlock=ListUtil.toList(TextBlock.builder().text(text).build());
-    			   agentChatContentService.reply(content, JSONUtil.toJsonPrettyStr(contentBlock), text);
-    		   }).onErrorResume(error-> {
-    			   log.error("onErrorResume",error);
-    			   return Flux.just();
-    		   });
+    	return agentChatContentService.reply(id);
     }
 }

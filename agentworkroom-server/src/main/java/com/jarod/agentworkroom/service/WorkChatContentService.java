@@ -16,9 +16,14 @@ import com.jarod.agentworkroom.model.WorkChatContent;
 import com.jarod.agentworkroom.repository.WorkChatContentRepository;
 import com.jarod.agentworkroom.service.agent.WorkChatManagerService;
 
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.json.JSONUtil;
 import io.agentscope.core.agent.RuntimeContext;
+import io.agentscope.core.event.AgentEvent;
+import io.agentscope.core.event.AgentResultEvent;
 import io.agentscope.core.event.ConfirmResult;
+import io.agentscope.core.event.RequireUserConfirmEvent;
+import io.agentscope.core.message.ContentBlock;
 import io.agentscope.core.message.GenerateReason;
 import io.agentscope.core.message.Msg;
 import io.agentscope.core.message.TextBlock;
@@ -27,6 +32,7 @@ import io.agentscope.core.message.ToolUseBlock;
 import io.agentscope.core.message.UserMessage;
 import io.agentscope.harness.agent.HarnessAgent;
 import lombok.extern.slf4j.Slf4j;
+import reactor.core.publisher.Flux;
 
 @Slf4j
 @Service
@@ -92,11 +98,46 @@ public class WorkChatContentService {
     public List<WorkChatContent> findByIdGreaterThanEqual(Long id) {
 		return workChatContentRepository.findByIdGreaterThanEqual(id);
 	}
+    
+    
+    public Flux<AgentEvent> reply(Long id) {
+    	WorkChatContent content=findById(id);
+    	HarnessAgent agent=workChatManagerService.getAgent(content.getWorkChatId());
+    	log.info("reply for: "+content.getTextContent());
+    	RuntimeContext context=workChatManagerService.buildRuntimeContext(content);
+    	return agent.streamEvents(new UserMessage(content.getUserId(), content.getTextContent()), context)
+    			.doOnNext(event -> {
+    				if (event instanceof RequireUserConfirmEvent) {
+    					log.info("need user confirm");
+    					context.put("_approveNeed", Boolean.TRUE);
+    				} else if (event instanceof AgentResultEvent resultEvent) {
+    		            // 获取最终结果消息
+    		            Msg finalMsg = resultEvent.getResult();
+    		            String text = finalMsg.getTextContent();
+    		            // 可在此处将结果写入数据库
+    		            log.info(id+" save reply message: ");
+    		            log.info(text);
+    		            List<TypeContentBlock> list=TypeContentBlockUtils.convert(finalMsg.getContent());
+    		            Boolean approveNeed=context.get("_approveNeed");
+    		            reply(content, JSONUtil.toJsonPrettyStr(list) , text, context.getSessionId(), approveNeed);
+    		        }
+    		   }).doOnError(error -> {
+    			   String text="出错了："+error.getLocalizedMessage();
+    			   log.error("doOnError： "+text);
+    			   List<ContentBlock> contentBlock=ListUtil.toList(TextBlock.builder().text(text).build());
+    			   List<TypeContentBlock> list=TypeContentBlockUtils.convert(contentBlock);
+    			   reply(content, JSONUtil.toJsonPrettyStr(list), text, context.getSessionId(), null);
+    		   }).onErrorResume(error-> {
+    			   log.error("onErrorResume",error);
+    			   return Flux.just();
+    		  });
+    }
 
 	public void reply(Long id, String content, String text, String taskId, Boolean approveNeed) {
     	WorkChatContent chatContent=this.findById(id);
     	this.reply(chatContent, content, text, taskId, approveNeed);
     }
+	@Transactional
 	public void reply(WorkChatContent chatContent, String content, String text, String taskId, Boolean approveNeed) {
 		WorkChatContent reply=new WorkChatContent();
     	reply.setWorkChatId(chatContent.getWorkChatId());
@@ -111,6 +152,11 @@ public class WorkChatContentService {
     	workChatContentRepository.save(reply);
 	}
 
+	
+	
+	
+	
+	@Transactional
 	public int confirmByAnswerWorkChatContentId(Long workChatContentId, boolean approved) {
 		WorkChatContent content=this.findById(workChatContentId);
 		List<TypeContentBlock> list=JSONUtil.toList(content.getContent(), TypeContentBlock.class);
