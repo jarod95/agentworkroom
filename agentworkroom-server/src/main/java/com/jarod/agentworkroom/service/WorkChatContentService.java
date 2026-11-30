@@ -47,10 +47,14 @@ public class WorkChatContentService {
      * 新增工作聊天内容
      */
     @Transactional
-    public WorkChatContent add(WorkChatContent workChatContent) {
+    public WorkChatContent addUser(WorkChatContent workChatContent) {
     	workChatContent.setRole(AgentChatContent.ROLE_USER);
     	workChatContent.setCreatedAt(LocalDateTime.now());
     	workChatContent.setUserId("0");
+        return workChatContentRepository.save(workChatContent);
+    }
+    @Transactional
+    public WorkChatContent add(WorkChatContent workChatContent) {
         return workChatContentRepository.save(workChatContent);
     }
 
@@ -90,22 +94,19 @@ public class WorkChatContentService {
      */
     public WorkChatContent findByAnswerWorkChatContentId(Long answerWorkChatContentId) {
         return workChatContentRepository.findByAnswerWorkChatContentId(answerWorkChatContentId);
-    }
-
-    /**
-     * 根据工作聊天内容ID查询其后聊天内容
-     */
-    public List<WorkChatContent> findByIdGreaterThanEqual(Long id) {
-		return workChatContentRepository.findByIdGreaterThanEqual(id);
-	}
-    
-    
+    }    
+   
     public Flux<AgentEvent> reply(Long id) {
     	WorkChatContent content=findById(id);
+    	UserMessage userMessage=new UserMessage(content.getUserId(), content.getTextContent());
+    	return reply(content,userMessage);
+    }
+    public Flux<AgentEvent> reply(WorkChatContent content, UserMessage userMessage) {
+    	boolean isApprove=Boolean.TRUE.equals(content.getApproveNeed());
     	HarnessAgent agent=workChatManagerService.getAgent(content.getWorkChatId());
-    	log.info("reply for: "+content.getTextContent());
+    	log.info((isApprove?"confirm":"reply")+" for "+content.getId()+": "+userMessage.getTextContent());
     	RuntimeContext context=workChatManagerService.buildRuntimeContext(content);
-    	return agent.streamEvents(new UserMessage(content.getUserId(), content.getTextContent()), context)
+    	return agent.streamEvents(userMessage, context)
     			.doOnNext(event -> {
     				if (event instanceof RequireUserConfirmEvent) {
     					log.info("need user confirm");
@@ -115,11 +116,14 @@ public class WorkChatContentService {
     		            Msg finalMsg = resultEvent.getResult();
     		            String text = finalMsg.getTextContent();
     		            // 可在此处将结果写入数据库
-    		            log.info(id+" save reply message: ");
+    		            log.info(content.getId()+" save reply message: ");
     		            log.info(text);
     		            List<TypeContentBlock> list=TypeContentBlockUtils.convert(finalMsg.getContent());
     		            Boolean approveNeed=context.get("_approveNeed");
     		            reply(content, JSONUtil.toJsonPrettyStr(list) , text, context.getSessionId(), approveNeed);
+    		            if (isApprove) {
+    		            	updateApproveById(content.getId(), content.getApproveResult());
+    		            }
     		        }
     		   }).doOnError(error -> {
     			   String text="出错了："+error.getLocalizedMessage();
@@ -152,18 +156,17 @@ public class WorkChatContentService {
     	workChatContentRepository.save(reply);
 	}
 
-	
-	
-	
-	
 	@Transactional
-	public int confirmByAnswerWorkChatContentId(Long workChatContentId, boolean approved) {
+	public void updateApproveById(Long id, boolean approved) {
+		workChatContentRepository.updateApproveById(id, approved, LocalDateTime.now());
+	}
+	
+	public Flux<AgentEvent> confirmByAnswerWorkChatContentId(Long workChatContentId, boolean approved) {
 		WorkChatContent content=this.findById(workChatContentId);
 		List<TypeContentBlock> list=JSONUtil.toList(content.getContent(), TypeContentBlock.class);
 		List<TypeContentBlock> toolUseList=list.stream().filter(el ->
 			"ToolUse".equals(el.getType()) && "ASKING".equals(((Map)el.getData()).get("state"))
 		).collect(Collectors.toList());
-		
 		
 		if (toolUseList.size()>0) {
 			log.info("approve for: ");
@@ -176,9 +179,6 @@ public class WorkChatContentService {
 	    		    ))
 	    		    .toList();
 	    	
-			HarnessAgent agent=workChatManagerService.getAgent(content.getWorkChatId());
-	    	RuntimeContext context=workChatManagerService.buildRuntimeContext(content);
-	    	
 			UserMessage confirmMsg = UserMessage.builder()
 				    .content(TextBlock.builder().text(approved ?"通过":"拒绝").build()) // content 仅用于展示，不决定流程
 				    .metadata(Map.of(
@@ -186,26 +186,10 @@ public class WorkChatContentService {
 				        confirmResults
 				    ))
 				    .build();
-			Msg msg=agent.call(confirmMsg, context).block();
-
-			workChatContentRepository.updateApproveById(workChatContentId, approved, LocalDateTime.now());
-			
-			GenerateReason reason = msg.getGenerateReason();
-
-			
-			if (reason == GenerateReason.PERMISSION_ASKING) {
-				List<ToolUseBlock> toolUse=msg.getContentBlocks(ToolUseBlock.class);
-				toolUse=toolUse.stream().filter( el -> el.getState() == ToolCallState.ASKING).collect(Collectors.toList());
-				
-				content.setId(null);
-				content.setApproveNeed(true);
-				content.setContent(JSONUtil.toJsonPrettyStr(TypeContentBlockUtils.convert(toolUse)));
-				content.setTextContent(toolUse.stream().map(el->el.getContent()).collect(Collectors.joining(System.lineSeparator())));
-				
-				workChatContentRepository.save(content);
-			}
+			content.setApproveResult(approved);
+			return reply(content, confirmMsg);
+		} else {
+			throw new RuntimeException("can not found ask task");
 		}
-		
-		return toolUseList.size();
 	}
 }

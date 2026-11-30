@@ -90,10 +90,13 @@ public class WorkChatManagerService {
 		return path;
 	}
 	public RuntimeContext buildRuntimeContext(WorkChatContent content) {
-		String sessionId="work_chat_"+content.getWorkChatId()+"_"+content.getTaskId();
+		return buildRuntimeContext(content.getWorkChatId(),content.getTaskId(),content.getUserId());
+	}
+	public RuntimeContext buildRuntimeContext(Long workChatId, String taskId, String userId) {
+		String sessionId="work_chat_"+workChatId+"_"+taskId;
     	RuntimeContext context=RuntimeContext.builder()
     			.sessionId(sessionId)
-    			.userId(content.getUserId())
+    			.userId(userId)
     			.build();
     	return context;
 	}

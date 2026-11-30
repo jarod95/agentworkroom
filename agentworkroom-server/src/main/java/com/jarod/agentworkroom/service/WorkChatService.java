@@ -41,7 +41,7 @@ public class WorkChatService {
     	workChatContent.setTaskId("1");
     	workChatContent.setWorkChatId(workChat.getId());
     	workChatContent.setTextContent(content);
-        workChatContentService.add(workChatContent);
+        workChatContentService.addUser(workChatContent);
         return workChat;
     }
 

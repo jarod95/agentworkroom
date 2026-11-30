@@ -25,6 +25,4 @@ public interface WorkChatContentRepository extends JpaRepository<WorkChatContent
     @Modifying(clearAutomatically = true)
     @Query(value = "update SYSTEM_WORK_CHAT_CONTENT set APPROVE_RESULT=:approveResult, APPROVE_At=:approveAt where id=:id", nativeQuery = true)
     void updateApproveById(Long id, boolean approveResult, LocalDateTime approveAt);
-    
-    List<WorkChatContent> findByIdGreaterThanEqual(Long id);
 }
