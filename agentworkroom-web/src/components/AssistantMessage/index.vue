@@ -36,6 +36,7 @@ import ContentBlockView from '@/components/ContentBlockView/index.vue'
 import TextMessage from './TextMessage.vue'
 import { useAppStore } from '@/store/modules/app'
 import sseRequests from '@/utils/sseRequests'
+import { bus } from '@/utils/bus'
 
 const appStore = useAppStore()
 const loading = ref<boolean>(false)
@@ -46,11 +47,13 @@ const props = defineProps<{
 
 const doConfirm = async (result:boolean) => {
   loading.value=true
+  bus.emit("work-chat:confirm")
   sseRequests.request('work-chat', props.message.id, props.message.answerWorkChatContentId,
     '/api/work-chat-content/by-chat-answer/confirm/'
     + props.message.id
     + '?approve=' + result
   )
+
 }
 
 </script>

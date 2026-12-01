@@ -439,11 +439,12 @@ onMounted(() => {
     loadChat(chatId)
   }
   bus.on('work-chat:end', (sse) => loadAnswerChat(sse))
-
+  bus.on('work-chat:confirm', () => sending.value=true )
 })
 
 onUnmounted(() => {
   bus.off('work-chat:end')
+  bus.off('work-chat:confirm')
 })
 </script>
 
