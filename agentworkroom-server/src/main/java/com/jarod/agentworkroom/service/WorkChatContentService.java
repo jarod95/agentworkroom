@@ -115,8 +115,9 @@ public class WorkChatContentService {
     	return agent.streamEvents(userMessage, context)
     			.doOnNext(event -> {
     				agentScopeService.addContentBlock(contentBlocks, accumulator, event);
-    				if (event instanceof RequireUserConfirmEvent) {
+    				if (event instanceof RequireUserConfirmEvent requireUserConfirmEvent) {
     					log.info("need user confirm");
+    					contentBlocks.addAll(requireUserConfirmEvent.getToolCalls());
     					context.put("_approveNeed", Boolean.TRUE);
     				} else if (event instanceof AgentResultEvent resultEvent) {
     		            // 获取最终结果消息

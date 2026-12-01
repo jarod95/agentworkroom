@@ -311,5 +311,29 @@ public class AgentScopeService {
 			}
 		}
 		// 其他事件类型 (AgentStart/End, ModelCallStart/End, DataBlock*, 等) 不需要写入 contentBlocks
+		
+		
+		
+		/*
+		 * RequireExternalExecutionEvent
+		 * 
+A
+// 只注册 Schema，不提供实现
+ToolSchema schema = ToolSchema.builder()
+    .name("send_high_value_transfer")
+    .description("高额转账，需要人工确认并在外部银行系统执行")
+    .parameters(...) // JSON Schema
+    .build();
+
+toolkit.registerSchema(schema); // ← 注册为外部工具
+
+B
+@Tool(name = "call_external_api", description = "调用外部 API")
+public ToolResultBlock callExternalApi(
+        @ToolParam(name = "url") String url) {
+    // 运行时判断需要外部处理，抛出异常暂停执行
+    throw new ToolSuspendException("等待外部 API 响应: " + url);
+}
+		 */
 	}
 }
