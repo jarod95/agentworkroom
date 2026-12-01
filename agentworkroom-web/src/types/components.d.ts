@@ -41,6 +41,7 @@ declare module 'vue' {
     JsonEditor: typeof import('./../components/JsonEditor/index.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SseMessage: typeof import('./../components/SseMessage/index.vue')['default']
     SvgIcon: typeof import('./../components/SvgIcon/index.vue')['default']
     TextMessage: typeof import('./../components/AssistantMessage/TextMessage.vue')['default']
   }

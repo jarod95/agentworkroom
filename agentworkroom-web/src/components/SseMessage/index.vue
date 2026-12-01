@@ -1,40 +1,32 @@
 <template>
   <div class="chat-detail__msg chat-detail__msg--assistant">
-  <div class="chat-detail__msg-avatar chat-detail__msg-avatar--assistant">
-    <el-icon :size="18"><Cpu /></el-icon>
-  </div>
-  <div class="chat-detail__msg-bubble chat-detail__msg-bubble--assistant">
-    <div class="chat-detail__msg-content">
-      <el-icon v-if="!thinkingMessage && !toolCallMessage && !textMessage" :size="18" class="el-icon-rotating"><Loading /></el-icon>
-      <div v-else class="chat-detail__msg-content__process">
-        <div class="chat-detail__msg-content__process-thinking">{{ (thinkingMessage?'Thinking: ':'') + thinkingMessage }}</div>
-        <div class="chat-detail__msg-content__process-tool_call">{{ (toolCallMessage?'Tool: ':'') + toolCallMessage }}</div>
-        <div class="chat-detail__msg-content__process-tool_result">{{ (toolResultMessage?'Result: ':'') + toolResultMessage }}</div>
-        <div class="chat-detail__msg-content__process-thinking">{{ (hintMessage?'Hint: ':'') + toolCallMessage }}</div>
-      </div>
-      <MdPreview :modelValue="textMessage" />
+    <div class="chat-detail__msg-avatar chat-detail__msg-avatar--assistant">
+      <el-icon :size="18"><Cpu /></el-icon>
     </div>
-  </div>
+    <div class="chat-detail__msg-bubble chat-detail__msg-bubble--assistant">
+      <div class="chat-detail__msg-content">
+        <el-icon v-if="contentBlocks.length === 0" :size="18" class="el-icon-rotating"><Loading /></el-icon>
+        <ContentBlockView v-else :content-blocks="contentBlocks" />
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
+import { Cpu, Loading } from '@element-plus/icons-vue'
 import { bus } from '@/utils/bus'
 import { eventType } from '@/enums/sseEnum'
-import { MdPreview } from 'md-editor-v3';
+import ContentBlockView from '@/components/ContentBlockView/index.vue'
+import type { TypeContentBlock } from '@/components/ContentBlockView/types'
 
 const props = defineProps<{
-  agentId: number,
+  agentId: number
   type: string
 }>()
 
-const thinkingMessage = ref<string>('')
-const toolCallMessage = ref<string>('')
-const toolResultMessage = ref<string>('')
-const hintMessage = ref<string>('')
-const textMessage = ref<string>('')
+const contentBlocks = ref<TypeContentBlock[]>([])
 
 const emit = defineEmits<{
   'updated': []
@@ -44,59 +36,106 @@ const updated = useDebounceFn(() => {
   emit('updated')
 }, 20)
 
-const handleEvent = (e:any) => {
-  e=JSON.parse(e.data)
-  switch(e.type) {
-    case eventType.THINKING_BLOCK_DELTA:
-      thinkingMessage.value+=e.delta
-      updated()
-      break
-    case eventType.TOOL_CALL_DELTA:
-      toolCallMessage.value+=e.delta
-      updated()
-      break
-    case eventType.TOOL_RESULT_DATA_DELTA:
-      toolResultMessage.value+=e.delta
-      updated()
-      break
-    case eventType.HINT_BLOCK:
-      hintMessage.value+=e.delta
-      updated()
-      break
-    case eventType.TEXT_BLOCK_DELTA:
-      textMessage.value+=e.delta
-      updated()
-      break
+/**
+ * 向最后一个同类型块追加增量内容；若末尾块类型不匹配则创建新块
+ */
+const appendDelta = (
+  blockType: string,
+  init: () => Record<string, any>,
+  append: (data: Record<string, any>, delta: string) => void,
+  delta: string,
+) => {
+  const last = contentBlocks.value[contentBlocks.value.length - 1]
+  if (last && last.type === blockType) {
+    append(last.data as Record<string, any>, delta)
+  } else {
+    const newBlock: TypeContentBlock = { type: blockType, data: init() }
+    contentBlocks.value.push(newBlock)
+    append(newBlock.data as Record<string, any>, delta)
   }
 }
 
-onMounted(()=> {
-  bus.on(props.type+":message:"+props.agentId, e => handleEvent(e))
+const handleEvent = (e: any) => {
+  const event = JSON.parse(e.data)
+  const delta: string = event.delta ?? ''
+
+  switch (event.type) {
+    case eventType.THINKING_BLOCK_DELTA:
+      appendDelta(
+        'Thinking',
+        () => ({ thinking: '' }),
+        (d, s) => { d.thinking += s },
+        delta,
+      )
+      break
+
+    case eventType.TOOL_CALL_DELTA:
+      appendDelta(
+        'ToolUse',
+        () => ({ input: '' }),
+        (d, s) => {
+          d.input = (typeof d.input === 'string' ? d.input : '') + s
+        },
+        delta,
+      )
+      break
+
+    case eventType.TOOL_RESULT_DATA_DELTA:
+    case eventType.TOOL_RESULT_TEXT_DELTA:
+      appendDelta(
+        'ToolResult',
+        () => ({ output: [] }),
+        (d, s) => {
+          if (!Array.isArray(d.output)) d.output = []
+          const last = d.output[d.output.length - 1]
+          if (last && last.type === 'Text') {
+            ;(last.data as any).text += s
+          } else {
+            d.output.push({ type: 'Text', data: { text: s } })
+          }
+        },
+        delta,
+      )
+      break
+
+    case eventType.HINT_BLOCK:
+      appendDelta(
+        'Hint',
+        () => ({ hint: '' }),
+        (d, s) => { d.hint += s },
+        delta,
+      )
+      break
+
+    case eventType.TEXT_BLOCK_DELTA:
+      appendDelta(
+        'Text',
+        () => ({ text: '' }),
+        (d, s) => { d.text += s },
+        delta,
+      )
+      break
+  }
+
+  updated()
+}
+
+onMounted(() => {
+  bus.on(props.type + ':message:' + props.agentId, (e: any) => handleEvent(e))
 })
 
-onUnmounted(()=> {
-  bus.off(props.type+":message:"+props.agentId)
+onUnmounted(() => {
+  bus.off(props.type + ':message:' + props.agentId)
 })
 </script>
 
 <style lang="scss" scoped>
 .chat-detail {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background: $color-bg-page;
-
-  // ─── 消息气泡 ───
   &__msg {
     display: flex;
     align-items: flex-start;
     gap: $spacing-md;
     margin-bottom: $spacing-lg;
-    min-height: 260px;
-
-    &--user {
-      flex-direction: row-reverse;
-    }
   }
 
   &__msg-avatar {
@@ -118,13 +157,6 @@ onUnmounted(()=> {
     border-radius: $border-radius-lg;
     line-height: 1.6;
     word-break: break-word;
-    white-space: pre-wrap;
-
-    &--user {
-      background: $color-primary;
-      color: #fff;
-      border-top-right-radius: $border-radius-sm;
-    }
 
     &--assistant {
       background: $color-bg-container;
@@ -138,19 +170,6 @@ onUnmounted(()=> {
   &__msg-content {
     font-size: $font-size-base;
     line-height: 1.7;
-    &__process {
-      &-thinking {
-        color: $color-primary;
-        font-weight: bold;
-      }
-      &-tool_call {
-        color: $color-warning;
-        font-weight: bold;
-      }
-      &-tool_result {
-        color: $color-success;
-      }
-    }
   }
 }
 </style>
