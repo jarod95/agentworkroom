@@ -1,6 +1,7 @@
 package com.jarod.agentworkroom.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -14,6 +15,7 @@ import com.jarod.agentworkroom.bean.agentscope.TypeContentBlockUtils;
 import com.jarod.agentworkroom.model.AgentChatContent;
 import com.jarod.agentworkroom.model.WorkChatContent;
 import com.jarod.agentworkroom.repository.WorkChatContentRepository;
+import com.jarod.agentworkroom.service.agent.AgentScopeService;
 import com.jarod.agentworkroom.service.agent.WorkChatManagerService;
 
 import cn.hutool.core.collection.ListUtil;
@@ -23,6 +25,7 @@ import io.agentscope.core.event.AgentEvent;
 import io.agentscope.core.event.AgentResultEvent;
 import io.agentscope.core.event.ConfirmResult;
 import io.agentscope.core.event.RequireUserConfirmEvent;
+import io.agentscope.core.event.TextBlockEndEvent;
 import io.agentscope.core.message.ContentBlock;
 import io.agentscope.core.message.GenerateReason;
 import io.agentscope.core.message.Msg;
@@ -42,6 +45,8 @@ public class WorkChatContentService {
     private WorkChatContentRepository workChatContentRepository;
     @Autowired
     private WorkChatManagerService workChatManagerService;
+    @Autowired
+    private AgentScopeService agentScopeService;
 
     /**
      * 新增工作聊天内容
@@ -106,8 +111,10 @@ public class WorkChatContentService {
     	HarnessAgent agent=workChatManagerService.getAgent(content.getWorkChatId());
     	log.info((isApprove?"confirm":"reply")+" for "+content.getId()+": "+userMessage.getTextContent());
     	RuntimeContext context=workChatManagerService.buildRuntimeContext(content);
+    	List<ContentBlock> contentBlocks=new ArrayList<>();
     	return agent.streamEvents(userMessage, context)
     			.doOnNext(event -> {
+    				agentScopeService.add(contentBlocks,event);
     				if (event instanceof RequireUserConfirmEvent) {
     					log.info("need user confirm");
     					context.put("_approveNeed", Boolean.TRUE);
@@ -118,7 +125,7 @@ public class WorkChatContentService {
     		            // 可在此处将结果写入数据库
     		            log.info(content.getId()+" save reply message: ");
     		            log.info(text);
-    		            List<TypeContentBlock> list=TypeContentBlockUtils.convert(finalMsg.getContent());
+    		            List<TypeContentBlock> list=TypeContentBlockUtils.convert(contentBlocks);
     		            Boolean approveNeed=context.get("_approveNeed");
     		            reply(content, JSONUtil.toJsonPrettyStr(list) , text, content.getTaskId(), approveNeed);
     		            if (isApprove) {

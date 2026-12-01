@@ -1,6 +1,7 @@
 package com.jarod.agentworkroom.service.agent;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
@@ -12,6 +13,8 @@ import io.agentscope.core.embedding.EmbeddingModel;
 import io.agentscope.core.embedding.dashscope.DashScopeTextEmbedding;
 import io.agentscope.core.embedding.ollama.OllamaTextEmbedding;
 import io.agentscope.core.embedding.openai.OpenAITextEmbedding;
+import io.agentscope.core.event.AgentEvent;
+import io.agentscope.core.message.ContentBlock;
 import io.agentscope.core.model.ChatModelBase;
 import io.agentscope.core.model.GenerateOptions;
 import io.agentscope.core.model.ModelRegistry;
@@ -90,5 +93,12 @@ public class AgentScopeService {
 			break;
 		}
 		return model;
+	}
+
+	/*
+	 * 将HarnessAgent的streamEvents捕获，全部写入到contentBlocks集合中
+	 */
+	public void add(List<ContentBlock> contentBlocks, AgentEvent event) {
+		
 	}
 }
