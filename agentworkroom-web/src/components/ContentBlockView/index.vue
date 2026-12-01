@@ -49,17 +49,17 @@
           </el-tag>
         </div>
         <el-collapse class="block-tool-use__collapse">
-          <el-collapse-item title="输入参数" name="input">
-            <pre class="block-tool-use__code">{{ formatJson(getData(block).input) }}</pre>
-          </el-collapse-item>
-          <el-collapse-item v-if="getData(block).content" title="输出内容" name="content">
-            <pre class="block-tool-use__code">{{ getData(block).content }}</pre>
-          </el-collapse-item>
+          <div>
+            <pre class="block-tool-use__code">{{'输入: '+formatJson(getData(block).input) }}</pre>
+          </div>
+          <div v-if="getData(block).content">
+            <pre class="block-tool-use__code">{{ '输出: '+getData(block).content }}</pre>
+          </div>
         </el-collapse>
       </div>
 
       <!-- ─── ToolResult：工具结果 ─── -->
-      <div v-else-if="block.type === 'ToolResult'" class="block-tool-result">
+      <div v-else-if="block.type === 'TypeToolResult'" class="block-tool-result">
         <div class="block-tool-result__header">
           <el-icon><Finished /></el-icon>
           <span>工具结果</span>
@@ -82,7 +82,9 @@
         </div>
         <el-collapse class="block-tool-result__collapse">
           <el-collapse-item title="输出内容" name="output">
-            <ContentBlockView :content-blocks="getData(block).output"></ContentBlockView>
+            <div class="block-tool-result__collapse--content">
+              <ContentBlockView :content-blocks="getData(block).output"></ContentBlockView>
+            </div>
           </el-collapse-item>
         </el-collapse>
       </div>
@@ -398,6 +400,7 @@ const handleDownload = (url: string, name?: string) => {
     }
   }
   &__collapse {
+    padding-left: 10px;
     :deep(.el-collapse-item__header) {
       height: 36px;
       font-size: $font-size-sm;
@@ -408,6 +411,9 @@ const handleDownload = (url: string, name?: string) => {
     }
     :deep(.el-collapse-item__content) {
       padding-bottom: 0;
+    }
+    pre {
+      padding: 2px 16px 6px 16px;
     }
   }
   &__code {
@@ -426,6 +432,7 @@ const handleDownload = (url: string, name?: string) => {
     }
   }
   &__collapse {
+    padding-left: 10px;
     :deep(.el-collapse-item__header) {
       height: 36px;
       font-size: $font-size-sm;
@@ -436,6 +443,9 @@ const handleDownload = (url: string, name?: string) => {
     }
     :deep(.el-collapse-item__content) {
       padding-bottom: 0;
+    }
+    &--content {
+      padding: 10px;
     }
   }
   &__code {

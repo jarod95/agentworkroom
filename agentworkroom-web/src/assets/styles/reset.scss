@@ -18,6 +18,8 @@ body {
   background-color: $color-bg-page;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  min-width: 880px;
+  min-height: 500px;
 }
 
 a {
