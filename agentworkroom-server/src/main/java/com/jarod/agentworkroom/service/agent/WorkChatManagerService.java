@@ -109,7 +109,7 @@ public class WorkChatManagerService {
 		
 		LlmModel employeeManagerLlmModel=llmModelRepository.findById(employeeManager.getLlmModelId()).get();
 		Llm employeeManagerLlm=llmRepository.findById(employeeManagerLlmModel.getLlmId()).get();
-		agentScopeService.register(employeeManagerLlm, employeeManagerLlmModel);
+		agentScopeService.register(employeeManagerLlm, employeeManagerLlmModel, employeeManager.getDefaultTemperature(), employeeManager.getDefaultTopP());
 		
 		
 		ToolsConfig toolsConfig = new ToolsConfig();
@@ -186,19 +186,19 @@ public class WorkChatManagerService {
 			for (Employee employee:workroom.getEmployes()) {
 				LlmModel employeeLlmModel=llmModelRepository.findById(employee.getLlmModelId()).get();
 				Llm employeeLlm=llmRepository.findById(employeeLlmModel.getLlmId()).get();
-				agentScopeService.register(employeeLlm, employeeLlmModel);
+				agentScopeService.register(employeeLlm, employeeLlmModel, employee.getDefaultTemperature(), employee.getDefaultTopP());
 				builder.subagent(
 						SubagentDeclaration.builder()
 						.name(employee.getName()) // 对应 agent_spawn 时的 agent_id
-						.model(employeeLlm.getProvider()+":"+employeeLlmModel.getModelId())
+						.model(agentScopeService.buildModelName(employeeLlm, employeeLlmModel, employee.getDefaultTemperature(), employee.getDefaultTopP()))
 					    .description(employee.getDescript())
 					    .inlineAgentsBody(employee.getPrompt())
 					    .inheritParentPermissions(true)
 					    .persistSession(true)
 					    .enablePendingToolRecovery(true)
 					    .steps(20)
-					    .temperature(employeeLlmModel.getDefaultTemperature())
-					    .topP(employeeLlmModel.getDefaultTopP())
+					    .temperature(employee.getDefaultTemperature())
+					    .topP(employee.getDefaultTopP())
 					    .build()
 					);
 			}

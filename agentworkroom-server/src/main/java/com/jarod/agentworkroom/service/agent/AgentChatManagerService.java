@@ -60,13 +60,13 @@ public class AgentChatManagerService {
 		LlmModel llmModel=llmModelRepository.findById(agentChat.getLlmModelId()).get();
 		Llm llm=llmRepository.findById(llmModel.getLlmId()).get();
 		
-		agentScopeService.register(llm, llmModel);
+		agentScopeService.register(llm, llmModel, null, null);
 		
 		ReActAgent agent =
 		      ReActAgent.builder()
 		                .name("agent")
 		                .sysPrompt(agentChat.getPrompt())
-		                .model(llm.getProvider()+":"+llmModel.getModelId())
+		                .model(agentScopeService.buildModelName(llm, llmModel, null, null))
 		                .stateStore(new JsonFileAgentStateStore(
 		                        this.getPath(agentChatId))
 		                )

@@ -42,5 +42,15 @@ public class Employee‌ {
     @Lob
     @Column(nullable = false)
     private String prompt;
-    
+
+    // ==================== 默认生成参数 ====================
+
+    /** 默认采样温度，范围 0.0 ~ 2.0 */
+    @Column(name = "default_temperature", nullable = true)
+    private Double defaultTemperature=null;
+
+    /** 默认 Top-P 采样值，范围 0.0 ~ 1.0 */
+    @Column(name = "default_top_p", nullable = true)
+    private Double defaultTopP=null;
+
 }

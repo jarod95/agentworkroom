@@ -28,14 +28,18 @@ import io.agentscope.extensions.model.openai.OpenAIChatModel;
 public class AgentScopeService {
 	private Set<String> registeredSet=new HashSet<>();
 	private Map<String,EmbeddingModel> embeddingModelMap=new HashMap<>();
-	public void register(Llm llm,LlmModel llmModel) {
-		String key=llm.getProvider()+llm.getBaseUrl()+llmModel.getModelId();
+	public void register(Llm llm,LlmModel llmModel,Double temperature,Double topP) {
+		String name=this.buildModelName(llm, llmModel, temperature, topP);
 		synchronized (registeredSet) {
-			if (!registeredSet.contains(key)) {
-				ChatModelBase model = this.buildChatModel(llm, llmModel);
-				ModelRegistry.register(llm.getProvider()+":"+llmModel.getModelId(), model);
+			if (!registeredSet.contains(name)) {
+				ChatModelBase model = this.buildChatModel(llm, llmModel, temperature, topP);
+				ModelRegistry.register(name, model);
 			}
 		}
+	}
+	/** 生成模型注册名，包含温度/Top-P 以区分同一模型的不同生成参数 */
+	public String buildModelName(Llm llm,LlmModel llmModel,Double temperature,Double topP) {
+		return llm.getProvider()+":"+llmModel.getModelId()+":"+temperature+":"+topP;
 	}
 	public EmbeddingModel buildEmbeddingModel(Llm llm,LlmModel llmModel) {
 		String key=llm.getBaseUrl()+llmModel.getModelId();
@@ -61,17 +65,17 @@ public class AgentScopeService {
 		}
 		return model;
 	}
-	public ChatModelBase buildChatModel(Llm llm,LlmModel llmModel) {
+	public ChatModelBase buildChatModel(Llm llm,LlmModel llmModel,Double temperature,Double topP) {
 		ChatModelBase model = null;
 		
 		GenerateOptions options=null;
 		if (!"ollama".equals(llm.getProvider())) {
 			GenerateOptions.Builder optionsBuilder=GenerateOptions.builder();
-			if (llmModel.getDefaultTopP()!=null) {
-				optionsBuilder.topP(llmModel.getDefaultTopP());
+			if (topP!=null) {
+				optionsBuilder.topP(topP);
 			}
-			if (llmModel.getDefaultTemperature()!=null) {
-				optionsBuilder.temperature(llmModel.getDefaultTemperature());
+			if (temperature!=null) {
+				optionsBuilder.temperature(temperature);
 			}
 			options=optionsBuilder.build();
 		}
@@ -79,11 +83,11 @@ public class AgentScopeService {
 		switch(llm.getProvider()) {
 		case "ollama":
 			OllamaOptions ollamaOptions=new OllamaOptions();
-			if (llmModel.getDefaultTopP()!=null) {
-				ollamaOptions.setTopP(llmModel.getDefaultTopP());
+			if (topP!=null) {
+				ollamaOptions.setTopP(topP);
 			}
-			if (llmModel.getDefaultTemperature()!=null) {
-				ollamaOptions.setTemperature(llmModel.getDefaultTemperature());
+			if (temperature!=null) {
+				ollamaOptions.setTemperature(temperature);
 			}
 			model=OllamaChatModel.builder().baseUrl(llm.getBaseUrl()).modelName(llmModel.getModelId()).defaultOptions(ollamaOptions).build();
 			break;
