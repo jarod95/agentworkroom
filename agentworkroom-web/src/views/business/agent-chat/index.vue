@@ -191,7 +191,6 @@ import type { LlmRecord, LlmModelRecord } from '@/api/modules/business/llm'
 import { MdPreview } from 'md-editor-v3';
 import { saveAsDocx } from '@/utils/fileUtils';
 
-import SseMessage from '@/components/SseMessage/index.vue'
 import AssistantMessage from '@/components/AssistantMessage/index.vue'
 
 import { useAppStore } from '@/store/modules/app'

@@ -171,7 +171,6 @@ import { getWorkroomList, getWorkroomById } from '@/api/modules/business/workroo
 import type { WorkroomRecord } from '@/api/modules/business/workroom'
 import { saveAsDocx } from '@/utils/fileUtils'
 
-import SseMessage from '@/components/SseMessage/index.vue'
 import AssistantMessage from '@/components/AssistantMessage/index.vue'
 
 import { useAppStore } from '@/store/modules/app'
