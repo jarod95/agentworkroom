@@ -1,8 +1,6 @@
 package com.jarod.agentworkroom.service.agent;
 
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
@@ -26,42 +24,29 @@ import io.agentscope.extensions.model.openai.OpenAIChatModel;
 
 @Service
 public class AgentScopeService {
-	private Set<String> registeredSet=new HashSet<>();
-	private Map<String,EmbeddingModel> embeddingModelMap=new HashMap<>();
-	public void register(Llm llm,LlmModel llmModel,Double temperature,Double topP) {
-		String name=this.buildModelName(llm, llmModel, temperature, topP);
-		synchronized (registeredSet) {
-			if (!registeredSet.contains(name)) {
-				ChatModelBase model = this.buildChatModel(llm, llmModel, temperature, topP);
-				ModelRegistry.register(name, model);
-			}
+	private Set<String> registedModel=new HashSet<>();
+	
+	public String register(Llm llm,LlmModel llmModel) {
+		String name=llm.getProvider()+":"+llmModel.getModelId();
+		if (!registedModel.contains(name)) {
+			ChatModelBase model=this.buildChatModel(llm, llmModel, null, null);
+			ModelRegistry.register(name, model);
 		}
+		return name;
 	}
-	/** 生成模型注册名，包含温度/Top-P 以区分同一模型的不同生成参数 */
-	public String buildModelName(Llm llm,LlmModel llmModel,Double temperature,Double topP) {
-		return llm.getProvider()+":"+llmModel.getModelId()+":"+temperature+":"+topP;
-	}
+	
 	public EmbeddingModel buildEmbeddingModel(Llm llm,LlmModel llmModel) {
-		String key=llm.getBaseUrl()+llmModel.getModelId();
-		EmbeddingModel model = embeddingModelMap.get(key);
-		if (model==null) {
-			synchronized(embeddingModelMap) {
-				model = embeddingModelMap.get(key);
-				if (model==null) {
-					switch(llm.getProvider()) {
-					case "ollama":
-						model=OllamaTextEmbedding.builder().baseUrl(llm.getBaseUrl()).modelName(llmModel.getModelId()).build();
-						break;
-					case "dashscope":
-						model=DashScopeTextEmbedding.builder().apiKey(llm.getApiKey()).baseUrl(llm.getBaseUrl()).modelName(llmModel.getModelId()).build();
-						break;
-					default:
-						model=OpenAITextEmbedding.builder().apiKey(llm.getApiKey()).baseUrl(llm.getBaseUrl()).modelName(llmModel.getModelId()).build();
-						break;
-					}
-					embeddingModelMap.put(key, model);
-				}
-			}
+		EmbeddingModel model = null;
+		switch(llm.getProvider()) {
+			case "ollama":
+				model=OllamaTextEmbedding.builder().baseUrl(llm.getBaseUrl()).modelName(llmModel.getModelId()).build();
+				break;
+			case "dashscope":
+				model=DashScopeTextEmbedding.builder().apiKey(llm.getApiKey()).baseUrl(llm.getBaseUrl()).modelName(llmModel.getModelId()).build();
+				break;
+			default:
+				model=OpenAITextEmbedding.builder().apiKey(llm.getApiKey()).baseUrl(llm.getBaseUrl()).modelName(llmModel.getModelId()).build();
+				break;
 		}
 		return model;
 	}

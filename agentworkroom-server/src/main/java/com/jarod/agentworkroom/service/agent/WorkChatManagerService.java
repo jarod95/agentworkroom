@@ -109,7 +109,6 @@ public class WorkChatManagerService {
 		
 		LlmModel employeeManagerLlmModel=llmModelRepository.findById(employeeManager.getLlmModelId()).get();
 		Llm employeeManagerLlm=llmRepository.findById(employeeManagerLlmModel.getLlmId()).get();
-		agentScopeService.register(employeeManagerLlm, employeeManagerLlmModel, employeeManager.getDefaultTemperature(), employeeManager.getDefaultTopP());
 		
 		
 		ToolsConfig toolsConfig = new ToolsConfig();
@@ -147,7 +146,7 @@ public class WorkChatManagerService {
 			.agentId(employeeManager.getName())
 			.description(employeeManager.getDescript())
 			.sysPrompt(employeeManager.getPrompt())
-			.model(employeeManagerLlm.getProvider()+":"+employeeManagerLlmModel.getModelId())
+			.model(agentScopeService.buildChatModel(employeeManagerLlm, employeeManagerLlmModel, employeeManager.getDefaultTemperature(), employeeManager.getDefaultTopP()))
 			.workspace(Paths.get(workspace.getLocation()))
 			.compaction(CompactionConfig.builder()
                   .triggerMessages(30)
@@ -186,12 +185,12 @@ public class WorkChatManagerService {
 			for (Employee employee:workroom.getEmployes()) {
 				LlmModel employeeLlmModel=llmModelRepository.findById(employee.getLlmModelId()).get();
 				Llm employeeLlm=llmRepository.findById(employeeLlmModel.getLlmId()).get();
-				agentScopeService.register(employeeLlm, employeeLlmModel, employee.getDefaultTemperature(), employee.getDefaultTopP());
+				String model=agentScopeService.register(employeeLlm, employeeLlmModel);
 				builder.subagent(
 						SubagentDeclaration.builder()
 						.name(employee.getName()) // 对应 agent_spawn 时的 agent_id
-						.model(agentScopeService.buildModelName(employeeLlm, employeeLlmModel, employee.getDefaultTemperature(), employee.getDefaultTopP()))
-					    .description(employee.getDescript())
+						.model(model)
+						.description(employee.getDescript())
 					    .inlineAgentsBody(employee.getPrompt())
 					    .inheritParentPermissions(true)
 					    .persistSession(true)
