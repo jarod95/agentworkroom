@@ -69,7 +69,8 @@
           </div>
         </template>
       </div>
-      <agentMessage v-if="currentChatId && sending" type="agent-chat" :agent-id="currentChatId" @updated="scrollToBottom"></agentMessage>
+
+      <SseMessage v-if="currentChatId && sending" type="agent-chat" :agent-id="currentChatId" @updated="scrollToBottom"></SseMessage>
 
       <!-- 空状态 -->
       <div v-if="!loading && messages.length === 0" class="chat-detail__empty">
@@ -190,7 +191,7 @@ import type { LlmRecord, LlmModelRecord } from '@/api/modules/business/llm'
 import { MdPreview } from 'md-editor-v3';
 import { saveAsDocx } from '@/utils/fileUtils';
 
-import agentMessage from './components/AgentMessage.vue'
+import SseMessage from '@/components/SseMessage/index.vue'
 import AssistantMessage from '@/components/AssistantMessage/index.vue'
 
 import { useAppStore } from '@/store/modules/app'

@@ -70,7 +70,7 @@
         </template>
       </div>
 
-      <agentMessage v-if="currentChatId && sending" type="work-chat" :agent-id="currentChatId" @updated="scrollToBottom"></agentMessage>
+      <SseMessage v-if="currentChatId && sending" type="work-chat" :agent-id="currentChatId" @updated="scrollToBottom"></SseMessage>
 
       <!-- 空状态 -->
       <div v-if="!loading && messages.length === 0" class="chat-detail__empty">
@@ -171,7 +171,7 @@ import { getWorkroomList, getWorkroomById } from '@/api/modules/business/workroo
 import type { WorkroomRecord } from '@/api/modules/business/workroom'
 import { saveAsDocx } from '@/utils/fileUtils'
 
-import agentMessage from '../agent-chat/components/AgentMessage.vue'
+import SseMessage from '@/components/SseMessage/index.vue'
 import AssistantMessage from '@/components/AssistantMessage/index.vue'
 
 import { useAppStore } from '@/store/modules/app'
