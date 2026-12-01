@@ -411,6 +411,7 @@ watch(() => route.params.workChatId, (newId, oldId) => {
 // ─── 加载回复 ───
 const loadAnswerChat = async (sse: any) => {
   if (sse.id != currentChatId.value) return
+  bus.emit("work-chat:finish", sse)
   try {
     const contentRes = await getAnswerWorkChatContent(sse.key)
     const contents: WorkChatContentRecord[] = contentRes.data ?? contentRes ?? []

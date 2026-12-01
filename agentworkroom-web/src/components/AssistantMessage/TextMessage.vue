@@ -1,5 +1,6 @@
 <template>
-  <MdPreview :modelValue="textContent" />
+  <MdPreview v-if="textContent" :modelValue="textContent" />
+  <span v-else> Task Done. </span>
 </template>
 
 <script setup lang="ts">

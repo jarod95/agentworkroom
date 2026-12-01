@@ -30,6 +30,7 @@ import io.agentscope.core.event.RequireUserConfirmEvent;
 import io.agentscope.core.message.ContentBlock;
 import io.agentscope.core.message.Msg;
 import io.agentscope.core.message.TextBlock;
+import io.agentscope.core.message.ToolCallState;
 import io.agentscope.core.message.ToolUseBlock;
 import io.agentscope.core.message.UserMessage;
 import io.agentscope.harness.agent.HarnessAgent;
@@ -117,24 +118,36 @@ public class WorkChatContentService {
     				agentScopeService.addContentBlock(contentBlocks, accumulator, event);
     				if (event instanceof RequireUserConfirmEvent requireUserConfirmEvent) {
     					log.info("need user confirm");
-    					contentBlocks.addAll(requireUserConfirmEvent.getToolCalls());
     					context.put("_approveNeed", Boolean.TRUE);
     				} else if (event instanceof AgentResultEvent resultEvent) {
     		            // 获取最终结果消息
     		            Msg finalMsg = resultEvent.getResult();
     		            String text = finalMsg.getTextContent();
-    		            if (StringUtils.isBlank(text)) {
+    		            // 有plan使用plan内容
     		            	ToolUseBlock planWriteToolUse=(ToolUseBlock)contentBlocks.stream().filter(el-> {
     		            		if (el instanceof ToolUseBlock toolUseBlock) {
     		            			return "plan_write".equals(toolUseBlock.getName());
     		            		} else {
     		            			return false;
     		            		}
-    		            	}).findFirst().orElseGet(null);
+    		            	}).findAny().orElse(null);
     		            	if (planWriteToolUse!=null) {
-    		            		text=planWriteToolUse.getContent();
+    		            		String plan=planWriteToolUse.getContent();
+    		            		if (plan.startsWith("{") && plan.endsWith("}")) {
+    		            			try {
+    		            				Map map=JSONUtil.toBean(plan, Map.class);
+    		            				if (map.containsKey("content")) {
+    		            					plan=String.valueOf(map.get("content"));
+    		            				}
+    		            			} catch(Throwable t) {}
+    		            		}
+    		            		text="# [PLAN.MD]\n\n"+plan;
     		            	}
-    		            }
+    		            
+    		            	
+    		            List<ToolUseBlock> toolUseBlockList=finalMsg.getContentBlocks(ToolUseBlock.class);
+    		            toolUseBlockList=toolUseBlockList.stream().filter(el->ToolCallState.ASKING.equals(el.getState())).collect(Collectors.toList());
+    		            contentBlocks.addAll(toolUseBlockList);
     		            // 可在此处将结果写入数据库
     		            log.info(content.getId()+" save reply message: ");
     		            log.info(text);

@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import ContentBlockView from '@/components/ContentBlockView/index.vue'
 import TextMessage from './TextMessage.vue'
 import { useAppStore } from '@/store/modules/app'
@@ -57,5 +57,23 @@ const doConfirm = async (result:boolean) => {
   )
 
 }
+
+const chatFinish = async (sse: any) => {
+  if (sse.id == props.message.workChatId) {
+    loading.value = false
+  }
+}
+
+// ─── 初始化 ───
+onMounted(() => {
+  if (sseRequests.isSending("work-chat", props.message.workChatId)) {
+    loading.value = true
+  }
+  bus.on('work-chat:finish', (sse) => chatFinish(sse) )
+})
+
+onUnmounted(() => {
+  bus.off('work-chat:finish')
+})
 
 </script>
