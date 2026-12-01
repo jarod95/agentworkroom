@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,7 @@ import io.agentscope.core.event.RequireUserConfirmEvent;
 import io.agentscope.core.message.ContentBlock;
 import io.agentscope.core.message.Msg;
 import io.agentscope.core.message.TextBlock;
+import io.agentscope.core.message.ToolUseBlock;
 import io.agentscope.core.message.UserMessage;
 import io.agentscope.harness.agent.HarnessAgent;
 import lombok.extern.slf4j.Slf4j;
@@ -120,6 +122,18 @@ public class WorkChatContentService {
     		            // 获取最终结果消息
     		            Msg finalMsg = resultEvent.getResult();
     		            String text = finalMsg.getTextContent();
+    		            if (StringUtils.isBlank(text)) {
+    		            	ToolUseBlock planWriteToolUse=(ToolUseBlock)contentBlocks.stream().filter(el-> {
+    		            		if (el instanceof ToolUseBlock toolUseBlock) {
+    		            			return "plan_write".equals(toolUseBlock.getName());
+    		            		} else {
+    		            			return false;
+    		            		}
+    		            	}).findFirst().orElseGet(null);
+    		            	if (planWriteToolUse!=null) {
+    		            		text=planWriteToolUse.getContent();
+    		            	}
+    		            }
     		            // 可在此处将结果写入数据库
     		            log.info(content.getId()+" save reply message: ");
     		            log.info(text);
