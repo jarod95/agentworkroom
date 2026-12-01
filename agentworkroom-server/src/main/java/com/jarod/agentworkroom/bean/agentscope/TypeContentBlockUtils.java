@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import cn.hutool.json.JSONUtil;
 import io.agentscope.core.message.ContentBlock;
+import io.agentscope.core.message.ToolCallState;
 import io.agentscope.core.message.ToolResultBlock;
 import io.agentscope.core.message.ToolUseBlock;
 
@@ -70,7 +71,29 @@ public class TypeContentBlockUtils {
 	        .input(input != null ? input : Collections.EMPTY_MAP)
 	        .content(content == null ? "" : content)
 	        .metadata(metadata != null ? metadata : Collections.EMPTY_MAP)
-	        .content(state == null ? "" : state)
+	        .state(state == null ? null : stateFromString(state))
 	        .build();
+	}
+	
+	public static ToolCallState stateFromString(String stateStr) {
+		ToolCallState state=null;
+		switch (stateStr.toUpperCase()) {
+		case "PENDING":
+			state=ToolCallState.PENDING;
+			break;
+		case "ASKING":
+			state=ToolCallState.ASKING;
+			break;
+		case "ALLOWED":
+			state=ToolCallState.ALLOWED;
+			break;
+		case "SUBMITTED":
+			state=ToolCallState.SUBMITTED;
+			break;
+		case "FINISHED":
+			state=ToolCallState.FINISHED;
+			break;
+		}
+		return state;
 	}
 }
