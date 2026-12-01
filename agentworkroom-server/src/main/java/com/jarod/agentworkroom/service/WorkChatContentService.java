@@ -2,6 +2,7 @@ package com.jarod.agentworkroom.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -25,13 +26,9 @@ import io.agentscope.core.event.AgentEvent;
 import io.agentscope.core.event.AgentResultEvent;
 import io.agentscope.core.event.ConfirmResult;
 import io.agentscope.core.event.RequireUserConfirmEvent;
-import io.agentscope.core.event.TextBlockEndEvent;
 import io.agentscope.core.message.ContentBlock;
-import io.agentscope.core.message.GenerateReason;
 import io.agentscope.core.message.Msg;
 import io.agentscope.core.message.TextBlock;
-import io.agentscope.core.message.ToolCallState;
-import io.agentscope.core.message.ToolUseBlock;
 import io.agentscope.core.message.UserMessage;
 import io.agentscope.harness.agent.HarnessAgent;
 import lombok.extern.slf4j.Slf4j;
@@ -100,7 +97,7 @@ public class WorkChatContentService {
     public List<WorkChatContent> findByAnswerWorkChatContentId(Long answerWorkChatContentId) {
         return workChatContentRepository.findByAnswerWorkChatContentId(answerWorkChatContentId);
     }    
-   
+    
     public Flux<AgentEvent> reply(Long id) {
     	WorkChatContent content=findById(id);
     	UserMessage userMessage=new UserMessage(content.getUserId(), content.getTextContent());
@@ -112,9 +109,10 @@ public class WorkChatContentService {
     	log.info((isApprove?"confirm":"reply")+" for "+content.getId()+": "+userMessage.getTextContent());
     	RuntimeContext context=workChatManagerService.buildRuntimeContext(content);
     	List<ContentBlock> contentBlocks=new ArrayList<>();
+    	Map<String, Object> accumulator=new HashMap<>();
     	return agent.streamEvents(userMessage, context)
     			.doOnNext(event -> {
-    				agentScopeService.addContentBlock(contentBlocks,event);
+    				agentScopeService.addContentBlock(contentBlocks, accumulator, event);
     				if (event instanceof RequireUserConfirmEvent) {
     					log.info("need user confirm");
     					context.put("_approveNeed", Boolean.TRUE);

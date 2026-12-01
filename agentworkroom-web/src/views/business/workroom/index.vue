@@ -9,7 +9,7 @@
         <el-switch
             v-model="appStore.showAllContent"
             inline-prompt
-            active-text="输出"
+            active-text="详情"
             inactive-text="文本"
             @change="appStore.setShowAllContent"
           />
