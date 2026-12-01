@@ -38,6 +38,15 @@
         />
       </el-form-item>
 
+      <el-form-item label="职责" prop="prompt">
+        <MdEditor
+          v-model="formData.prompt"
+          :style="{ height: '300px' }"
+          :preview="true"
+        />
+      </el-form-item>
+
+      <el-divider content-position="left">模型参数</el-divider>
       <el-form-item label="模型" prop="llmModelId">
         <el-select
           v-model="formData.llmModelId"
@@ -54,12 +63,24 @@
           />
         </el-select>
       </el-form-item>
-
-      <el-form-item label="职责" prop="prompt">
-        <MdEditor
-          v-model="formData.prompt"
-          :style="{ height: '300px' }"
-          :preview="true"
+      <el-form-item label="温度" prop="defaultTemperature">
+        <el-slider
+          v-model="formData.defaultTemperature"
+          :min="0"
+          :max="2"
+          :step="0.1"
+          show-input
+          style="width: 300px"
+        />
+      </el-form-item>
+      <el-form-item label="Top-P" prop="defaultTopP">
+        <el-slider
+          v-model="formData.defaultTopP"
+          :min="0"
+          :max="1"
+          :step="0.05"
+          show-input
+          style="width: 300px"
         />
       </el-form-item>
     </el-form>
@@ -118,6 +139,8 @@ const formData = reactive<EmployeeDTO>({
   descript: '',
   llmModelId: null,
   prompt: '',
+  defaultTemperature: 0.7,
+  defaultTopP: 0.9,
 })
 
 const formRules = {
@@ -135,6 +158,12 @@ const formRules = {
   ],
   llmModelId: [
     { required: true, message: '请选择模型', trigger: 'change' },
+  ],
+  defaultTemperature: [
+    { required: true, message: '请设置温度', trigger: 'change' },
+  ],
+  defaultTopP: [
+    { required: true, message: '请设置 Top-P', trigger: 'change' },
   ],
   prompt: [
     { required: true, message: '请输入职责（提示词）', trigger: 'blur' },
@@ -154,6 +183,8 @@ watch(
           descript: props.data.descript,
           llmModelId: props.data.llmModelId,
           prompt: props.data.prompt,
+          defaultTemperature: props.data.defaultTemperature,
+          defaultTopP: props.data.defaultTopP,
         })
       } else {
         Object.assign(formData, {
@@ -163,6 +194,8 @@ watch(
           descript: '',
           llmModelId: null,
           prompt: '',
+          defaultTemperature: 0.7,
+          defaultTopP: 0.9,
         })
       }
       // 加载模型选项

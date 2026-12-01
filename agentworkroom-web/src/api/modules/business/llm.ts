@@ -34,8 +34,6 @@ export interface LlmModelRecord {
   embeddingSupported: boolean
   streamSupported: boolean
   functionCallingSupported: boolean
-  defaultTemperature: number
-  defaultTopP: number
 }
 
 /** 大模型 DTO */
@@ -52,8 +50,6 @@ export interface LlmModelDTO {
   embeddingSupported?: boolean
   streamSupported?: boolean
   functionCallingSupported?: boolean
-  defaultTemperature?: number
-  defaultTopP?: number
 }
 
 /** 查询所有大模型供应商 */

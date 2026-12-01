@@ -8,6 +8,8 @@ export interface EmployeeRecord {
   descript: string
   llmModelId: number
   prompt: string
+  defaultTemperature: number
+  defaultTopP: number
 }
 
 /** 员工 DTO */
@@ -18,6 +20,8 @@ export interface EmployeeDTO {
   descript?: string
   llmModelId: number
   prompt: string
+  defaultTemperature?: number
+  defaultTopP?: number
 }
 
 /** 查询所有员工 */

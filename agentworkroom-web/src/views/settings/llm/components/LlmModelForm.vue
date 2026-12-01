@@ -39,28 +39,6 @@
         />
       </el-form-item -->
 
-      <el-divider content-position="left">生成参数</el-divider>
-
-      <el-form-item label="温度" prop="defaultTemperature">
-        <el-slider
-          v-model="formData.defaultTemperature"
-          :min="0"
-          :max="2"
-          :step="0.1"
-          show-input
-          style="width: 300px"
-        />
-      </el-form-item>
-      <el-form-item label="Top-P" prop="defaultTopP">
-        <el-slider
-          v-model="formData.defaultTopP"
-          :min="0"
-          :max="1"
-          :step="0.05"
-          show-input
-          style="width: 300px"
-        />
-      </el-form-item>
     </el-form>
 
     <template #footer>
@@ -107,8 +85,6 @@ const formData = reactive<LlmModelDTO>({
   embeddingSupported: false,
   streamSupported: false,
   functionCallingSupported: false,
-  defaultTemperature: 0.7,
-  defaultTopP: 0.9,
 })
 
 const formRules = {
@@ -137,8 +113,6 @@ watch(
           embeddingSupported: props.data.embeddingSupported,
           streamSupported: props.data.streamSupported,
           functionCallingSupported: props.data.functionCallingSupported,
-          defaultTemperature: props.data.defaultTemperature,
-          defaultTopP: props.data.defaultTopP,
         })
       } else {
         Object.assign(formData, {
@@ -154,8 +128,6 @@ watch(
           embeddingSupported: false,
           streamSupported: false,
           functionCallingSupported: false,
-          defaultTemperature: 0.7,
-          defaultTopP: 0.9,
         })
       }
     }

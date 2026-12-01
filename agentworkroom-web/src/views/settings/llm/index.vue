@@ -85,16 +85,6 @@
           class="llm-settings__models-table"
         >
           <el-table-column prop="modelId" label="模型" min-width="160" />
-          <el-table-column prop="defaultTemperature" label="温度" width="80" align="center">
-            <template #default="{ row }">
-              {{ formatNumber(row.defaultTemperature) }}
-            </template>
-          </el-table-column>
-          <el-table-column prop="defaultTopP" label="Top-P" width="80" align="center">
-            <template #default="{ row }">
-              {{ formatNumber(row.defaultTopP) }}
-            </template>
-          </el-table-column>
           <el-table-column prop="contextWindow" label="上下文窗口" width="120" align="center">
             <template #default="{ row }">
               {{ formatNumber(row.contextWindow) }}
