@@ -1,7 +1,7 @@
 <template>
   <ContentBlockView v-if="appStore.showAllContent"  :content-blocks="message.content"></ContentBlockView>
   <TextMessage v-else :text-content="message.textContent"></TextMessage>
-  <div v-if="message.approveNeed" style="clear:both; float:right; margin-right: 20px; margin-top: 16px;">
+  <div v-if="message.approveNeed" style="clear:both; float:right; margin-right: 20px; margin-top: 26px;">
     <template v-if="message.approveResult==null">
       <el-popconfirm
         title="确定要通过吗？"
@@ -48,7 +48,9 @@ const props = defineProps<{
 const doConfirm = async (result:boolean) => {
   loading.value=true
   bus.emit("work-chat:confirm")
-  sseRequests.request('work-chat', props.message.id, props.message.answerWorkChatContentId,
+  sseRequests.request('work-chat',
+    props.message.workChatId,
+    props.message.answerWorkChatContentId,
     '/api/work-chat-content/by-chat-answer/confirm/'
     + props.message.id
     + '?approve=' + result
