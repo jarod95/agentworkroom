@@ -98,7 +98,7 @@ public class AgentScopeService {
 	/*
 	 * 将HarnessAgent的streamEvents捕获，全部写入到contentBlocks集合中
 	 */
-	public void add(List<ContentBlock> contentBlocks, AgentEvent event) {
+	public void addContentBlock(List<ContentBlock> contentBlocks, AgentEvent event) {
 		
 	}
 }

@@ -114,7 +114,7 @@ public class WorkChatContentService {
     	List<ContentBlock> contentBlocks=new ArrayList<>();
     	return agent.streamEvents(userMessage, context)
     			.doOnNext(event -> {
-    				agentScopeService.add(contentBlocks,event);
+    				agentScopeService.addContentBlock(contentBlocks,event);
     				if (event instanceof RequireUserConfirmEvent) {
     					log.info("need user confirm");
     					context.put("_approveNeed", Boolean.TRUE);
