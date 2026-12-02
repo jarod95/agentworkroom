@@ -156,6 +156,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, Delete, User, Cpu, Briefcase, Promotion, Document } from '@element-plus/icons-vue'
 import { bus } from '@/utils/bus'
 import sseRequests from '@/utils/sseRequests'
+import { playChime } from '@/utils/sound'
 import { MdPreview } from 'md-editor-v3'
 
 import {
@@ -410,6 +411,7 @@ watch(() => route.params.workChatId, (newId, oldId) => {
 
 // ─── 加载回复 ───
 const loadAnswerChat = async (sse: any) => {
+  playChime()
   if (sse.id != currentChatId.value) return
   bus.emit("work-chat:finish", sse)
   try {
