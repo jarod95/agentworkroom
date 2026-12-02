@@ -192,7 +192,7 @@
       </div>
     </div>
   </div>
-  <div class="dot-container">
+  <div v-if="running" class="dot-container">
     <div class="dot"></div>
     <div class="dot"></div>
     <div class="dot"></div>
@@ -226,7 +226,8 @@ defineOptions({
 
 const props = defineProps<{
   /** 内容块数组，格式对应后端 TypeContentBlock */
-  contentBlocks: TypeContentBlock[]
+  contentBlocks: TypeContentBlock[],
+  c?: boolean
 }>()
 
 /** 安全获取 block.data（避免模板中 TS 断言） */

@@ -6,7 +6,7 @@
     <div class="chat-detail__msg-bubble chat-detail__msg-bubble--assistant">
       <div class="chat-detail__msg-content">
         <el-icon v-if="contentBlocks.length === 0" :size="18" class="el-icon-rotating"><Loading /></el-icon>
-        <ContentBlockView v-else :content-blocks="contentBlocks" />
+        <ContentBlockView v-else :content-blocks="contentBlocks" :running="true" />
       </div>
     </div>
   </div>
