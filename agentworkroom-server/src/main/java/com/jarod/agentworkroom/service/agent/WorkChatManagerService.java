@@ -167,7 +167,8 @@ public class WorkChatManagerService {
 			.allowShellInPlanMode(true)
 			.disableWebTools()
 			.toolsConfig(toolsConfig)
-			.enablePendingToolRecovery(true);
+			.enablePendingToolRecovery(true)
+			.maxIters(10);
 			
 		if (workspace.getSkills()!=null && workspace.getSkills().size()>0) {
 			for (Skill skill:workspace.getSkills()) {
@@ -195,7 +196,7 @@ public class WorkChatManagerService {
 					    .inheritParentPermissions(true)
 					    .persistSession(true)
 					    .enablePendingToolRecovery(true)
-					    .steps(20)
+					    .steps(10)
 					    .temperature(employee.getDefaultTemperature())
 					    .topP(employee.getDefaultTopP())
 					    .build()

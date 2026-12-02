@@ -68,7 +68,7 @@ public class AgentChatManagerService {
 		                .stateStore(new JsonFileAgentStateStore(
 		                        this.getPath(agentChatId))
 		                )
-		                .maxIters(20)
+		                .maxIters(10)
 		                .build();
 		return agent;
 	}
