@@ -192,6 +192,14 @@
       </div>
     </div>
   </div>
+  <div class="dot-container">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -556,6 +564,47 @@ const handleDownload = (url: string, name?: string) => {
   }
   &__code {
     @include block-code;
+  }
+}
+
+
+
+  /* 容器布局：让六个点横向排列 */
+.dot-container {
+  margin-top: 6px;
+  margin-bottom: -6px;
+  margin-left: -6px;
+  display: flex;
+  gap: 8px; /* 点与点之间的间距 */
+}
+
+/* 点的基础样式 */
+.dot {
+  width: 3px;
+  height: 3px;
+  background-color: #bbbbbb; /* 点的颜色 */
+  border-radius: 50%; /* 变成圆形 */
+  opacity: 0; /* 默认隐藏 */
+
+  /* 绑定动画：持续 1.2 秒，无限循环，平滑过渡 */
+  animation: fadeInOut 1.2s infinite ease-in-out;
+}
+
+/* 为每个点设置不同的延迟时间（错开 0.2 秒） */
+.dot:nth-child(1) { animation-delay: 0.0s; }
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+.dot:nth-child(4) { animation-delay: 0.6s; }
+.dot:nth-child(5) { animation-delay: 0.8s; }
+.dot:nth-child(6) { animation-delay: 1.0s; }
+
+/* 关键帧动画：控制透明度从隐藏到显示再到隐藏 */
+@keyframes fadeInOut {
+  0%, 100% {
+    opacity: 0; /* 开头和结尾隐藏 */
+  }
+  50% {
+    opacity: 1; /* 中间完全显示 */
   }
 }
 </style>
