@@ -227,7 +227,7 @@ defineOptions({
 const props = defineProps<{
   /** 内容块数组，格式对应后端 TypeContentBlock */
   contentBlocks: TypeContentBlock[],
-  c?: boolean
+  running?: boolean
 }>()
 
 /** 安全获取 block.data（避免模板中 TS 断言） */
