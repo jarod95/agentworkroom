@@ -93,7 +93,7 @@ public class AgentScopeService {
 			}
 			options=optionsBuilder.build();
 		}
-		
+		int contextWindow=llmModel.getContextWindow()==null?-1:llmModel.getContextWindow();
 		switch(llm.getProvider()) {
 		case "ollama":
 			OllamaOptions ollamaOptions=new OllamaOptions();
@@ -103,19 +103,19 @@ public class AgentScopeService {
 			if (temperature!=null) {
 				ollamaOptions.setTemperature(temperature);
 			}
-			model=OllamaChatModel.builder().baseUrl(llm.getBaseUrl()).modelName(llmModel.getModelId()).defaultOptions(ollamaOptions).build();
+			model=OllamaChatModel.builder().baseUrl(llm.getBaseUrl()).contextWindowSize(contextWindow).modelName(llmModel.getModelId()).defaultOptions(ollamaOptions).build();
 			break;
 		case "gemini":
-			model=GeminiChatModel.builder().apiKey(llm.getApiKey()).baseUrl(llm.getBaseUrl()).modelName(llmModel.getModelId()).defaultOptions(options).build();
+			model=GeminiChatModel.builder().apiKey(llm.getApiKey()).baseUrl(llm.getBaseUrl()).contextWindowSize(contextWindow).modelName(llmModel.getModelId()).defaultOptions(options).build();
 			break;
 		case "anthropic":
-			model=AnthropicChatModel.builder().apiKey(llm.getApiKey()).baseUrl(llm.getBaseUrl()).modelName(llmModel.getModelId()).defaultOptions(options).build();
+			model=AnthropicChatModel.builder().apiKey(llm.getApiKey()).baseUrl(llm.getBaseUrl()).contextWindowSize(contextWindow).modelName(llmModel.getModelId()).defaultOptions(options).build();
 			break;
 		case "dashscope":
-			model=DashScopeChatModel.builder().apiKey(llm.getApiKey()).baseUrl(llm.getBaseUrl()).modelName(llmModel.getModelId()).defaultOptions(options).build();
+			model=DashScopeChatModel.builder().apiKey(llm.getApiKey()).baseUrl(llm.getBaseUrl()).contextWindowSize(contextWindow).modelName(llmModel.getModelId()).defaultOptions(options).build();
 			break;
 		default:
-			model=OpenAIChatModel.builder().apiKey(llm.getApiKey()).baseUrl(llm.getBaseUrl()).modelName(llmModel.getModelId()).generateOptions(options).build();
+			model=OpenAIChatModel.builder().apiKey(llm.getApiKey()).baseUrl(llm.getBaseUrl()).contextWindowSize(contextWindow).modelName(llmModel.getModelId()).generateOptions(options).build();
 			break;
 		}
 		return model;

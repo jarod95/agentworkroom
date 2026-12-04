@@ -8,15 +8,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.jarod.agentworkroom.model.LlmModel;
 import com.jarod.agentworkroom.repository.LlmModelRepository;
-import com.jarod.agentworkroom.service.agent.AgentModelService;
 
 @Service
 public class LlmModelService {
 
     @Autowired
     private LlmModelRepository llmModelRepository;
-    @Autowired
-    private AgentModelService agentModelService;
     
     /**
      * 新增大模型

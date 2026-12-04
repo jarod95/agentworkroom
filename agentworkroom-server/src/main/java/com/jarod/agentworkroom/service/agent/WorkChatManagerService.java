@@ -30,6 +30,7 @@ import com.jarod.agentworkroom.repository.WorkChatRepository;
 import com.jarod.agentworkroom.repository.WorkroomRepository;
 import com.jarod.agentworkroom.repository.WorkspaceRepository;
 import com.jarod.agentworkroom.utils.CollectionUtils;
+import com.jarod.agentworkroom.websearch.service.SearchProxy;
 
 import cn.hutool.json.JSONUtil;
 import io.agentscope.core.agent.RuntimeContext;
@@ -38,6 +39,8 @@ import io.agentscope.core.permission.PermissionMode;
 import io.agentscope.core.skill.repository.FileSystemSkillRepository;
 import io.agentscope.core.skill.repository.GitSkillRepository;
 import io.agentscope.core.state.JsonFileAgentStateStore;
+import io.agentscope.core.tool.ToolGroup;
+import io.agentscope.core.tool.Toolkit;
 import io.agentscope.harness.agent.HarnessAgent;
 import io.agentscope.harness.agent.IsolationScope;
 import io.agentscope.harness.agent.filesystem.spec.LocalFilesystemSpec;
@@ -71,6 +74,9 @@ public class WorkChatManagerService {
     
     @Autowired
     private AgentScopeService agentScopeService;
+    
+    @Autowired
+    private SearchProxy searchProxy;
 	
 	private Map<Long,HarnessAgentHolder> agentMap=new HashMap<>();
 	public HarnessAgent getAgent(Long workChatId) {
@@ -91,6 +97,15 @@ public class WorkChatManagerService {
 	}
 	public RuntimeContext buildRuntimeContext(WorkChatContent content) {
 		return buildRuntimeContext(content.getWorkChatId(),content.getTaskId(),content.getUserId());
+	}
+	public AgentContext buildAgentContext(WorkChatContent content) {
+		WorkChat workChat=workChatRepository.findById(content.getWorkChatId()).get();
+		Workroom workroom=workroomRepository.findById(workChat.getWorkroomId()).get();
+		Workspace workspace=workspaceRepository.findById(workroom.getWorkspaceId()).get();
+		AgentContext agentContext=new AgentContext();
+		agentContext.setWorkroomPath(workroom.getFilePath());
+		agentContext.setWorkspacePath(workspace.getLocation());
+		return agentContext;
 	}
 	public RuntimeContext buildRuntimeContext(Long workChatId, String taskId, String userId) {
 		String sessionId="work_chat_"+workChatId+"_"+taskId;
@@ -141,6 +156,20 @@ public class WorkChatManagerService {
                 .mode(PermissionMode.fromString(workroom.getPermissionRule()))
                 .build();
 		
+		Toolkit toolkit = new Toolkit();
+		toolkit.createToolGroup(
+			    "web_search",
+			    "网络搜索与读取工具",
+			    true
+			);
+		toolkit.registration()
+		    .tool(searchProxy)
+		    .group("web_search")
+		    .apply(); 
+		toolkit.registerMetaTool();
+		
+		
+		
 		HarnessAgent.Builder builder=HarnessAgent.builder()
 			.name(employeeManager.getName())
 			.agentId(employeeManager.getName())
@@ -149,7 +178,7 @@ public class WorkChatManagerService {
 			.model(agentScopeService.buildChatModel(employeeManagerLlm, employeeManagerLlmModel, employeeManager.getDefaultTemperature(), employeeManager.getDefaultTopP()))
 			.workspace(Paths.get(workspace.getLocation()))
 			.compaction(CompactionConfig.builder()
-                  .triggerMessages(30)
+                  .triggerMessages(50)
                   .keepMessages(20)
                   .build())
 			.filesystem(new LocalFilesystemSpec()
@@ -163,9 +192,10 @@ public class WorkChatManagerService {
             )
 			.enablePlanMode(workroom.isEnablePlan())
 			.permissionContext(permissionContextState)
+			.disableWebTools()
 			.enableTaskList()
 			.allowShellInPlanMode(true)
-			.disableWebTools()
+			.toolkit(toolkit)
 			.toolsConfig(toolsConfig)
 			.enablePendingToolRecovery(true)
 			.maxIters(10);
@@ -181,7 +211,6 @@ public class WorkChatManagerService {
 				}
 			}
 		}
-		
 		if (workroom.getEmployes()!=null && workroom.getEmployes().size()>0) {
 			for (Employee employee:workroom.getEmployes()) {
 				LlmModel employeeLlmModel=llmModelRepository.findById(employee.getLlmModelId()).get();
@@ -205,6 +234,7 @@ public class WorkChatManagerService {
 		}
 		
 		HarnessAgent agent=builder.build();
+		System.out.println(agent.getToolkit().getToolNames());
 		return agent;
 	}
 	public void removeAgent(Long workChatId) {

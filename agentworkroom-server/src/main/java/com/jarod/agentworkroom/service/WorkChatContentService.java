@@ -17,6 +17,7 @@ import com.jarod.agentworkroom.bean.agentscope.TypeContentBlockUtils;
 import com.jarod.agentworkroom.model.AgentChatContent;
 import com.jarod.agentworkroom.model.WorkChatContent;
 import com.jarod.agentworkroom.repository.WorkChatContentRepository;
+import com.jarod.agentworkroom.service.agent.AgentContext;
 import com.jarod.agentworkroom.service.agent.AgentScopeService;
 import com.jarod.agentworkroom.service.agent.WorkChatManagerService;
 
@@ -40,7 +41,6 @@ import reactor.core.publisher.Flux;
 @Slf4j
 @Service
 public class WorkChatContentService {
-
     @Autowired
     private WorkChatContentRepository workChatContentRepository;
     @Autowired
@@ -111,6 +111,9 @@ public class WorkChatContentService {
     	HarnessAgent agent=workChatManagerService.getAgent(content.getWorkChatId());
     	log.info((isApprove?"confirm":"reply")+" for "+content.getId()+": "+userMessage.getTextContent());
     	RuntimeContext context=workChatManagerService.buildRuntimeContext(content);
+    	AgentContext agentContext=workChatManagerService.buildAgentContext(content);
+    	context.put(AgentContext.class, agentContext);
+    	
     	List<ContentBlock> contentBlocks=new ArrayList<>();
     	Map<String, Object> accumulator=new HashMap<>();
     	return agent.streamEvents(userMessage, context)
