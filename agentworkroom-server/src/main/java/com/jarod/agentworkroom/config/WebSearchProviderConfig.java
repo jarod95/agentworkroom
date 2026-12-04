@@ -12,10 +12,7 @@ public class WebSearchProviderConfig {
     @Bean
     public List<SearchProvider> searchProviders(WebSearchProperties properties) {
         return List.of(
-                new BingProvider(properties),
-                new BaiduProvider(properties),
-                new So360Provider(properties),
-                new DuckDuckGoProvider(properties)
+                new BingProvider(properties)
         );
     }
 }

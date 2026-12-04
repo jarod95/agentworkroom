@@ -118,12 +118,6 @@ search:
   providers:
     bing:
       enabled: true
-    baidu:
-      enabled: true
-    so360:
-      enabled: true
-    duckduckgo:
-      enabled: false
 
   # 以下为保守的客户端限流起始值，不是搜索引擎公布的官方 QPS 配额。
   # Provider 的 429/Retry-After、403、503、验证码响应会触发自动冷却。
@@ -138,33 +132,3 @@ search:
       cooldown-403-ms: 1800000
       cooldown-503-ms: 120000
       captcha-cooldown-ms: 1800000
-    baidu:
-      min-interval-ms: 8000
-      max-requests: 8
-      window-ms: 600000
-      max-concurrent: 1
-      jitter-ms: 2000
-      cooldown-429-ms: 1800000
-      cooldown-403-ms: 3600000
-      cooldown-503-ms: 180000
-      captcha-cooldown-ms: 3600000
-    so360:
-      min-interval-ms: 8000
-      max-requests: 8
-      window-ms: 600000
-      max-concurrent: 1
-      jitter-ms: 2000
-      cooldown-429-ms: 1800000
-      cooldown-403-ms: 3600000
-      cooldown-503-ms: 180000
-      captcha-cooldown-ms: 3600000
-    duckduckgo:
-      min-interval-ms: 10000
-      max-requests: 6
-      window-ms: 600000
-      max-concurrent: 1
-      jitter-ms: 2500
-      cooldown-429-ms: 1800000
-      cooldown-403-ms: 3600000
-      cooldown-503-ms: 180000
-      captcha-cooldown-ms: 3600000

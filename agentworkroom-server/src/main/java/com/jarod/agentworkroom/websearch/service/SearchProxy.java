@@ -138,7 +138,7 @@ public class SearchProxy {
     public SearchResponse search(
     		@ToolParam(name = "key", description = "关键字") String key
     		) {
-    	return this.search(key, 50, null);
+    	return this.search(key, 500, null);
     }
     /** web搜素 */
     public SearchResponse search(String query, int limit, List<String> requestedProviders) {
