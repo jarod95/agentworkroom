@@ -2,12 +2,12 @@
   <div class="workroom-settings">
     <div class="workroom-settings__header">
       <h3 class="workroom-settings__title">
-        <el-icon><OfficeBuilding /></el-icon>
-        <span>工作室管理</span>
+        <el-icon><Files /></el-icon>
+        <span>项目管理</span>
       </h3>
       <el-button type="primary" @click="handleAdd">
         <el-icon><Plus /></el-icon>
-        <span>新增工作室</span>
+        <span>新增项目</span>
       </el-button>
     </div>
 
@@ -61,7 +61,7 @@
         </template>
       </el-table-column>
       <template #empty>
-        <el-empty description="暂无工作室，点击「新增工作室」添加" :image-size="80" />
+        <el-empty description="暂无项目，点击「新增项目」添加" :image-size="80" />
       </template>
     </el-table>
 

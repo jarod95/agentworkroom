@@ -1,7 +1,7 @@
 <template>
   <BaseDialog
     :visible="visible"
-    :title="isEdit ? '修改工作室' : '新增工作室'"
+    :title="isEdit ? '修改项目' : '新增项目'"
     width="700px"
     @update:visible="$emit('update:visible', $event)"
   >
@@ -14,7 +14,7 @@
       <el-form-item label="名称" prop="name">
         <el-input
           v-model="formData.name"
-          placeholder="请输入工作室名称"
+          placeholder="请输入名称"
           clearable
         />
       </el-form-item>
@@ -88,7 +88,7 @@
           v-model="formData.descript"
           type="textarea"
           :rows="3"
-          placeholder="请输入工作室介绍"
+          placeholder="请输入介绍"
           maxlength="200"
           show-word-limit
         />

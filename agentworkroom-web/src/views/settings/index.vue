@@ -46,7 +46,7 @@ import {
   MagicStick,
   Folder,
   User,
-  OfficeBuilding,
+  Files,
 } from '@element-plus/icons-vue'
 import LlmSettings from './llm/index.vue'
 import McpSettings from './mcp/index.vue'
@@ -69,7 +69,7 @@ const menuItems: MenuItem[] = [
   { key: 'skill', label: '技能', icon: MagicStick },
   { key: 'workspace', label: '工作空间', icon: Folder },
   { key: 'employee', label: '员工', icon: User },
-  { key: 'workroom', label: '工作室', icon: OfficeBuilding },
+  { key: 'workroom', label: '项目', icon: Files },
 ]
 
 const activeKey = ref<string>('llm')
