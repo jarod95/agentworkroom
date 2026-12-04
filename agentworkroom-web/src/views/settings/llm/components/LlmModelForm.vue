@@ -13,12 +13,13 @@
     >
       <el-form-item label="模型" prop="modelId">
         <el-select
+          v-if="!discoverLoading"
           v-model="formData.modelId"
-          :loading="discoverLoading"
           :options="discoveredModels.map((m) => ({ label: m.modelId, value: m.modelId }))"
           placeholder="请选择模型"
           clearable
         />
+        <el-skeleton v-else :animated="true" :rows="0" style="width: 100%; height: 25px;" />
       </el-form-item>
       <!-- el-form-item label="上下文窗口" prop="contextWindow" -->
       <el-form-item label="最大输出Token" prop="maxOutputTokens">

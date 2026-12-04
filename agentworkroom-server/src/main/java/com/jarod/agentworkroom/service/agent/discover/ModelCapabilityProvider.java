@@ -63,18 +63,25 @@ public class ModelCapabilityProvider {
             if (blank(id)) continue;
             LlmModel model = create(id, text(item, "name"), OLLAMA, llmId);
             JsonNode caps = item.path("capabilities");
-            if (caps.isArray()) applyOllamaCapabilities(model, caps);
-            // tags 在部分版本不返回 capabilities，再通过 show 获取官方模型元数据。
-            JsonNode show = post(base + "/api/show", object("model", id, "verbose", true), key, Auth.BEARER);
-            if (!caps.isArray() && show.path("capabilities").isArray()) {
-                applyOllamaCapabilities(model, show.path("capabilities"));
+            if (caps.isArray()) {
+            	applyOllamaCapabilities(model, caps);
+            	Integer context = findIntBySuffix(item, "context_length");
+	            if (context == null) context = intValue(item.path("details").path("context_length"));
+	            model.setContextWindow(context);            	
+            } else {
+	            // tags 在部分版本不返回 capabilities，再通过 show 获取官方模型元数据。
+            	JsonNode show = post(base + "/api/show", object("model", id, "verbose", true), key, Auth.BEARER);
+	            if (!caps.isArray() && show.path("capabilities").isArray()) {
+	                applyOllamaCapabilities(model, show.path("capabilities"));
+	            }
+	            JsonNode info = show.path("model_info");
+	            Integer context = findIntBySuffix(info, "context_length");
+	            if (context == null) context = intValue(item.path("details").path("context_length"));
+	            model.setContextWindow(context);
+	            String params = text(show, "parameters");
+	            if (model.getContextWindow() == null && params != null) model.setContextWindow(parseNumCtx(params));
             }
-            JsonNode info = show.path("model_info");
-            Integer context = findIntBySuffix(info, "context_length");
-            if (context == null) context = intValue(item.path("details").path("context_length"));
-            model.setContextWindow(context);
-            String params = text(show, "parameters");
-            if (model.getContextWindow() == null && params != null) model.setContextWindow(parseNumCtx(params));
+            
             result.add(model);
         }
         return result;
