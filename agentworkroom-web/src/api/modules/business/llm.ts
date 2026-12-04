@@ -76,6 +76,10 @@ export const getLlmModelById = (id: number) =>
 export const getLlmModelListByLlmId = (llmId: number) =>
   request.get(`/llm-model/by-llm/${llmId}`)
 
+/** 根据大模型供应商ID检测支持的所有模型 */
+export const getLlmModelDiscoverByLlmId = (llmId: number) =>
+  request.get(`/llm-model/discover-llm/${llmId}`)
+
 /** 新增大模型 */
 export const addLlmModel = (data: LlmModelDTO) =>
   request.post('/llm-model', data)

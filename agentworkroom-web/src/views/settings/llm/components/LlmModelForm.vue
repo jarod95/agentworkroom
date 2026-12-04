@@ -12,22 +12,15 @@
       label-width="140px"
     >
       <el-form-item label="模型" prop="modelId">
-        <el-input
+        <el-select
           v-model="formData.modelId"
-          placeholder="如 qwen3.8:27b"
+          :loading="discoverLoading"
+          :options="discoveredModels.map((m) => ({ label: m.modelId, value: m.modelId }))"
+          placeholder="请选择模型"
           clearable
         />
       </el-form-item>
-      <!-- el-form-item label="上下文窗口" prop="contextWindow">
-        <el-input-number
-          v-model="formData.contextWindow"
-          :min="0"
-          :max="10000000"
-          :step="1000"
-          placeholder="如 128000"
-          style="width: 200px"
-        />
-      </el-form-item>
+      <!-- el-form-item label="上下文窗口" prop="contextWindow" -->
       <el-form-item label="最大输出Token" prop="maxOutputTokens">
         <el-input-number
           v-model="formData.maxOutputTokens"
@@ -37,7 +30,7 @@
           placeholder="如 4096"
           style="width: 200px"
         />
-      </el-form-item -->
+      </el-form-item>
 
     </el-form>
 
@@ -53,7 +46,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue'
 import { ElMessage, type FormInstance } from 'element-plus'
-import { addLlmModel, updateLlmModel } from '@/api/modules/business/llm'
+import { addLlmModel, updateLlmModel, getLlmModelDiscoverByLlmId } from '@/api/modules/business/llm'
 import type { LlmModelRecord, LlmModelDTO } from '@/api/modules/business/llm'
 import BaseDialog from '@/components/BaseDialog/index.vue'
 
@@ -72,6 +65,8 @@ const isEdit = computed(() => !!props.data?.id)
 
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
+const discoverLoading = ref(false)
+const discoveredModels = ref<LlmModelRecord[]>([])
 
 const formData = reactive<LlmModelDTO>({
   llmId: props.llmId,
@@ -88,10 +83,21 @@ const formData = reactive<LlmModelDTO>({
 })
 
 const formRules = {
-  modelId: [
-    { required: true, message: '请输入模型', trigger: 'blur' },
-    { min: 1, max: 100, message: '长度在 1 到 100 个字符', trigger: 'blur' },
-  ],
+  modelId: [{ required: true, message: '请选择模型', trigger: 'change' }],
+}
+
+// 根据 llmId 查询 discover 接口返回的模型列表
+const fetchDiscoveredModels = async (llmId: number) => {
+  discoverLoading.value = true
+  try {
+    const res: any = await getLlmModelDiscoverByLlmId(llmId)
+    const list: LlmModelRecord[] = res?.data ?? res ?? []
+    discoveredModels.value = Array.isArray(list) ? list : []
+  } catch (e) {
+    console.error('模型发现查询失败', e)
+  } finally {
+    discoverLoading.value = false
+  }
 }
 
 // 弹窗打开时填充数据
@@ -99,6 +105,7 @@ watch(
   () => props.visible,
   (val) => {
     if (val) {
+      fetchDiscoveredModels(props.llmId)
       if (props.data) {
         Object.assign(formData, {
           id: props.data.id,
@@ -137,6 +144,17 @@ watch(
 const handleSubmit = async () => {
   const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) return
+
+  // 将所选对象的非null属性赋给要保存的对象
+  const selectedModel = discoveredModels.value.find((m) => m.modelId === formData.modelId)
+  if (selectedModel) {
+    for (const key of Object.keys(selectedModel)) {
+      const value = (selectedModel as Record<string, unknown>)[key]
+      if (value !== null && value !== undefined) {
+        ;(formData as Record<string, unknown>)[key] = value
+      }
+    }
+  }
 
   submitLoading.value = true
   try {

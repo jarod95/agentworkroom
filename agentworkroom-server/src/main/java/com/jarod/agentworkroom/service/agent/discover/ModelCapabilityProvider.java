@@ -195,9 +195,9 @@ public class ModelCapabilityProvider {
     private JsonNode send(String url, String key, Auth auth, JsonNode body) {
         try {
             URI uri = URI.create(url);
-            if (!"https".equalsIgnoreCase(uri.getScheme()) && !isLoopback(uri.getHost())) {
-                throw providerError("非回环地址必须使用 HTTPS");
-            }
+            //if (!"https".equalsIgnoreCase(uri.getScheme()) && !isLoopback(uri.getHost())) {
+            //    throw providerError("非回环地址必须使用 HTTPS");
+            //}
             HttpRequest.Builder b = HttpRequest.newBuilder(uri).timeout(requestTimeout).header("Accept", "application/json");
             if (body == null) b.GET();
             else b.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body.toString()));
