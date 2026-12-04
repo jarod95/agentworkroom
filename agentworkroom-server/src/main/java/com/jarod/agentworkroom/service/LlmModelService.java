@@ -10,8 +10,6 @@ import com.jarod.agentworkroom.model.LlmModel;
 import com.jarod.agentworkroom.repository.LlmModelRepository;
 import com.jarod.agentworkroom.service.agent.AgentModelService;
 
-import io.agentscope.core.credential.ModelCard;
-
 @Service
 public class LlmModelService {
 
@@ -19,23 +17,12 @@ public class LlmModelService {
     private LlmModelRepository llmModelRepository;
     @Autowired
     private AgentModelService agentModelService;
-
-    private void check(LlmModel llmModel) {
-    	/*List<ModelCard> list=agentModelService.getModelCardsByLlmId(llmModel.getLlmId());
-    	ModelCard thisModel=list.stream()
-    			.filter(el->el.modelName().equals(llmModel.getModelId()))
-    			.findFirst().orElseThrow();
-    	llmModel.setContextWindow(thisModel.contextSize());
-    	llmModel.setEmbeddingSupported(thisModel.displayName().contains("embed") || thisModel.modelName().contains("embed"));*/
-    	llmModel.setEmbeddingSupported(llmModel.getModelId().contains("embed"));
-    }
     
     /**
      * 新增大模型
      */
     @Transactional
     public LlmModel add(LlmModel llmModel) {
-    	check(llmModel);
         return llmModelRepository.save(llmModel);
     }
 
@@ -44,7 +31,6 @@ public class LlmModelService {
      */
     @Transactional
     public LlmModel update(LlmModel llmModel) {
-    	check(llmModel);
         return llmModelRepository.save(llmModel);
     }
 

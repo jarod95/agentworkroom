@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.jarod.agentworkroom.model.LlmModel;
 import com.jarod.agentworkroom.service.LlmModelService;
+import com.jarod.agentworkroom.service.agent.discover.ModelCapabilityService;
 
 @RestController
 @RequestMapping("/api/llm-model")
@@ -21,6 +22,8 @@ public class LlmModelController {
 
     @Autowired
     private LlmModelService llmModelService;
+    @Autowired
+    private ModelCapabilityService modelCapabilityService;
 
     /**
      * 新增大模型
@@ -69,5 +72,13 @@ public class LlmModelController {
     @GetMapping("/by-llm/{llmId}")
     public Object findByLlmId(@PathVariable Long llmId) {
         return llmModelService.findByLlmId(llmId);
+    }
+
+    /**
+     * 根据大模型供应商ID检测支持的所有模型
+     */
+    @GetMapping("/discover-llm/{llmId}")
+    public Object discoverByLlmId(@PathVariable Long llmId) {
+        return modelCapabilityService.discover(llmId);
     }
 }
