@@ -21,14 +21,13 @@
         />
         <el-skeleton v-else :animated="true" :rows="0" style="width: 100%; height: 25px;" />
       </el-form-item>
-      <!-- el-form-item label="上下文窗口" prop="contextWindow" -->
-      <el-form-item label="最大输出Token" prop="maxOutputTokens">
+      <el-form-item label="上下文窗口" prop="contextWindow">
         <el-input-number
-          v-model="formData.maxOutputTokens"
-          :min="0"
-          :max="1000000"
-          :step="100"
-          placeholder="如 4096"
+          v-model="formData.contextWindow"
+          :min="8192"
+          :max="1048576"
+          :step="8192"
+          placeholder="如 8192"
           style="width: 200px"
         />
       </el-form-item>
@@ -149,11 +148,15 @@ const handleSubmit = async () => {
   // 将所选对象的非null属性赋给要保存的对象
   const selectedModel = discoveredModels.value.find((m) => m.modelId === formData.modelId)
   if (selectedModel) {
+    const contextWindow = formData.contextWindow
     for (const key of Object.keys(selectedModel)) {
       const value = (selectedModel as Record<string, unknown>)[key]
       if (value !== null && value !== undefined) {
         ;(formData as Record<string, unknown>)[key] = value
       }
+    }
+    if (contextWindow) {
+      formData.contextWindow = contextWindow
     }
   }
 

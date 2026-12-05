@@ -1,11 +1,13 @@
 package com.jarod.agentworkroom.service.agent;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 
 import org.apache.poi.util.StringUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +32,7 @@ import com.jarod.agentworkroom.repository.WorkChatRepository;
 import com.jarod.agentworkroom.repository.WorkroomRepository;
 import com.jarod.agentworkroom.repository.WorkspaceRepository;
 import com.jarod.agentworkroom.utils.CollectionUtils;
+import com.jarod.agentworkroom.utils.PathUtils;
 import com.jarod.agentworkroom.websearch.service.SearchProxy;
 
 import cn.hutool.json.JSONUtil;
@@ -199,7 +202,22 @@ public class WorkChatManagerService {
 			.toolsConfig(toolsConfig)
 			.enablePendingToolRecovery(true)
 			.maxIters(10);
-			
+		
+		
+		
+		List<Path> skillPaths=null;
+		try {
+			skillPaths=PathUtils.findPaths(workspace.getLocation(), "skills", 3, false);
+		} catch (Throwable t) {
+			log.error("find skills error", t);
+		}
+		if (skillPaths!=null && skillPaths.size()>0) {
+			for (Path skillPath:skillPaths) {
+				log.info("skills: "+skillPath.toAbsolutePath());
+				builder.skillRepository(new FileSystemSkillRepository(skillPath));
+			}
+		}
+		
 		if (workspace.getSkills()!=null && workspace.getSkills().size()>0) {
 			for (Skill skill:workspace.getSkills()) {
 				if ("file".equals(skill.getType())) {
