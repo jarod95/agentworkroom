@@ -35,7 +35,6 @@ public class KnowledgeService {
     @Transactional
     public Knowledge update(Knowledge knowledge) throws Exception {
     	knowledge = knowledgeRepository.save(knowledge);
-    	ragService.remove(knowledge.getId());
     	ragService.create(knowledge.getId(), knowledge.getFilePath());
     	
     	return knowledge;

@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,6 +32,7 @@ import com.jarod.agentworkroom.repository.SkillRepository;
 import com.jarod.agentworkroom.repository.WorkChatRepository;
 import com.jarod.agentworkroom.repository.WorkroomRepository;
 import com.jarod.agentworkroom.repository.WorkspaceRepository;
+import com.jarod.agentworkroom.service.rag.RagToolService;
 import com.jarod.agentworkroom.utils.CollectionUtils;
 import com.jarod.agentworkroom.utils.PathUtils;
 import com.jarod.agentworkroom.websearch.service.SearchProxy;
@@ -80,6 +82,9 @@ public class WorkChatManagerService {
     
     @Autowired
     private SearchProxy searchProxy;
+    @Autowired
+    private RagToolService ragToolService;
+    
 	
 	private Map<Long,HarnessAgentHolder> agentMap=new HashMap<>();
 	public HarnessAgent getAgent(Long workChatId) {
@@ -108,6 +113,9 @@ public class WorkChatManagerService {
 		AgentContext agentContext=new AgentContext();
 		agentContext.setWorkroomPath(workroom.getFilePath());
 		agentContext.setWorkspacePath(workspace.getLocation());
+		if (workroom.getKnowledges()!=null && workroom.getKnowledges().size()>0) {
+			agentContext.setKownledgeIds(workroom.getKnowledges().stream().map(el->el.getId()).collect(Collectors.toSet()));
+		}
 		return agentContext;
 	}
 	public RuntimeContext buildRuntimeContext(Long workChatId, String taskId, String userId) {
@@ -161,14 +169,15 @@ public class WorkChatManagerService {
 		
 		Toolkit toolkit = new Toolkit();
 		toolkit.createToolGroup(
-			    "web_search",
-			    "网络搜索与读取工具",
-			    true
+			    "web_search",  "网络搜索与读取工具", true
 			);
 		toolkit.registration()
-		    .tool(searchProxy)
-		    .group("web_search")
-		    .apply(); 
+		    .tool(searchProxy).group("web_search").apply();
+		toolkit.createToolGroup(
+			    "kownledge_search", "知识库搜索工具", true
+			);
+		toolkit.registration()
+		    .tool(ragToolService).group("kownledge_search").apply();
 		toolkit.registerMetaTool();
 		
 		
