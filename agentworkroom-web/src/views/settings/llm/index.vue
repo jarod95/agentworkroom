@@ -318,7 +318,6 @@ onMounted(() => {
 
     &--active {
       background: rgba($color-primary, 0.1);
-      border-left: 3px solid $color-primary;
     }
   }
 

@@ -27,9 +27,10 @@
         <el-button
           v-if="appStore.currentMode === WorkMode.CHAT"
           class="sidebar__new-chat-btn"
-          type="success"
+          type="info"
           size="small"
           plain
+          text
           @click="handleNewChat"
         >
           <el-icon><Plus /></el-icon>
@@ -40,9 +41,10 @@
         <el-button
           v-if="appStore.currentMode === WorkMode.WORK"
           class="sidebar__new-chat-btn"
-          type="success"
+          type="info"
           size="small"
           plain
+          text
           @click="handleNewWork"
         >
           <el-icon><Plus /></el-icon>
@@ -346,7 +348,6 @@ onMounted(() => {
             align-items: center;
             justify-content: center;
             gap: $spacing-xs;
-            border-radius: $border-radius-sm;
             font-weight: $font-weight-medium;
             transition: all $duration-fast $ease-default;
 
@@ -421,7 +422,6 @@ onMounted(() => {
       background-color: rgba($color-primary, 0.12);
       color: $color-primary;
       font-weight: $font-weight-semibold;
-      box-shadow: inset 3px 0 0 $color-primary;
     }
 
     &-icon {

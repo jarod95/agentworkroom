@@ -162,7 +162,6 @@ const handleBack = () => {
       background: rgba($color-primary, 0.12);
       color: $color-primary;
       font-weight: $font-weight-semibold;
-      box-shadow: inset 3px 0 0 $color-primary;
     }
   }
 
@@ -184,7 +183,7 @@ const handleBack = () => {
 @media (prefers-reduced-motion: reduce) {
   .settings-page__menu-item {
     transition: none;
-    
+
     &:hover,
     &:active {
       transform: none;
