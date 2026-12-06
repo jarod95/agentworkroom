@@ -1,43 +1,212 @@
 @use './variables' as *;
+@use 'sass:color';
 
-// 全局覆盖 ElementPlus 默认样式
+// ─── Element Plus 全局覆盖 ───
+// Apple 设计原则：即时反馈、材质深度、弹簧动画、减少动画偏好
 
-// 弹窗
-.el-dialog__header {
-  border-bottom: 1px solid $color-border-lighter;
-  margin-right: 0 !important;
-  padding: $spacing-md $spacing-lg;
-}
+// ─── 弹窗 ───
+.el-dialog {
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow-xl;
+  overflow: hidden;
+  
+  // 材质效果：半透明背景 + 模糊
+  .el-dialog__header {
+    border-bottom: 1px solid $color-border-separator;
+    margin-right: 0 !important;
+    padding: $spacing-md $spacing-lg;
+    background: $color-bg-material;
+    backdrop-filter: $material-blur-md;
+    -webkit-backdrop-filter: $material-blur-md;
+  }
 
-.el-dialog__body {
-  padding: $spacing-lg;
-}
+  .el-dialog__body {
+    padding: $spacing-lg;
+  }
 
-.el-dialog__footer {
-  border-top: 1px solid $color-border-lighter;
-  padding: $spacing-sm $spacing-lg;
-}
+  .el-dialog__footer {
+    border-top: 1px solid $color-border-separator;
+    padding: $spacing-sm $spacing-lg;
+    background: $color-bg-material;
+    backdrop-filter: $material-blur-md;
+    -webkit-backdrop-filter: $material-blur-md;
+  }
 
-// 表格
-.el-table {
-  --el-table-border-color: #{$color-border-lighter};
+  .el-dialog__headerbtn {
+    top: $spacing-md;
+    right: $spacing-md;
+    width: 28px;
+    height: 28px;
+    border-radius: $border-radius-full;
+    transition: all $duration-fast $ease-default;
 
-  th.el-table__cell {
-    background-color: #fafafa;
-    color: $color-text-primary;
-    font-weight: 600;
+    &:hover {
+      background: $color-bg-hover;
+      transform: scale(1.1);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
   }
 }
 
-// 分页
+// ─── 表格 ───
+.el-table {
+  --el-table-border-color: #{$color-border-lighter};
+  --el-table-header-bg-color: #{$color-bg-page};
+  --el-table-row-hover-bg-color: #{$color-bg-hover};
+  
+  border-radius: $border-radius-md;
+  overflow: hidden;
+
+  th.el-table__cell {
+    background-color: $color-bg-page;
+    color: $color-text-primary;
+    font-weight: $font-weight-semibold;
+    font-size: $font-size-sm;
+    letter-spacing: $letter-spacing-wide;
+    text-transform: uppercase;
+  }
+
+  td.el-table__cell {
+    transition: background-color $duration-fast $ease-default;
+  }
+
+  // 行悬停效果：即时反馈
+  .el-table__body tr:hover > td.el-table__cell {
+    background-color: $color-bg-hover !important;
+  }
+}
+
+// ─── 分页 ───
 .el-pagination {
   margin-top: $spacing-md;
   justify-content: flex-end;
+
+  .el-pager li {
+    border-radius: $border-radius-sm;
+    transition: all $duration-fast $ease-default;
+
+    &:hover {
+      background: $color-bg-hover;
+      transform: translateY(-1px);
+    }
+
+    &.is-active {
+      background: $color-primary;
+      color: white;
+    }
+  }
 }
 
-// 表单
+// ─── 表单 ───
 .el-form-item__label {
-  font-weight: 500;
+  font-weight: $font-weight-medium;
+  font-size: $font-size-sm;
+  color: $color-text-regular;
+  letter-spacing: $letter-spacing-normal;
+}
+
+.el-form-item {
+  margin-bottom: $spacing-lg;
+}
+
+// 输入框：即时反馈
+.el-input__wrapper {
+  border-radius: $border-radius-sm;
+  transition: all $duration-fast $ease-default;
+  box-shadow: 0 0 0 1px $color-border-light inset;
+
+  &:hover {
+    box-shadow: 0 0 0 1px $color-border-base inset;
+  }
+
+  &.is-focus {
+    box-shadow: 0 0 0 2px rgba($color-primary, 0.2) inset,
+                0 0 0 1px $color-primary inset;
+  }
+}
+
+.el-textarea__inner {
+  border-radius: $border-radius-sm;
+  transition: all $duration-fast $ease-default;
+
+  &:hover {
+    border-color: $color-border-base;
+  }
+
+  &:focus {
+    border-color: $color-primary;
+    box-shadow: 0 0 0 2px rgba($color-primary, 0.2);
+  }
+}
+
+// ─── 按钮 ───
+.el-button {
+  border-radius: $border-radius-sm;
+  font-weight: $font-weight-medium;
+  letter-spacing: $letter-spacing-normal;
+  transition: all $duration-fast $ease-default;
+  
+  // Apple 风格：按压即时反馈
+  &:active {
+    transform: scale(0.97);
+  }
+
+  // 主要按钮
+  &--primary {
+    background: $color-primary;
+    border-color: $color-primary;
+    
+    &:hover {
+      background: $color-primary-dark;
+      border-color: $color-primary-dark;
+      transform: translateY(-1px);
+      box-shadow: $shadow-sm;
+    }
+
+    &:active {
+      transform: scale(0.97) translateY(0);
+    }
+  }
+
+  // 成功按钮
+  &--success {
+    background: $color-success;
+    border-color: $color-success;
+
+    &:hover {
+      background: color.adjust($color-success, $lightness: -8%);
+      border-color: color.adjust($color-success, $lightness: -8%);
+      transform: translateY(-1px);
+      box-shadow: $shadow-sm;
+    }
+  }
+
+  // 危险按钮
+  &--danger {
+    background: $color-danger;
+    border-color: $color-danger;
+
+    &:hover {
+      background: color.adjust($color-danger, $lightness: -8%);
+      border-color: color.adjust($color-danger, $lightness: -8%);
+      transform: translateY(-1px);
+      box-shadow: $shadow-sm;
+    }
+  }
+
+  // 文本按钮
+  &.is-text {
+    &:hover {
+      background: $color-bg-hover;
+    }
+
+    &:active {
+      background: $color-bg-active;
+    }
+  }
 }
 
 // 按钮间距
@@ -45,11 +214,117 @@
   margin-left: $spacing-sm;
 }
 
+// ─── 单选按钮组 ───
+.el-radio-button {
+  .el-radio-button__inner {
+    border-radius: $border-radius-sm;
+    transition: all $duration-fast $ease-default;
+    font-weight: $font-weight-medium;
+
+    &:hover {
+      color: $color-primary;
+    }
+  }
+
+  &:first-child .el-radio-button__inner {
+    border-radius: $border-radius-sm 0 0 $border-radius-sm;
+  }
+
+  &:last-child .el-radio-button__inner {
+    border-radius: 0 $border-radius-sm $border-radius-sm 0;
+  }
+
+  &.is-active .el-radio-button__inner {
+    background: $color-primary;
+    border-color: $color-primary;
+    box-shadow: -1px 0 0 0 $color-primary, 0 0 0 1px $color-primary;
+  }
+}
+
+// ─── 标签页 ───
+.el-tabs {
+  .el-tabs__item {
+    font-weight: $font-weight-medium;
+    transition: all $duration-fast $ease-default;
+
+    &:hover {
+      color: $color-primary;
+    }
+
+    &.is-active {
+      font-weight: $font-weight-semibold;
+    }
+  }
+
+  .el-tabs__active-bar {
+    background-color: $color-primary;
+    height: 2px;
+    border-radius: $border-radius-full;
+  }
+}
+
+// ─── 消息提示 ───
+.el-message {
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-lg;
+  backdrop-filter: $material-blur-md;
+  -webkit-backdrop-filter: $material-blur-md;
+}
+
+// ─── 通知 ───
+.el-notification {
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-lg;
+  backdrop-filter: $material-blur-md;
+  -webkit-backdrop-filter: $material-blur-md;
+}
+
+// ─── 下拉菜单 ───
+.el-dropdown-menu {
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-lg;
+  padding: $spacing-xs;
+  backdrop-filter: $material-blur-md;
+  -webkit-backdrop-filter: $material-blur-md;
+
+  .el-dropdown-menu__item {
+    border-radius: $border-radius-xs;
+    transition: all $duration-fast $ease-default;
+
+    &:hover {
+      background: $color-bg-hover;
+    }
+
+    &:active {
+      background: $color-bg-active;
+    }
+  }
+}
+
+// ─── 加载动画 ───
 @keyframes rotating {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
 .el-icon-rotating {
-  animation: rotating 2s linear infinite;
+  animation: rotating 1s linear infinite;
+}
+
+// ─── 减少动画偏好 ───
+@media (prefers-reduced-motion: reduce) {
+  .el-button,
+  .el-input__wrapper,
+  .el-textarea__inner,
+  .el-radio-button__inner,
+  .el-tabs__item,
+  .el-dropdown-menu__item,
+  .el-pager li {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .el-button:active {
+    transform: none !important;
+  }
 }

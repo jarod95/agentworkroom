@@ -276,6 +276,8 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+@use '@/assets/styles/variables' as *;
+
 .sidebar {
   position: relative;
   display: flex;
@@ -288,33 +290,47 @@ onMounted(() => {
     height: 100%;
   }
 
+  // ─── 折叠按钮：即时反馈 ───
   &__collapse-btn {
     position: absolute;
     left: 100%;
     top: 50%;
     transform: translateY(-50%);
-    margin-left: -11px;
-    z-index: 10;
+    margin-left: -14px;
+    z-index: $z-index-sticky;
     width: 28px;
     height: 28px;
     padding: 0;
-    box-shadow: $shadow-sm;
+    border-radius: $border-radius-full;
+    box-shadow: $shadow-md;
+    transition: all $duration-fast $ease-default;
+
+    &:hover {
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: $shadow-lg;
+    }
+
+    &:active {
+      transform: translateY(-50%) scale(0.95);
+    }
   }
 
   &__header {
     &-logo {
       padding: $spacing-lg $spacing-md;
-      border-bottom: 1px solid $color-border-lighter;
+      border-bottom: 1px solid $color-border-separator;
     }
 
     &__work {
       padding: $spacing-md;
+      
       &-label {
         margin-bottom: $spacing-sm;
         font-size: $font-size-xs;
+        font-weight: $font-weight-medium;
         color: $color-text-secondary;
         text-transform: uppercase;
-        letter-spacing: 1px;
+        letter-spacing: $letter-spacing-wide;
       }
 
       &-group {
@@ -330,6 +346,13 @@ onMounted(() => {
             align-items: center;
             justify-content: center;
             gap: $spacing-xs;
+            border-radius: $border-radius-sm;
+            font-weight: $font-weight-medium;
+            transition: all $duration-fast $ease-default;
+
+            &:hover {
+              color: $color-primary;
+            }
           }
         }
       }
@@ -339,23 +362,29 @@ onMounted(() => {
   &__mode {
     flex: 1;
     overflow-y: auto;
+    @include custom-scrollbar;
   }
 
   &__new-chat-btn {
     width: 100%;
     margin-top: $spacing-md;
-    border-radius: $border-radius-md;
+    border-radius: $border-radius-sm;
+    font-weight: $font-weight-medium;
+    transition: all $duration-fast $ease-default;
+
+    &:active {
+      transform: scale(0.98);
+    }
   }
 
   &__chat-list {
-    //margin-top: $spacing-md;
-
     &-label {
       margin-bottom: $spacing-sm;
       font-size: $font-size-xs;
+      font-weight: $font-weight-medium;
       color: $color-text-secondary;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: $letter-spacing-wide;
     }
 
     &-body {
@@ -363,29 +392,41 @@ onMounted(() => {
     }
   }
 
+  // ─── 聊天项：即时反馈 ───
   &__chat-item {
     display: flex;
     align-items: center;
     gap: $spacing-sm;
-    padding: $spacing-sm;
-    margin-bottom: 0;
-    border-radius: $border-radius-md;
+    padding: $spacing-sm $spacing-md;
+    margin-bottom: 2px;
+    border-radius: $border-radius-sm;
     cursor: pointer;
     color: $color-text-regular;
-    transition: background-color 0.2s;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    letter-spacing: $letter-spacing-normal;
+    transition: all $duration-fast $ease-default;
 
     &:hover {
       background-color: $color-bg-hover;
+      transform: translateX(4px);
+    }
+
+    &:active {
+      transform: scale(0.98) translateX(0);
     }
 
     &--active {
-      background-color: $color-bg-hover;
+      background-color: rgba($color-primary, 0.12);
       color: $color-primary;
+      font-weight: $font-weight-semibold;
+      box-shadow: inset 3px 0 0 $color-primary;
     }
 
     &-icon {
       flex-shrink: 0;
       font-size: $font-size-sm;
+      opacity: 0.7;
     }
 
     &-name {
@@ -394,39 +435,79 @@ onMounted(() => {
   }
 
   &__chat-empty {
-    padding: $spacing-sm;
-    font-size: $font-size-xs;
+    padding: $spacing-lg;
+    font-size: $font-size-sm;
     color: $color-text-placeholder;
     text-align: center;
+    letter-spacing: $letter-spacing-wide;
   }
 
   &__load-all-btn {
     width: 100%;
     margin-top: $spacing-xs;
     color: $color-primary;
+    font-weight: $font-weight-medium;
+    transition: all $duration-fast $ease-default;
+
+    &:hover {
+      background: rgba($color-primary, 0.08);
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
   }
 
   &__footer {
     display: flex;
     padding: $spacing-md $spacing-md $spacing-xs $spacing-md;
-    border-top: 1px solid $color-border-lighter;
+    border-top: 1px solid $color-border-separator;
+    gap: $spacing-xs;
   }
 
   &__settings-btn {
-    width: 100%;
+    flex: 1;
     justify-content: center;
     color: $color-text-regular;
+    font-weight: $font-weight-medium;
+    transition: all $duration-fast $ease-default;
 
     .el-icon {
       margin-right: $spacing-xs;
+    }
+
+    &:hover {
+      background: $color-bg-hover;
+      color: $color-primary;
+    }
+
+    &:active {
+      transform: scale(0.98);
     }
   }
 
   &__copyright {
     padding: $spacing-xs $spacing-xs $spacing-md $spacing-xs;
-    color: $color-text-secondary;
+    color: $color-text-placeholder;
     font-size: $font-size-xs;
     text-align: center;
+    letter-spacing: $letter-spacing-wide;
+  }
+}
+
+// ─── 减少动画偏好 ───
+@media (prefers-reduced-motion: reduce) {
+  .sidebar__chat-item,
+  .sidebar__collapse-btn,
+  .sidebar__new-chat-btn,
+  .sidebar__load-all-btn,
+  .sidebar__settings-btn {
+    transition: none;
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
   }
 }
 </style>

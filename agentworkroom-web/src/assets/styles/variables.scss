@@ -1,53 +1,128 @@
 // ─── 品牌色 ───
-$color-primary: #409eff;
-$color-success: #67c23a;
-$color-warning: #e6a23c;
-$color-danger: #f56c6c;
-$color-info: #909399;
+// Apple 风格：更柔和、更有层次感的色彩系统
+$color-primary: #007aff;
+$color-primary-light: #e6f2ff;
+$color-primary-dark: #0056b3;
+$color-success: #34c759;
+$color-success-light: #e8f9ed;
+$color-warning: #ff9500;
+$color-warning-light: #fff4e6;
+$color-danger: #ff3b30;
+$color-danger-light: #ffebea;
+$color-info: #8e8e93;
+$color-info-light: #f2f2f7;
 
 // ─── 中性色 ───
-$color-text-primary: #303133;
-$color-text-regular: #606266;
-$color-text-secondary: #909399;
-$color-text-placeholder: #c0c4cc;
+// Apple 风格：更精细的灰度层次
+$color-text-primary: #1d1d1f;
+$color-text-regular: #424245;
+$color-text-secondary: #6e6e73;
+$color-text-placeholder: #aeaeb2;
+$color-text-tertiary: #c7c7cc;
 
-$color-border-base: #dcdfe6;
-$color-border-light: #e4e7ed;
-$color-border-lighter: #ebeef5;
+$color-border-base: #d2d2d7;
+$color-border-light: #e5e5ea;
+$color-border-lighter: #f2f2f7;
+$color-border-separator: rgba(0, 0, 0, 0.08);
 
-$color-bg-page: #f0f2f5;
+$color-bg-page: #f5f5f7;
 $color-bg-container: #ffffff;
-$color-bg-hover: #f5f7fa;
-$color-bg-disabled: #909399;
+$color-bg-hover: rgba(0, 0, 0, 0.04);
+$color-bg-active: rgba(0, 0, 0, 0.08);
+$color-bg-disabled: #f2f2f7;
+$color-bg-material: rgba(255, 255, 255, 0.72);
+$color-bg-material-dark: rgba(29, 29, 31, 0.72);
 
 // ─── 间距 ───
+// Apple 8pt 网格系统
 $spacing-xs: 4px;
 $spacing-sm: 8px;
 $spacing-md: 16px;
 $spacing-lg: 24px;
 $spacing-xl: 32px;
+$spacing-xxl: 48px;
 
 // ─── 圆角 ───
-$border-radius-sm: 2px;
-$border-radius-md: 4px;
-$border-radius-lg: 8px;
+// Apple 风格：更大的圆角，更柔和
+$border-radius-xs: 4px;
+$border-radius-sm: 8px;
+$border-radius-md: 12px;
+$border-radius-lg: 16px;
+$border-radius-xl: 20px;
+$border-radius-full: 9999px;
 
 // ─── 字体 ───
-$font-size-xs: 12px;
+// Apple 风格：系统字体栈，光学尺寸感知
+$font-family-system: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+  'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+$font-family-mono: 'SF Mono', 'Menlo', 'Monaco', 'Courier New', monospace;
+
+$font-size-xs: 11px;
 $font-size-sm: 13px;
 $font-size-base: 14px;
 $font-size-md: 16px;
 $font-size-lg: 18px;
-$font-size-xl: 20px;
-$font-size-xxl: 24px;
+$font-size-xl: 22px;
+$font-size-xxl: 28px;
+$font-size-display: 34px;
+
+// 字重
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// 行高 - Apple 风格：大标题紧凑，正文舒适
+$line-height-tight: 1.05;
+$line-height-snug: 1.2;
+$line-height-normal: 1.47;
+$line-height-relaxed: 1.6;
+
+// 字距 - Apple 风格：大标题负字距，小文本正字距
+$letter-spacing-tight: -0.022em;
+$letter-spacing-normal: 0;
+$letter-spacing-wide: 0.02em;
 
 // ─── 阴影 ───
-$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
-$shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
-$shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
+// Apple 风格：多层阴影，更自然的光影
+$shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+$shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+$shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.04);
+$shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.16), 0 8px 16px rgba(0, 0, 0, 0.06);
+$shadow-inner: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+
+// ─── 动画 ───
+// Apple 风格：弹簧曲线，快速响应
+$ease-default: cubic-bezier(0.25, 0.1, 0.25, 1);
+$ease-ease-out: cubic-bezier(0, 0, 0.2, 1);
+$ease-ease-in: cubic-bezier(0.4, 0, 1, 1);
+$ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+$ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+$duration-instant: 100ms;
+$duration-fast: 150ms;
+$duration-normal: 250ms;
+$duration-slow: 400ms;
+$duration-slower: 600ms;
+
+// ─── 材质 ───
+// Apple 风格：半透明材质，backdrop-filter
+$material-blur-sm: blur(10px) saturate(180%);
+$material-blur-md: blur(20px) saturate(180%);
+$material-blur-lg: blur(40px) saturate(200%);
 
 // ─── 布局 ───
 $sidebar-width: 260px;
 $sidebar-collapsed-width: 64px;
-$navbar-height: 50px;
-$tags-view-height: 34px;
+$navbar-height: 52px;
+$tags-view-height: 36px;
+
+// ─── Z-index 层级 ───
+$z-index-dropdown: 1000;
+$z-index-sticky: 1020;
+$z-index-fixed: 1030;
+$z-index-modal-backdrop: 1040;
+$z-index-modal: 1050;
+$z-index-popover: 1060;
+$z-index-tooltip: 1070;

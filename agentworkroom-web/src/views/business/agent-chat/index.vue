@@ -491,22 +491,26 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
+@use '@/assets/styles/variables' as *;
+
 .chat-detail {
   display: flex;
   flex-direction: column;
   height: 100%;
   background: $color-bg-page;
 
-  // ─── 顶部 ───
+  // ─── 顶部：材质效果 ───
   &__header {
     @include flex-between;
     flex-shrink: 0;
-    height: 56px;
+    height: $navbar-height;
     padding: 0 $spacing-lg;
-    background: $color-bg-container;
-    border-bottom: 1px solid $color-border-lighter;
-    box-shadow: $shadow-sm;
-    z-index: 10;
+    background: $color-bg-material;
+    backdrop-filter: $material-blur-md;
+    -webkit-backdrop-filter: $material-blur-md;
+    border-bottom: 1px solid $color-border-separator;
+    box-shadow: $shadow-xs;
+    z-index: $z-index-sticky;
   }
 
   &__header-left,
@@ -514,6 +518,7 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     min-width: 80px;
+    gap: $spacing-sm;
   }
 
   &__header-right {
@@ -529,8 +534,9 @@ onUnmounted(() => {
 
   &__title {
     font-size: $font-size-md;
-    font-weight: 600;
+    font-weight: $font-weight-semibold;
     color: $color-text-primary;
+    letter-spacing: $letter-spacing-normal;
     @include text-ellipsis;
     max-width: 320px;
   }
@@ -555,14 +561,19 @@ onUnmounted(() => {
     height: 100%;
     color: $color-text-secondary;
     font-size: $font-size-base;
+    
+    .el-icon {
+      opacity: 0.5;
+    }
   }
 
-  // ─── 消息气泡 ───
+  // ─── 消息气泡：Apple 风格 ───
   &__msg {
     display: flex;
     align-items: flex-start;
     gap: $spacing-md;
     margin-bottom: $spacing-lg;
+    animation: messageEnter $duration-normal $ease-default;
 
     &--user {
       flex-direction: row-reverse;
@@ -574,48 +585,59 @@ onUnmounted(() => {
     width: 36px;
     height: 36px;
     flex-shrink: 0;
-    border-radius: 50%;
+    border-radius: $border-radius-full;
+    font-size: $font-size-md;
+    transition: transform $duration-fast $ease-default;
+
+    &:hover {
+      transform: scale(1.05);
+    }
 
     &--user {
       background: $color-primary;
       color: #fff;
+      box-shadow: 0 2px 8px rgba($color-primary, 0.3);
     }
 
     &--assistant {
-      background: linear-gradient(135deg, #667eea, #764ba2);
+      background: linear-gradient(135deg, #5856d6, #af52de);
       color: #fff;
+      box-shadow: 0 2px 8px rgba(88, 86, 214, 0.3);
     }
   }
 
   &__msg-bubble {
-    max-width: 80%;
+    max-width: 75%;
     padding: $spacing-md $spacing-lg;
     border-radius: $border-radius-lg;
-    line-height: 1.6;
+    line-height: $line-height-relaxed;
     word-break: break-word;
     white-space: pre-wrap;
+    transition: all $duration-fast $ease-default;
 
     &--user {
       background: $color-primary;
       color: #fff;
-      border-top-right-radius: $border-radius-sm;
+      border-top-right-radius: $border-radius-xs;
+      box-shadow: 0 2px 12px rgba($color-primary, 0.25);
     }
 
     &--assistant {
       background: $color-bg-container;
       color: $color-text-primary;
       border: 1px solid $color-border-lighter;
-      border-top-left-radius: $border-radius-sm;
+      border-top-left-radius: $border-radius-xs;
       box-shadow: $shadow-sm;
     }
   }
 
   &__msg-content {
     font-size: $font-size-base;
-    line-height: 1.7;
+    line-height: $line-height-relaxed;
+    letter-spacing: $letter-spacing-normal;
   }
 
-  // ─── 输入区域 ───
+  // ─── 输入区域：材质效果 ───
   &__input-area {
     position: relative;
     bottom: 0;
@@ -623,8 +645,10 @@ onUnmounted(() => {
     width: 100%;
     height: 110px;
     padding: $spacing-md $spacing-lg $spacing-lg;
-    background: $color-bg-container;
-    border-top: 1px solid $color-border-lighter;
+    background: $color-bg-material;
+    backdrop-filter: $material-blur-md;
+    -webkit-backdrop-filter: $material-blur-md;
+    border-top: 1px solid $color-border-separator;
   }
 
   &__input-wrapper {
@@ -643,38 +667,68 @@ onUnmounted(() => {
     left: 5%;
     right: 5%;
 
-        &-enter {
-          position: absolute;
-          left: $spacing-xs;
-          bottom: 0;
-          font-size: $font-size-xs;
-          color: $color-text-placeholder;
-        }
-        &-send {
-          position: absolute;
-          right: $spacing-xs;
-          bottom: 0;
-        }
+    &-enter {
+      position: absolute;
+      left: $spacing-xs;
+      bottom: 0;
+      font-size: $font-size-xs;
+      color: $color-text-placeholder;
+      letter-spacing: $letter-spacing-wide;
+    }
+    
+    &-send {
+      position: absolute;
+      right: $spacing-xs;
+      bottom: 0;
+    }
   }
 
+  :deep(.el-textarea) {
+    height: 100%;
+    padding: $spacing-md 0;
+  }
+  
+  :deep(.el-textarea__inner) {
+    border-radius: $border-radius-md;
+    font-size: $font-size-base;
+    min-height: 80px;
+    height: 100%;
+    line-height: $line-height-relaxed;
+    @include custom-scrollbar;
+    transition: all $duration-fast $ease-default;
+    
+    &:focus {
+      box-shadow: 0 0 0 3px rgba($color-primary, 0.15);
+    }
+  }
+  
+  :deep(.el-button) {
+    border: none;
+    border-radius: $border-radius-sm;
+    font-weight: $font-weight-medium;
+    transition: all $duration-fast $ease-default;
+    
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+  
+  :deep(.el-button.is-disabled, .el-button.is-disabled:hover) {
+    background-color: $color-bg-disabled;
+    opacity: 0.6;
+  }
+}
 
-    :deep(.el-textarea) {
-      height: 100%;
-      padding: $spacing-md 0;
-    }
-    :deep(.el-textarea__inner) {
-      border-radius: $border-radius-lg;
-      font-size: $font-size-base;
-      min-height: 80px;
-      height: 100%;
-      @include custom-scrollbar;
-    }
-    :deep(.el-button) {
-      border: none;
-    }
-    :deep(.el-button.is-disabled, .el-button.is-disabled:hover) {
-      background-color: $color-bg-disabled;
-    }
+// ─── 消息进入动画 ───
+@keyframes messageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 // ─── 模型选择弹窗 ───
@@ -693,11 +747,13 @@ onUnmounted(() => {
 
   &__group-title {
     font-size: $font-size-sm;
-    font-weight: 600;
+    font-weight: $font-weight-semibold;
     color: $color-text-secondary;
     margin-bottom: $spacing-sm;
     padding-bottom: $spacing-xs;
     border-bottom: 1px solid $color-border-lighter;
+    letter-spacing: $letter-spacing-wide;
+    text-transform: uppercase;
   }
 
   &__group-list {
@@ -708,25 +764,32 @@ onUnmounted(() => {
 
   &__item {
     padding: $spacing-sm $spacing-md;
-    border-radius: $border-radius-md;
+    border-radius: $border-radius-sm;
     cursor: pointer;
     border: 1px solid transparent;
-    transition: all 0.2s;
+    transition: all $duration-fast $ease-default;
 
     &:hover {
       background: $color-bg-hover;
+      transform: translateX(4px);
+    }
+
+    &:active {
+      transform: scale(0.98) translateX(0);
     }
 
     &--active {
-      background: rgba($color-primary, 0.06);
+      background: rgba($color-primary, 0.08);
       border-color: $color-primary;
+      box-shadow: 0 0 0 3px rgba($color-primary, 0.1);
     }
   }
 
   &__item-name {
     font-size: $font-size-base;
-    font-weight: 500;
+    font-weight: $font-weight-medium;
     color: $color-text-primary;
+    letter-spacing: $letter-spacing-normal;
   }
 
   &__item-meta {
@@ -736,6 +799,7 @@ onUnmounted(() => {
     margin-top: 2px;
     font-size: $font-size-xs;
     color: $color-text-secondary;
+    letter-spacing: $letter-spacing-wide;
   }
 }
 
@@ -745,16 +809,31 @@ onUnmounted(() => {
 
   &__label {
     font-size: $font-size-sm;
-    font-weight: 600;
+    font-weight: $font-weight-semibold;
     color: $color-text-primary;
     margin-bottom: $spacing-sm;
+    letter-spacing: $letter-spacing-normal;
   }
 
   &__hint {
     font-size: $font-size-xs;
-    font-weight: 400;
+    font-weight: $font-weight-regular;
     color: $color-text-placeholder;
     margin-left: $spacing-xs;
+    letter-spacing: $letter-spacing-wide;
+  }
+}
+
+// ─── 减少动画偏好 ───
+@media (prefers-reduced-motion: reduce) {
+  .chat-detail__msg {
+    animation: none;
+  }
+  
+  .chat-detail__msg-avatar,
+  .chat-detail__msg-bubble,
+  .model-select__item {
+    transition: none;
   }
 }
 </style>

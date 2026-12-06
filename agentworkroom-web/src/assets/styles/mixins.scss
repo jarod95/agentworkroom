@@ -1,3 +1,6 @@
+@use './variables' as *;
+
+// ─── 文本省略 ───
 // 单行省略
 @mixin text-ellipsis {
   overflow: hidden;
@@ -13,6 +16,7 @@
   overflow: hidden;
 }
 
+// ─── Flex 布局 ───
 // Flex 居中
 @mixin flex-center {
   display: flex;
@@ -27,24 +31,156 @@
   justify-content: space-between;
 }
 
-// 页面容器
-@mixin page-container {
-  padding: $spacing-md;
-  background: $color-bg-container;
-  border-radius: $border-radius-md;
+// Flex 垂直分布
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
 }
 
-// 滚动条
+// ─── 页面容器 ───
+// Apple 风格：材质卡片
+@mixin page-container {
+  padding: $spacing-lg;
+  background: $color-bg-material;
+  backdrop-filter: $material-blur-md;
+  -webkit-backdrop-filter: $material-blur-md;
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-sm;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+// 实心容器
+@mixin solid-container {
+  padding: $spacing-lg;
+  background: $color-bg-container;
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-sm;
+}
+
+// ─── 滚动条 ───
+// Apple 风格：细滚动条，半透明
 @mixin custom-scrollbar {
   &::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
-  &::-webkit-scrollbar-thumb {
-    background: #c0c4cc;
-    border-radius: 3px;
-  }
+  
   &::-webkit-scrollbar-track {
     background: transparent;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: $border-radius-full;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    transition: background $duration-fast $ease-default;
+    
+    &:hover {
+      background: rgba(0, 0, 0, 0.3);
+    }
+    
+    &:active {
+      background: rgba(0, 0, 0, 0.4);
+    }
+  }
+  
+  // Firefox
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
+// ─── 交互反馈 ───
+// Apple 原则：按压即时反馈
+@mixin interactive {
+  cursor: pointer;
+  transition: all $duration-fast $ease-default;
+  
+  &:hover {
+    transform: translateY(-1px);
+  }
+  
+  &:active {
+    transform: scale(0.98) translateY(0);
+  }
+}
+
+// 按压反馈（仅缩放）
+@mixin press-feedback {
+  transition: transform $duration-fast $ease-default;
+  
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+// ─── 材质效果 ───
+// 半透明材质
+@mixin material($blur: md) {
+  @if $blur == sm {
+    background: $color-bg-material;
+    backdrop-filter: $material-blur-sm;
+    -webkit-backdrop-filter: $material-blur-sm;
+  } @else if $blur == lg {
+    background: $color-bg-material;
+    backdrop-filter: $material-blur-lg;
+    -webkit-backdrop-filter: $material-blur-lg;
+  } @else {
+    background: $color-bg-material;
+    backdrop-filter: $material-blur-md;
+    -webkit-backdrop-filter: $material-blur-md;
+  }
+  
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+// ─── 排版层级 ───
+// 大标题
+@mixin typography-display {
+  font-size: $font-size-display;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+  letter-spacing: $letter-spacing-tight;
+}
+
+// 标题
+@mixin typography-title {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-snug;
+  letter-spacing: $letter-spacing-tight;
+}
+
+// 正文
+@mixin typography-body {
+  font-size: $font-size-base;
+  font-weight: $font-weight-regular;
+  line-height: $line-height-normal;
+  letter-spacing: $letter-spacing-normal;
+}
+
+// 说明文字
+@mixin typography-caption {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-regular;
+  line-height: $line-height-normal;
+  letter-spacing: $letter-spacing-wide;
+  color: $color-text-secondary;
+}
+
+// 上标文字
+@mixin typography-overline {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-normal;
+  letter-spacing: $letter-spacing-wide;
+  text-transform: uppercase;
+  color: $color-text-secondary;
+}
+
+// ─── 减少动画偏好 ───
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
   }
 }

@@ -1,5 +1,6 @@
 @use './variables' as *;
 
+// ─── 基础重置 ───
 *,
 *::before,
 *::after {
@@ -8,31 +9,102 @@
   padding: 0;
 }
 
+// ─── HTML/Body 基础样式 ───
+// Apple 设计原则：系统字体、光学尺寸、即时响应
 html,
 body {
   height: 100%;
-  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', Arial, sans-serif;
+  font-family: $font-family-system;
   font-size: $font-size-base;
+  line-height: $line-height-normal;
   color: $color-text-primary;
   background-color: $color-bg-page;
+  
+  // 字体渲染优化
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+  
+  // 最小尺寸
   min-width: 880px;
   min-height: 500px;
+  
+  // 滚动行为
+  scroll-behavior: smooth;
+  
+  // 选择颜色
+  &::selection {
+    background: rgba($color-primary, 0.2);
+    color: $color-text-primary;
+  }
 }
 
+// ─── 链接 ───
+// Apple 原则：即时反馈
 a {
   color: $color-primary;
   text-decoration: none;
+  transition: all $duration-fast $ease-default;
+  
+  &:hover {
+    color: $color-primary-dark;
+    text-decoration: underline;
+  }
+  
+  &:active {
+    opacity: 0.8;
+  }
+  
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+    border-radius: $border-radius-xs;
+  }
 }
 
+// ─── 列表 ───
 ul,
 ol {
   list-style: none;
 }
 
+// ─── 图片 ───
 img {
   max-width: 100%;
+  height: auto;
   vertical-align: middle;
+}
+
+// ─── 按钮基础重置 ───
+button {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+// ─── 输入框基础重置 ───
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+// ─── 减少动画偏好 ───
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -97,16 +97,21 @@ const handleBack = () => {
 </script>
 
 <style lang="scss" scoped>
+@use '@/assets/styles/variables' as *;
+
 .settings-page {
   display: flex;
   height: 100%;
   background: $color-bg-page;
 
+  // ─── 侧边栏：材质效果 ───
   &__sidebar {
-    width: 200px;
+    width: 220px;
     flex-shrink: 0;
-    background: $color-bg-container;
-    border-right: 1px solid $color-border-lighter;
+    background: $color-bg-material;
+    backdrop-filter: $material-blur-md;
+    -webkit-backdrop-filter: $material-blur-md;
+    border-right: 1px solid $color-border-separator;
     display: flex;
     flex-direction: column;
   }
@@ -114,9 +119,13 @@ const handleBack = () => {
   &__sidebar-title {
     padding: $spacing-lg $spacing-md;
     font-size: $font-size-lg;
-    font-weight: 600;
+    font-weight: $font-weight-semibold;
     color: $color-text-primary;
-    border-bottom: 1px solid $color-border-lighter;
+    letter-spacing: $letter-spacing-tight;
+    border-bottom: 1px solid $color-border-separator;
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
   }
 
   &__menu {
@@ -131,21 +140,29 @@ const handleBack = () => {
     gap: $spacing-sm;
     padding: $spacing-sm $spacing-md;
     margin-bottom: $spacing-xs;
-    border-radius: $border-radius-md;
+    border-radius: $border-radius-sm;
     cursor: pointer;
     color: $color-text-regular;
     font-size: $font-size-base;
-    transition: all 0.2s;
+    font-weight: $font-weight-medium;
+    letter-spacing: $letter-spacing-normal;
+    transition: all $duration-fast $ease-default;
 
     &:hover {
       background: $color-bg-hover;
       color: $color-primary;
+      transform: translateX(4px);
+    }
+
+    &:active {
+      transform: scale(0.98) translateX(0);
     }
 
     &--active {
-      background: rgba($color-primary, 0.1);
+      background: rgba($color-primary, 0.12);
       color: $color-primary;
-      font-weight: 500;
+      font-weight: $font-weight-semibold;
+      box-shadow: inset 3px 0 0 $color-primary;
     }
   }
 
@@ -160,6 +177,18 @@ const handleBack = () => {
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+}
+
+// ─── 减少动画偏好 ───
+@media (prefers-reduced-motion: reduce) {
+  .settings-page__menu-item {
+    transition: none;
+    
+    &:hover,
+    &:active {
+      transform: none;
+    }
   }
 }
 </style>

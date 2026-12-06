@@ -2,3 +2,230 @@
 @use './element-override';
 @use './md-editor-override';
 @use './transition';
+
+// ─── Apple 设计原则全局样式 ───
+// 1. 响应性：即时反馈，消除延迟
+// 2. 排版：光学尺寸、字距、行高
+// 3. 材质与深度：半透明、backdrop-filter
+// 4. 动画：弹簧曲线、减少动画偏好
+// 5. 无障碍：prefers-reduced-motion
+
+@use './variables' as *;
+
+// ─── 全局排版基础 ───
+:root {
+  // 系统字体栈 - Apple 优先使用系统字体
+  font-family: $font-family-system;
+  font-size: $font-size-base;
+  line-height: $line-height-normal;
+  color: $color-text-primary;
+  background-color: $color-bg-page;
+  
+  // 字体渲染优化
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+  
+  // 滚动行为
+  scroll-behavior: smooth;
+  
+  // 选择颜色
+  &::selection {
+    background: rgba($color-primary, 0.2);
+    color: $color-text-primary;
+  }
+}
+
+// ─── 标题排版层级 ───
+// Apple 原则：大标题紧凑字距，小标题舒适字距
+h1, .h1 {
+  font-size: $font-size-display;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+  letter-spacing: $letter-spacing-tight;
+}
+
+h2, .h2 {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-snug;
+  letter-spacing: $letter-spacing-tight;
+}
+
+h3, .h3 {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-snug;
+  letter-spacing: $letter-spacing-normal;
+}
+
+h4, .h4 {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-normal;
+  letter-spacing: $letter-spacing-normal;
+}
+
+h5, .h5 {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-normal;
+  letter-spacing: $letter-spacing-normal;
+}
+
+h6, .h6 {
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-normal;
+  letter-spacing: $letter-spacing-wide;
+  text-transform: uppercase;
+}
+
+// ─── 文本工具类 ───
+.text-display {
+  font-size: $font-size-display;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+  letter-spacing: $letter-spacing-tight;
+}
+
+.text-title {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-snug;
+  letter-spacing: $letter-spacing-tight;
+}
+
+.text-body {
+  font-size: $font-size-base;
+  font-weight: $font-weight-regular;
+  line-height: $line-height-normal;
+  letter-spacing: $letter-spacing-normal;
+}
+
+.text-caption {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-regular;
+  line-height: $line-height-normal;
+  letter-spacing: $letter-spacing-wide;
+  color: $color-text-secondary;
+}
+
+.text-overline {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-normal;
+  letter-spacing: $letter-spacing-wide;
+  text-transform: uppercase;
+  color: $color-text-secondary;
+}
+
+// ─── 材质卡片 ───
+.material-card {
+  background: $color-bg-material;
+  backdrop-filter: $material-blur-md;
+  -webkit-backdrop-filter: $material-blur-md;
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-md;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  
+  // 暗色模式适配
+  @media (prefers-color-scheme: dark) {
+    background: $color-bg-material-dark;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+// ─── 交互反馈基础 ───
+// Apple 原则：按压即时反馈
+.interactive {
+  cursor: pointer;
+  transition: all $duration-fast $ease-default;
+  
+  &:hover {
+    transform: translateY(-1px);
+  }
+  
+  &:active {
+    transform: scale(0.98) translateY(0);
+  }
+}
+
+// ─── 滚动条美化 ───
+// Apple 风格：细滚动条，半透明
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: $border-radius-full;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  
+  &:hover {
+    background: rgba(0, 0, 0, 0.3);
+  }
+  
+  &:active {
+    background: rgba(0, 0, 0, 0.4);
+  }
+}
+
+// Firefox 滚动条
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
+// ─── 焦点可见性 ───
+// 无障碍：清晰的焦点指示器
+:focus-visible {
+  outline: 2px solid $color-primary;
+  outline-offset: 2px;
+}
+
+// 移除鼠标点击时的焦点环
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+// ─── 减少动画偏好 ───
+// Apple 原则：尊重用户的减少动画设置
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// ─── 减少透明度偏好 ───
+@media (prefers-reduced-transparency: reduce) {
+  .material-card {
+    background: $color-bg-container;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+// ─── 高对比度偏好 ───
+@media (prefers-contrast: more) {
+  :root {
+    --el-color-primary: #{$color-primary-dark};
+  }
+  
+  .material-card {
+    background: $color-bg-container;
+    border: 1px solid $color-border-base;
+  }
+}
