@@ -170,6 +170,8 @@
 <script setup lang="ts">
 import { ref, computed, nextTick, onMounted, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useDebounceFn } from '@vueuse/core'
+
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, Delete, User, Cpu, ChatDotRound, Promotion } from '@element-plus/icons-vue'
 import { bus } from '@/utils/bus'
@@ -422,13 +424,13 @@ const handleKeydown = (e: Event | KeyboardEvent) => {
 }
 
 // ─── 滚动到底部 ───
-const scrollToBottom = () => {
+const scrollToBottom = useDebounceFn(async () => {
   nextTick(() => {
     if (messagesRef.value) {
       messagesRef.value.scrollTop = messagesRef.value.scrollHeight
     }
   })
-}
+}, 200)
 
 // ─── 工具方法 ───
 const formatTokens = (val: number): string => {
