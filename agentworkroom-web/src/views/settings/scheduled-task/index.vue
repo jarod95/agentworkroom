@@ -46,7 +46,7 @@
           {{ row.taskContent || '-' }}
         </template>
       </el-table-column>
-      <el-table-column prop="lastExecAt" label="上次执行" min-width="150">
+      <el-table-column prop="lastExecAt" label="上次执行" min-width="170">
         <template #default="{ row }">
           {{ row.lastExecAt || '-' }}
         </template>
