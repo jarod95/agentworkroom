@@ -1,3 +1,5 @@
+.chat-detail__msg-content {
+
 div.default-theme p,
 div.default-theme ul,
 .md-editor-preview h1,
@@ -24,4 +26,6 @@ div.default-theme ul li
 .md-editor-code summary {
   /* 干掉浏览器details默认间距 */
   display: block;
+}
+
 }
