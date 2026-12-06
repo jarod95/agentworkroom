@@ -118,12 +118,12 @@
     >
       <div class="workroom-select" v-loading="workroomLoading">
         <div class="workroom-select__label">
-          选择工作室
-          <span class="workroom-select__hint">（工作将由所选工作室的智能体执行）</span>
+          选择项目
+          <span class="workroom-select__hint">（工作将由所选项目的智能体执行）</span>
         </div>
         <el-select
           v-model="selectedWorkroomId"
-          placeholder="请选择工作室"
+          placeholder="请选择项目"
           style="width: 100%"
         >
           <el-option
