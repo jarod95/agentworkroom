@@ -38,6 +38,12 @@ const businessRoutes: RouteRecordRaw[] = [
         component: () => import('@/views/settings/index.vue'),
         meta: { title: '设置', icon: 'Setting' },
       },
+      {
+        path: 'help',
+        name: 'Help',
+        component: () => import('@/views/help/index.vue'),
+        meta: { title: '帮助', icon: 'Document' },
+      },
     ],
   },
 ]

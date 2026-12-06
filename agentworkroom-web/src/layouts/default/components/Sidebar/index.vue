@@ -117,7 +117,7 @@
         <el-icon><Setting /></el-icon>
         <span>设置</span>
       </el-button>
-      <el-button text class="sidebar__settings-btn" @click="handleSettings">
+      <el-button text class="sidebar__settings-btn" @click="handleHelp">
         <el-icon><Document /></el-icon>
         <span>帮助</span>
       </el-button>
@@ -259,6 +259,10 @@ const handleNewWork = () => {
 
 const handleSettings = () => {
   router.push('/settings')
+}
+
+const handleHelp = () => {
+  router.push('/help')
 }
 
 onMounted(() => {
