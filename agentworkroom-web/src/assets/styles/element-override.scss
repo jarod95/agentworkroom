@@ -9,7 +9,7 @@
   border-radius: $border-radius-lg;
   box-shadow: $shadow-xl;
   overflow: hidden;
-  
+
   // 材质效果：半透明背景 + 模糊
   .el-dialog__header {
     border-bottom: 1px solid $color-border-separator;
@@ -56,7 +56,7 @@
   --el-table-border-color: #{$color-border-lighter};
   --el-table-header-bg-color: #{$color-bg-page};
   --el-table-row-hover-bg-color: #{$color-bg-hover};
-  
+
   border-radius: $border-radius-md;
   overflow: hidden;
 
@@ -75,7 +75,7 @@
 
   // 行悬停效果：即时反馈
   .el-table__body tr:hover > td.el-table__cell {
-    background-color: $color-bg-hover !important;
+    background-color: $color-table-bg-hover !important;
   }
 }
 
@@ -148,7 +148,7 @@
   font-weight: $font-weight-medium;
   letter-spacing: $letter-spacing-normal;
   transition: all $duration-fast $ease-default;
-  
+
   // Apple 风格：按压即时反馈
   &:active {
     transform: scale(0.97);
@@ -158,7 +158,7 @@
   &--primary {
     background: $color-primary;
     border-color: $color-primary;
-    
+
     &:hover {
       background: $color-primary-dark;
       border-color: $color-primary-dark;
