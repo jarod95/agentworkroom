@@ -37,6 +37,10 @@ public class WorkChatService {
     	workChat.setCreatedAt(LocalDateTime.now());
     	workChat = workChatRepository.save(workChat);
     	
+    	if (StringUtils.isNotBlank(workChat.getContent())) {
+    		content=workChat.getContent();
+    	}
+    	
     	WorkChatContent workChatContent=new WorkChatContent();
     	workChatContent.setTaskId("1");
     	workChatContent.setWorkChatId(workChat.getId());
@@ -65,7 +69,7 @@ public class WorkChatService {
      * 查询所有工作聊天
      */
     public List<WorkChat> findAll() {
-        return workChatRepository.findAllByOrderByIdDesc();
+        return workChatRepository.findByTypeOrderByIdDesc(1);
     }
 
     /**
@@ -76,6 +80,6 @@ public class WorkChatService {
     }
 
 	public List<WorkChat> findTop10() {
-		return workChatRepository.findTop10ByOrderByIdDesc();
+		return workChatRepository.findTop10ByTypeOrderByIdDesc(1);
 	}
 }

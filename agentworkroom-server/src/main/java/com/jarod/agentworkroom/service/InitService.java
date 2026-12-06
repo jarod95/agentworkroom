@@ -30,6 +30,8 @@ public class InitService implements ApplicationRunner {
     private KnowledgeService knowledgeService;
     @Autowired
     private RagService ragService;
+    @Autowired
+	private ScheduledTaskService scheduledTaskService;
 
     @Override
     @Transactional
@@ -70,7 +72,9 @@ public class InitService implements ApplicationRunner {
         } else {
         	log.info("大模型供应商数据已存在，跳过初始化，当前数量: {}", llmList.size());
         }
-
+        
+        scheduledTaskService.initSchedules();
+        
         List<Knowledge> knowledgeList = knowledgeService.findAll();
         if (knowledgeList!=null && knowledgeList.size()>0) {
         	knowledgeList.forEach(el -> {

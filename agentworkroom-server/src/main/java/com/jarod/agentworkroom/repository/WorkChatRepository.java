@@ -13,6 +13,7 @@ public interface WorkChatRepository extends JpaRepository<WorkChat, Long> {
      * 根据工作室ID查询所有工作聊天
      */
     public List<WorkChat> findByWorkroomId(Long workroomId);
-    public List<WorkChat> findAllByOrderByIdDesc();
-    public List<WorkChat> findTop10ByOrderByIdDesc();
+    public List<WorkChat> findByTypeOrderByIdDesc(int type);
+    public List<WorkChat> findAllByTypeOrderByIdDesc(int type);
+    public List<WorkChat> findTop10ByTypeOrderByIdDesc(int type);
 }

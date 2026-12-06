@@ -26,6 +26,7 @@ public class WorkChatController {
      */
     @PostMapping
     public Object add(@RequestBody WorkChat workChat) {
+    	workChat.setType(1);
         return workChatService.add(workChat);
     }
 
