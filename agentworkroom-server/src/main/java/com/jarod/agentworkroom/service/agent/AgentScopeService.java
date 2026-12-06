@@ -14,10 +14,10 @@ import com.jarod.agentworkroom.model.Llm;
 import com.jarod.agentworkroom.model.LlmModel;
 
 import cn.hutool.json.JSONUtil;
-import io.agentscope.core.embedding.EmbeddingModel;
+/*import io.agentscope.core.embedding.EmbeddingModel;
 import io.agentscope.core.embedding.dashscope.DashScopeTextEmbedding;
 import io.agentscope.core.embedding.ollama.OllamaTextEmbedding;
-import io.agentscope.core.embedding.openai.OpenAITextEmbedding;
+import io.agentscope.core.embedding.openai.OpenAITextEmbedding;*/
 import io.agentscope.core.event.AgentEvent;
 import io.agentscope.core.event.AgentResultEvent;
 import io.agentscope.core.event.HintBlockEvent;
@@ -64,7 +64,7 @@ public class AgentScopeService {
 		return name;
 	}
 	
-	public EmbeddingModel buildEmbeddingModel(Llm llm,LlmModel llmModel) {
+	/*public EmbeddingModel buildEmbeddingModel(Llm llm,LlmModel llmModel) {
 		EmbeddingModel model = null;
 		switch(llm.getProvider()) {
 			case "ollama":
@@ -78,7 +78,7 @@ public class AgentScopeService {
 				break;
 		}
 		return model;
-	}
+	}*/
 	public ChatModelBase buildChatModel(Llm llm,LlmModel llmModel,Double temperature,Double topP) {
 		ChatModelBase model = null;
 		

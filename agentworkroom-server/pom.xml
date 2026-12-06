@@ -112,11 +112,11 @@
 		    <artifactId>agentscope-extensions-skill-git-repository</artifactId>
 		    <version>${agentscope.version}</version>
 		</dependency>
-		<dependency>
-		    <groupId>io.agentscope</groupId>
-		    <artifactId>agentscope-extensions-rag-simple</artifactId>
-		    <version>${agentscope.version}</version>
-		</dependency>
+		
+		<dependency><groupId>org.apache.lucene</groupId><artifactId>lucene-core</artifactId><version>9.12.1</version></dependency>
+  <dependency><groupId>org.apache.lucene</groupId><artifactId>lucene-analysis-smartcn</artifactId><version>9.12.1</version></dependency>
+  <dependency><groupId>org.apache.pdfbox</groupId><artifactId>pdfbox</artifactId><version>3.0.3</version></dependency>
+  <dependency><groupId>org.apache.poi</groupId><artifactId>poi-ooxml</artifactId><version>5.3.0</version></dependency>
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
