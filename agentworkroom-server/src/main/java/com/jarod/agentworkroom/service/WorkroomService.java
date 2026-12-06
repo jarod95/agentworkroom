@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.jarod.agentworkroom.model.Workroom;
 import com.jarod.agentworkroom.repository.EmployeeRepository;
+import com.jarod.agentworkroom.repository.KnowledgeRepository;
 import com.jarod.agentworkroom.repository.WorkroomRepository;
 import com.jarod.agentworkroom.service.agent.WorkChatManagerService;
 
@@ -20,6 +21,8 @@ public class WorkroomService {
     @Autowired
     private EmployeeRepository employeeRepository;
     @Autowired
+    private KnowledgeRepository knowledgeRepository;
+    @Autowired
     private WorkChatManagerService workChatManagerService;
 
     /**
@@ -30,6 +33,12 @@ public class WorkroomService {
     			workroom.getEmployes()
     			.stream()
     			.map(el->el.getId())
+    			.collect(Collectors.toList())
+    		));
+    	workroom.setKnowledges(knowledgeRepository.findAllById(
+    			workroom.getKnowledges()
+    			.stream()
+    			.map(kn->kn.getId())
     			.collect(Collectors.toList())
     		));
     }

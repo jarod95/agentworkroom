@@ -101,13 +101,31 @@
           placeholder="请选择员工"
           clearable
           style="width: 100%"
-		  value-key="id"
+    value-key="id"
         >
           <el-option
             v-for="emp in employeeOptions"
             :key="emp.id"
             :label="emp.name"
             :value="emp"
+          />
+        </el-select>
+      </el-form-item>
+
+      <el-form-item label="知识库" prop="knowledges">
+        <el-select
+          v-model="formData.knowledges"
+          multiple
+          placeholder="请选择知识库"
+          clearable
+          style="width: 100%"
+          value-key="id"
+        >
+          <el-option
+            v-for="kn in knowledgeOptions"
+            :key="kn.id"
+            :label="kn.name"
+            :value="kn"
           />
         </el-select>
       </el-form-item>
@@ -145,6 +163,8 @@ import { getWorkspaceList } from '@/api/modules/business/workspace'
 import type { WorkspaceRecord } from '@/api/modules/business/workspace'
 import { getEmployeeList } from '@/api/modules/business/employee'
 import type { EmployeeRecord } from '@/api/modules/business/employee'
+import { getKnowledgeList } from '@/api/modules/business/knowledge'
+import type { KnowledgeRecord } from '@/api/modules/business/knowledge'
 import BaseDialog from '@/components/BaseDialog/index.vue'
 import FilePicker from '@/components/FilePicker/index.vue'
 
@@ -173,15 +193,18 @@ const handleFilePickerConfirm = (paths: string[]) => {
 // ─── 选项数据 ───
 const workspaceOptions = ref<WorkspaceRecord[]>([])
 const employeeOptions = ref<EmployeeRecord[]>([])
+const knowledgeOptions = ref<KnowledgeRecord[]>([])
 
 const fetchOptions = async () => {
   try {
-    const [wsRes, empRes] = await Promise.all([
+    const [wsRes, empRes, knRes] = await Promise.all([
       getWorkspaceList(),
       getEmployeeList(),
+      getKnowledgeList(),
     ])
     workspaceOptions.value = (wsRes as any).data ?? (wsRes as any) ?? []
     employeeOptions.value = (empRes as any).data ?? (empRes as any) ?? []
+    knowledgeOptions.value = (knRes as any).data ?? (knRes as any) ?? []
   } catch {
     // 选项加载失败不阻塞表单
   }
@@ -197,6 +220,7 @@ const formData = reactive<WorkroomDTO>({
   filePath: '',
   descript: '',
   employes: [],
+  knowledges: [],
 })
 
 const formRules = {
@@ -238,6 +262,7 @@ watch(
           filePath: props.data.filePath,
           descript: props.data.descript ?? '',
           employes: props.data.employes ?? [],
+          knowledges: props.data.knowledges ?? [],
         })
       } else {
         Object.assign(formData, {
@@ -250,6 +275,7 @@ watch(
           filePath: '',
           descript: '',
           employes: [],
+          knowledges: [],
         })
       }
       formRef.value?.clearValidate()

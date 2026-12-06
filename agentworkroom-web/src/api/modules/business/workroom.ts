@@ -6,6 +6,12 @@ export interface WorkroomEmployeeRef {
   name: string
 }
 
+/** 知识库（简略） */
+export interface WorkroomKnowledgeRef {
+  id: number
+  name: string
+}
+
 /** 权限规则 */
 export type PermissionRule = 'default' | 'accept_edits' | 'explore' | 'bypass' | 'dont_ask'
 
@@ -28,6 +34,8 @@ export interface WorkroomRecord {
   descript?: string
   /** 员工（可选） */
   employes?: WorkroomEmployeeRef[]
+  /** 知识库（可选） */
+  knowledges?: WorkroomKnowledgeRef[]
 }
 
 /** 工作室 DTO */
@@ -41,6 +49,7 @@ export interface WorkroomDTO {
   filePath: string
   descript?: string
   employes?: WorkroomEmployeeRef[]
+  knowledges?: WorkroomKnowledgeRef[]
 }
 
 /** 查询所有工作室 */

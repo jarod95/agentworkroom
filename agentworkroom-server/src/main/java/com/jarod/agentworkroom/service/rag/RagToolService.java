@@ -42,7 +42,7 @@ public class RagToolService {
 			});
 			return allResult.toString();
 		} else {
-			return "没有找到任何内容";
+			return "没有配置知识库";
 		}
 		
 	}
