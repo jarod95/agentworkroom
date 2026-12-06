@@ -167,6 +167,15 @@ public class ScheduledTaskService {
     }
 
     /**
+     * 清除指定定时任务的执行历史
+     */
+    @Transactional
+    public void clearHistoryByTaskId(Long taskId) {
+        scheduledTaskHistoryRepository.findByTaskIdOrderByIdDesc(taskId)
+                .forEach(history -> scheduledTaskHistoryRepository.delete(history));
+    }
+
+    /**
      * 应用启动后恢复所有启用的任务调度
      */
     public void initSchedules() {

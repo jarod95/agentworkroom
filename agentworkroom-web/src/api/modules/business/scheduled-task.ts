@@ -95,3 +95,7 @@ export const getScheduledTaskHistory = (id: number) =>
 /** 查询所有执行历史 */
 export const getAllScheduledTaskHistory = () =>
   request.get('/scheduled-task/history/all')
+
+/** 清除指定定时任务的执行历史 */
+export const clearScheduledTaskHistory = (id: number) =>
+  request.delete(`/scheduled-task/${id}/history`)

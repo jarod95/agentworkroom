@@ -102,4 +102,13 @@ public class ScheduledTaskController {
     public Object findAllHistory() {
         return scheduledTaskService.findAllHistory();
     }
+
+    /**
+     * 清除指定定时任务的执行历史
+     */
+    @DeleteMapping("/{id}/history")
+    public Object clearHistory(@PathVariable Long id) {
+        scheduledTaskService.clearHistoryByTaskId(id);
+        return null;
+    }
 }

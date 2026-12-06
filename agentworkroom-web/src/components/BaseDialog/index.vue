@@ -10,6 +10,11 @@
     @update:model-value="$emit('update:visible', $event)"
     @closed="$emit('closed')"
   >
+    <template #header>
+      <slot name="header">
+        <span class="base-dialog__title">{{ title }}</span>
+      </slot>
+    </template>
     <slot />
     <template #footer>
       <slot name="footer" />
@@ -34,3 +39,13 @@ defineEmits<{
   closed: []
 }>()
 </script>
+
+<style lang="scss" scoped>
+.base-dialog {
+  &__title {
+    font-size: $font-size-md;
+    font-weight: 600;
+    color: $color-text-primary;
+  }
+}
+</style>
