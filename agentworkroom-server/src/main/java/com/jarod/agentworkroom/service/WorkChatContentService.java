@@ -55,7 +55,7 @@ public class WorkChatContentService {
     public WorkChatContent addUser(WorkChatContent workChatContent) {
     	workChatContent.setRole(AgentChatContent.ROLE_USER);
     	workChatContent.setCreatedAt(LocalDateTime.now());
-    	workChatContent.setUserId("0");
+    	workChatContent.setUserId("default");
         return workChatContentRepository.save(workChatContent);
     }
     @Transactional
