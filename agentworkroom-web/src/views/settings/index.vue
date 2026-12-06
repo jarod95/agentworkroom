@@ -25,6 +25,7 @@
     <!-- 右侧设置内容 -->
     <div class="settings-page__content">
       <LlmSettings v-if="activeKey === 'llm'" />
+      <KnowledgeSettings v-else-if="activeKey === 'knowledge'" />
       <McpSettings v-else-if="activeKey === 'mcp'" />
       <SkillSettings v-else-if="activeKey === 'skill'" />
       <WorkspaceSettings v-else-if="activeKey === 'workspace'" />
@@ -47,8 +48,10 @@ import {
   Folder,
   User,
   Files,
+  Reading,
 } from '@element-plus/icons-vue'
 import LlmSettings from './llm/index.vue'
+import KnowledgeSettings from './knowledge/index.vue'
 import McpSettings from './mcp/index.vue'
 import SkillSettings from './skill/index.vue'
 import WorkspaceSettings from './workspace/index.vue'
@@ -65,6 +68,7 @@ interface MenuItem {
 
 const menuItems: MenuItem[] = [
   { key: 'llm', label: '大模型', icon: Cpu },
+  { key: 'knowledge', label: '知识库', icon: Reading },
   { key: 'mcp', label: 'MCP', icon: Connection },
   { key: 'skill', label: '技能', icon: MagicStick },
   { key: 'workspace', label: '工作空间', icon: Folder },
