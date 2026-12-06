@@ -393,7 +393,7 @@ const scrollToBottom = useDebounceFn(async () => {
       messagesRef.value.scrollTop = messagesRef.value.scrollHeight
     }
   })
-}, 200)
+}, 100)
 
 // ─── 监听 params 变化 ───
 watch(() => route.params.workChatId, (newId, oldId) => {

@@ -430,7 +430,7 @@ const scrollToBottom = useDebounceFn(async () => {
       messagesRef.value.scrollTop = messagesRef.value.scrollHeight
     }
   })
-}, 200)
+}, 100)
 
 // ─── 工具方法 ───
 const formatTokens = (val: number): string => {
@@ -561,7 +561,7 @@ onUnmounted(() => {
     height: 100%;
     color: $color-text-secondary;
     font-size: $font-size-base;
-    
+
     .el-icon {
       opacity: 0.5;
     }
@@ -675,7 +675,7 @@ onUnmounted(() => {
       color: $color-text-placeholder;
       letter-spacing: $letter-spacing-wide;
     }
-    
+
     &-send {
       position: absolute;
       right: $spacing-xs;
@@ -687,7 +687,7 @@ onUnmounted(() => {
     height: 100%;
     padding: $spacing-md 0;
   }
-  
+
   :deep(.el-textarea__inner) {
     border-radius: $border-radius-md;
     font-size: $font-size-base;
@@ -696,23 +696,23 @@ onUnmounted(() => {
     line-height: $line-height-relaxed;
     @include custom-scrollbar;
     transition: all $duration-fast $ease-default;
-    
+
     &:focus {
       box-shadow: 0 0 0 3px rgba($color-primary, 0.15);
     }
   }
-  
+
   :deep(.el-button) {
     border: none;
     border-radius: $border-radius-sm;
     font-weight: $font-weight-medium;
     transition: all $duration-fast $ease-default;
-    
+
     &:active {
       transform: scale(0.97);
     }
   }
-  
+
   :deep(.el-button.is-disabled, .el-button.is-disabled:hover) {
     background-color: $color-bg-disabled;
     opacity: 0.6;
@@ -829,7 +829,7 @@ onUnmounted(() => {
   .chat-detail__msg {
     animation: none;
   }
-  
+
   .chat-detail__msg-avatar,
   .chat-detail__msg-bubble,
   .model-select__item {

@@ -323,7 +323,7 @@ onMounted(() => {
 
     &__work {
       padding: $spacing-md;
-      
+
       &-label {
         margin-bottom: $spacing-sm;
         font-size: $font-size-xs;
@@ -362,6 +362,7 @@ onMounted(() => {
   &__mode {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     @include custom-scrollbar;
   }
 
