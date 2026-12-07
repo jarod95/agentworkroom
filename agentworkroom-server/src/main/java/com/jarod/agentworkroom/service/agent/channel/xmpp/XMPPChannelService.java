@@ -1,6 +1,11 @@
 package com.jarod.agentworkroom.service.agent.channel.xmpp;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.stereotype.Service;
+
+import com.jarod.agentworkroom.model.ChannelProvider;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -8,5 +13,17 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 public class XMPPChannelService {
-
+	private Map<Long,XMPPChannel> channelMap=new HashMap<>();
+	public void start(ChannelProvider channelProvider) throws Exception {
+		this.stop(channelProvider.getId());
+		XMPPChannel channel=new XMPPChannel(channelProvider);
+		channel.start();
+		channelMap.put(channelProvider.getId(), channel);
+	}
+	public void stop(Long id) throws Exception {
+		XMPPChannel channel=channelMap.remove(id);
+		if (channel!=null) {
+			channel.stop();
+		}
+	}
 }

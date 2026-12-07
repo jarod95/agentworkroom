@@ -8,6 +8,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.jarod.agentworkroom.model.Channel;
 import com.jarod.agentworkroom.model.Knowledge;
 import com.jarod.agentworkroom.model.Llm;
 import com.jarod.agentworkroom.service.rag.RagService;
@@ -26,6 +27,8 @@ public class InitService implements ApplicationRunner {
 
     @Autowired
     private LlmService llmService;
+    @Autowired
+    private ChannelService channelService;
     @Autowired
     private KnowledgeService knowledgeService;
     @Autowired
@@ -71,6 +74,19 @@ public class InitService implements ApplicationRunner {
             log.info("默认大模型供应商数据初始化完成，共初始化 9 条数据");
         } else {
         	log.info("大模型供应商数据已存在，跳过初始化，当前数量: {}", llmList.size());
+        }
+        
+        List<Channel> channelList=channelService.findAll();
+        if (channelList == null || channelList.isEmpty()) {
+        	
+            log.info("channel数据为空，开始初始化默认channel数据...");
+
+            // xmpp
+            channelService.add(new Channel("开放即时通讯协议", "XMPP", "‌XMPP（可扩展消息与存在协议）是一种基于 XML 的开放式即时通讯协议‌，前身是 Jabber，后经 IETF 标准化为 RFC 3920。它主要用于实时消息、在线状态（Presence）和联系人列表管理，核心特点是开放、去中心化、可扩展性强。‌‌\r\n免费服务： https://xmpp.cc/"));
+
+            log.info("默认channel数据初始化完成，共初始化 1 条数据");
+        } else {
+        	log.info("channel数据已存在，跳过初始化，当前数量: {}", channelList.size());
         }
         
         scheduledTaskService.initSchedules();

@@ -38,6 +38,10 @@ public class ChannelProvider {
     /** 密码 */
     @Column(nullable = false, length = 100)
     private String password;
+    
+    /** 项目工作ID */
+    @Column(name = "work_chat_id", nullable = false)
+    private Long workChatId;
 
     /** 是否启用 */
     @Column(name = "enabled", nullable = false)

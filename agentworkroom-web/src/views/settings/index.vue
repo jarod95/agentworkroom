@@ -32,6 +32,7 @@
       <EmployeeSettings v-else-if="activeKey === 'employee'" />
       <WorkroomSettings v-else-if="activeKey === 'workroom'" />
       <ScheduledTaskSettings v-else-if="activeKey === 'scheduled-task'" />
+      <ChannelSettings v-else-if="activeKey === 'channel'" />
       <div v-else class="settings-page__placeholder">
         <el-empty :description="`${activeLabel} 设置功能开发中`" :image-size="120" />
       </div>
@@ -51,6 +52,7 @@ import {
   Files,
   Reading,
   Timer,
+  ChatLineRound,
 } from '@element-plus/icons-vue'
 import LlmSettings from './llm/index.vue'
 import KnowledgeSettings from './knowledge/index.vue'
@@ -60,6 +62,7 @@ import WorkspaceSettings from './workspace/index.vue'
 import EmployeeSettings from './employee/index.vue'
 import WorkroomSettings from './workroom/index.vue'
 import ScheduledTaskSettings from './scheduled-task/index.vue'
+import ChannelSettings from './channel/index.vue'
 
 const router = useRouter()
 
@@ -78,6 +81,7 @@ const menuItems: MenuItem[] = [
   { key: 'employee', label: '员工', icon: User },
   { key: 'workroom', label: '项目', icon: Files },
   { key: 'scheduled-task', label: '定时任务', icon: Timer },
+  { key: 'channel', label: '通信', icon: ChatLineRound },
 ]
 
 const activeKey = ref<string>('llm')
