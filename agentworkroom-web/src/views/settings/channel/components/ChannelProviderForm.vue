@@ -44,6 +44,22 @@
           clearable
         />
       </el-form-item>
+      <el-form-item label="工作项目" prop="workChatId">
+        <el-select
+          v-model="formData.workChatId"
+          placeholder="请选择工作项目"
+          clearable
+          filterable
+          style="width: 100%"
+        >
+          <el-option
+            v-for="item in workChatOptions"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="是否启用" prop="enabled">
         <el-switch
           v-model="formData.enabled"
@@ -67,6 +83,8 @@ import { ref, reactive, computed, watch } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { addChannelProvider, updateChannelProvider } from '@/api/modules/business/channel'
 import type { ChannelProviderRecord, ChannelProviderDTO } from '@/api/modules/business/channel'
+import { getWorkChatList } from '@/api/modules/business/work-chat'
+import type { WorkChatRecord } from '@/api/modules/business/work-chat'
 import BaseDialog from '@/components/BaseDialog/index.vue'
 
 const props = defineProps<{
@@ -84,6 +102,7 @@ const isEdit = computed(() => !!props.data?.id)
 
 const formRef = ref<FormInstance>()
 const submitLoading = ref(false)
+const workChatOptions = ref<WorkChatRecord[]>([])
 
 const formData = reactive<ChannelProviderDTO>({
   channelId: props.channelId,
@@ -91,6 +110,7 @@ const formData = reactive<ChannelProviderDTO>({
   port: undefined,
   username: '',
   password: '',
+  workChatId: undefined,
   enabled: true,
 })
 
@@ -99,6 +119,17 @@ const formRules: FormRules = {
   port: [{ required: true, message: '请输入端口', trigger: 'blur' }],
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+  workChatId: [{ required: true, message: '请选择项目工作', trigger: 'change' }],
+}
+
+// 加载项目工作选项
+const fetchWorkChatOptions = async () => {
+  try {
+    const res: any = await getWorkChatList()
+    workChatOptions.value = res.data ?? res ?? []
+  } catch {
+    workChatOptions.value = []
+  }
 }
 
 // 弹窗打开时填充数据
@@ -106,6 +137,7 @@ watch(
   () => props.visible,
   (val) => {
     if (val) {
+      fetchWorkChatOptions()
       if (props.data) {
         Object.assign(formData, {
           id: props.data.id,
@@ -114,6 +146,7 @@ watch(
           port: props.data.port,
           username: props.data.username,
           password: props.data.password,
+          workChatId: props.data.workChatId,
           enabled: props.data.enabled,
         })
       } else {
@@ -124,6 +157,7 @@ watch(
           port: undefined,
           username: '',
           password: '',
+          workChatId: undefined,
           enabled: true,
         })
       }

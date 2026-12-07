@@ -95,6 +95,11 @@
           <el-table-column prop="host" label="服务器域名" min-width="160" />
           <el-table-column prop="port" label="端口" width="100" align="center" />
           <el-table-column prop="username" label="用户名" min-width="120" />
+          <el-table-column label="工作项目" min-width="140">
+            <template #default="{ row }">
+              {{ getWorkChatName(row.workChatId) }}
+            </template>
+          </el-table-column>
           <el-table-column label="状态" width="100" align="center">
             <template #default="{ row }">
               <el-tag :type="row.enabled ? 'success' : 'info'" size="small">
@@ -151,6 +156,8 @@ import {
   deleteChannelProvider,
 } from '@/api/modules/business/channel'
 import type { ChannelRecord, ChannelProviderRecord } from '@/api/modules/business/channel'
+import { getWorkChatList } from '@/api/modules/business/work-chat'
+import type { WorkChatRecord } from '@/api/modules/business/work-chat'
 import ChannelForm from './components/ChannelForm.vue'
 import ChannelProviderForm from './components/ChannelProviderForm.vue'
 
@@ -217,6 +224,24 @@ const handleSave = async () => {
   }
 }
 
+// ─── 项目工作选项 ───
+const workChatOptions = ref<WorkChatRecord[]>([])
+
+const fetchWorkChatOptions = async () => {
+  try {
+    const res: any = await getWorkChatList()
+    workChatOptions.value = res.data ?? res ?? []
+  } catch {
+    workChatOptions.value = []
+  }
+}
+
+const getWorkChatName = (workChatId?: number): string => {
+  if (!workChatId) return '-'
+  const item = workChatOptions.value.find((w) => w.id === workChatId)
+  return item?.name ?? '-'
+}
+
 // ─── 提供商列表 ───
 const providerLoading = ref(false)
 const providerList = ref<ChannelProviderRecord[]>([])
@@ -280,6 +305,7 @@ const handleDeleteProvider = (row: any) => {
 
 // ─── 初始化 ───
 onMounted(() => {
+  fetchWorkChatOptions()
   fetchChannelList()
 })
 </script>

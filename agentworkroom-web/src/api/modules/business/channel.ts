@@ -24,6 +24,7 @@ export interface ChannelProviderRecord {
   port: number
   username: string
   password: string
+  workChatId: number
   enabled: boolean
 }
 
@@ -35,6 +36,7 @@ export interface ChannelProviderDTO {
   port?: number
   username?: string
   password?: string
+  workChatId?: number
   enabled?: boolean
 }
 
