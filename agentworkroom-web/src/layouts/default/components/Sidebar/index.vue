@@ -324,7 +324,7 @@ onMounted(() => {
     }
 
     &__work {
-      padding: $spacing-md;
+      padding: $spacing-sm $spacing-md;
 
       &-label {
         margin-bottom: $spacing-sm;
@@ -461,7 +461,7 @@ onMounted(() => {
 
   &__footer {
     display: flex;
-    padding: $spacing-md $spacing-md $spacing-xs $spacing-md;
+    padding: $spacing-sm $spacing-md 0 $spacing-md;
     border-top: 1px solid $color-border-separator;
     gap: $spacing-xs;
   }
@@ -488,7 +488,7 @@ onMounted(() => {
   }
 
   &__copyright {
-    padding: $spacing-xs $spacing-xs $spacing-md $spacing-xs;
+    padding: $spacing-xs $spacing-xs $spacing-sm $spacing-xs;
     color: $color-text-placeholder;
     font-size: $font-size-xs;
     text-align: center;
