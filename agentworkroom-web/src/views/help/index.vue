@@ -2,7 +2,7 @@
   <div class="help-page">
     <MdPreview ref="helpMd" :modelValue="help" />
     <div class="help-page-me">
-      20⁺年资深开发 wx: jarodZG
+      25⁺年资深开发 wx: jarodZG
     </div>
   </div>
 </template>
