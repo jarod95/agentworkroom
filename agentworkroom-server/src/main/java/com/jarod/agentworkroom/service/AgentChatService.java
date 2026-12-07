@@ -6,7 +6,7 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.model.AgentChat;
 import com.jarod.agentworkroom.model.AgentChatContent;
@@ -26,7 +26,7 @@ public class AgentChatService {
     /**
      * 新增智能体聊天
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public AgentChat add(AgentChat agentChat) {
     	String content=agentChat.getName();
     	if (StringUtils.isBlank(content)) {
@@ -51,7 +51,7 @@ public class AgentChatService {
     /**
      * 根据ID删除智能体聊天
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) {
     	agentChatContentService.deleteByAgentChatId(id);
         agentChatRepository.deleteById(id);

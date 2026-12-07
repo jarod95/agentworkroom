@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.bean.agentscope.TypeContentBlock;
 import com.jarod.agentworkroom.bean.agentscope.TypeContentBlockUtils;
@@ -51,14 +51,14 @@ public class WorkChatContentService {
     /**
      * 新增工作聊天内容
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public WorkChatContent addUser(WorkChatContent workChatContent) {
     	workChatContent.setRole(AgentChatContent.ROLE_USER);
     	workChatContent.setCreatedAt(LocalDateTime.now());
     	workChatContent.setUserId("default");
         return workChatContentRepository.save(workChatContent);
     }
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public WorkChatContent add(WorkChatContent workChatContent) {
         return workChatContentRepository.save(workChatContent);
     }
@@ -66,7 +66,7 @@ public class WorkChatContentService {
     /**
      * 根据ID删除工作聊天内容
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) {
         workChatContentRepository.deleteById(id);
     }
@@ -74,7 +74,7 @@ public class WorkChatContentService {
     /**
      * 根据WorkChatID删除工作聊天内容
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteByWorkChatId(Long workChatId) {
     	List<WorkChatContent> list=this.findByWorkChatId(workChatId);
         workChatContentRepository.deleteAll(list);
@@ -180,7 +180,7 @@ public class WorkChatContentService {
     	WorkChatContent chatContent=this.findById(id);
     	this.reply(chatContent, content, text, taskId, approveNeed);
     }
-	@Transactional
+	@Transactional(rollbackOn=Throwable.class)
 	public void reply(WorkChatContent chatContent, String content, String text, String taskId, Boolean approveNeed) {
 		WorkChatContent reply=new WorkChatContent();
     	reply.setWorkChatId(chatContent.getWorkChatId());
@@ -195,7 +195,7 @@ public class WorkChatContentService {
     	workChatContentRepository.save(reply);
 	}
 
-	@Transactional
+	@Transactional(rollbackOn=Throwable.class)
 	public void updateApproveById(Long id, boolean approved) {
 		workChatContentRepository.updateApproveById(id, approved, LocalDateTime.now());
 	}

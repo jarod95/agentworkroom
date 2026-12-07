@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.model.Mcp;
 import com.jarod.agentworkroom.repository.McpRepository;
@@ -18,7 +18,7 @@ public class McpService {
     /**
      * 新增MCP
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public Mcp add(Mcp mcp) {
         return mcpRepository.save(mcp);
     }
@@ -26,7 +26,7 @@ public class McpService {
     /**
      * 修改MCP
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public Mcp update(Mcp mcp) {
         return mcpRepository.save(mcp);
     }
@@ -34,7 +34,7 @@ public class McpService {
     /**
      * 根据ID删除MCP
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) {
         mcpRepository.deleteById(id);
     }

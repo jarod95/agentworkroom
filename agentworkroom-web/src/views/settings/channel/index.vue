@@ -92,19 +92,18 @@
           stripe
           class="channel-settings__providers-table"
         >
-          <el-table-column prop="host" label="服务器域名" min-width="160" />
-          <el-table-column prop="port" label="端口" width="100" align="center" />
-          <el-table-column prop="username" label="用户名" min-width="120" />
-          <el-table-column label="工作项目" min-width="140">
-            <template #default="{ row }">
-              {{ getWorkChatName(row.workChatId) }}
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="100" align="center">
+          <el-table-column prop="host" label="服务器域名" min-width="120" />
+          <el-table-column prop="username" label="用户名" min-width="150" />
+          <el-table-column label="状态" width="80" align="center">
             <template #default="{ row }">
               <el-tag :type="row.enabled ? 'success' : 'info'" size="small">
                 {{ row.enabled ? '启用' : '禁用' }}
               </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="工作项目" min-width="280">
+            <template #default="{ row }">
+              {{ getWorkChatName(row.workChatId) }}
             </template>
           </el-table-column>
           <el-table-column label="操作" width="140" fixed="right" align="center">

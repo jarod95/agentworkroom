@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.model.LlmModel;
 import com.jarod.agentworkroom.repository.LlmModelRepository;
@@ -18,7 +18,7 @@ public class LlmModelService {
     /**
      * 新增大模型
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public LlmModel add(LlmModel llmModel) {
         return llmModelRepository.save(llmModel);
     }
@@ -26,7 +26,7 @@ public class LlmModelService {
     /**
      * 修改大模型
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public LlmModel update(LlmModel llmModel) {
         return llmModelRepository.save(llmModel);
     }
@@ -34,7 +34,7 @@ public class LlmModelService {
     /**
      * 根据ID删除大模型
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) {
         llmModelRepository.deleteById(id);
     }

@@ -17,9 +17,11 @@ public class XMPPChannelService {
 	private Map<Long,XMPPChannel> channelMap=new HashMap<>();
 	public void start(ChannelProvider channelProvider) throws Exception {
 		this.stop(channelProvider.getId());
-		XMPPChannel channel=new XMPPChannel(channelProvider);
-		channel.start();
-		channelMap.put(channelProvider.getId(), channel);
+		if (channelProvider.isEnabled()) {
+			XMPPChannel channel=new XMPPChannel(channelProvider);
+			channel.start();
+			channelMap.put(channelProvider.getId(), channel);
+		}
 	}
 	public void stop(Long id) throws Exception {
 		XMPPChannel channel=channelMap.remove(id);
@@ -34,5 +36,7 @@ public class XMPPChannelService {
 		return channelMap.get(id);
 	}
 	
-	
+	public void init() {
+		
+	}
 }

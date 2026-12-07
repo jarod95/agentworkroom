@@ -5,7 +5,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.bean.agentscope.TypeContentBlock;
 import com.jarod.agentworkroom.bean.agentscope.TypeContentBlockUtils;
@@ -38,7 +38,7 @@ public class AgentChatContentService {
     /**
      * 新增智能体聊天内容
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public AgentChatContent add(AgentChatContent agentChatContent) {
     	agentChatContent.setRole(AgentChatContent.ROLE_USER);
     	agentChatContent.setCreatedAt(LocalDateTime.now());
@@ -49,7 +49,7 @@ public class AgentChatContentService {
     /**
      * 根据ID删除智能体聊天内容
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) {
         agentChatContentRepository.deleteById(id);
     }
@@ -57,7 +57,7 @@ public class AgentChatContentService {
     /**
      * 根据AgentChatID删除智能体聊天内容
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteByAgentChatId(Long agentChatId) {
     	List<AgentChatContent> list=this.findAllByAgentChatId(agentChatId);
         agentChatContentRepository.deleteAll(list);

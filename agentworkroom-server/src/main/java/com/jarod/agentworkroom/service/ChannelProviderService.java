@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.model.ChannelProvider;
 import com.jarod.agentworkroom.repository.ChannelProviderRepository;
@@ -21,7 +21,7 @@ public class ChannelProviderService {
     /**
      * 新增通信提供商
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public ChannelProvider add(ChannelProvider channelProvider) throws Exception {
     	channelProvider = channelProviderRepository.save(channelProvider);
         xmppChannelService.start(channelProvider);
@@ -31,7 +31,7 @@ public class ChannelProviderService {
     /**
      * 修改通信提供商
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public ChannelProvider update(ChannelProvider channelProvider) throws Exception {
     	channelProvider = channelProviderRepository.save(channelProvider);
     	xmppChannelService.start(channelProvider);
@@ -41,7 +41,7 @@ public class ChannelProviderService {
     /**
      * 根据ID删除通信提供商
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) throws Exception {
         channelProviderRepository.deleteById(id);
     	xmppChannelService.stop(id);

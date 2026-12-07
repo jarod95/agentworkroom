@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.model.Tools;
 import com.jarod.agentworkroom.repository.ToolsRepository;
@@ -18,7 +18,7 @@ public class ToolsService {
     /**
      * 新增工具
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public Tools add(Tools tools) {
         return toolsRepository.save(tools);
     }
@@ -26,7 +26,7 @@ public class ToolsService {
     /**
      * 修改工具
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public Tools update(Tools tools) {
         return toolsRepository.save(tools);
     }
@@ -34,7 +34,7 @@ public class ToolsService {
     /**
      * 根据ID删除工具
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) {
         toolsRepository.deleteById(id);
     }

@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.model.Employee;
 import com.jarod.agentworkroom.repository.EmployeeRepository;
@@ -18,7 +18,7 @@ public class EmployeeService {
     /**
      * 新增员工
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public Employee add(Employee employee) {
         return employeeRepository.save(employee);
     }
@@ -26,7 +26,7 @@ public class EmployeeService {
     /**
      * 修改员工
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public Employee update(Employee employee) {
         return employeeRepository.save(employee);
     }
@@ -34,7 +34,7 @@ public class EmployeeService {
     /**
      * 根据ID删除员工
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) {
         employeeRepository.deleteById(id);
     }

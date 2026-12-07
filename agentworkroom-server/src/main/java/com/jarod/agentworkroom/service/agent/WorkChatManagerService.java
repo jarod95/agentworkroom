@@ -120,6 +120,7 @@ public class WorkChatManagerService {
 		if (workroom.getKnowledges()!=null && workroom.getKnowledges().size()>0) {
 			agentContext.setKownledgeIds(workroom.getKnowledges().stream().map(el->el.getId()).collect(Collectors.toSet()));
 		}
+		agentContext.setChannelProviderId(content.getChannelProviderId());
 		return agentContext;
 	}
 	public RuntimeContext buildRuntimeContext(Long workChatId, String taskId, String userId) {
@@ -210,7 +211,7 @@ public class WorkChatManagerService {
 				  .project(Paths.get(workroom.getFilePath()))
 				  .mode(LocalFsMode.ROOTED)
 			      .inheritEnv(true)
-				  .isolationScope(IsolationScope.USER)
+				  .isolationScope(IsolationScope.SESSION)
 					)
 			.stateStore(new JsonFileAgentStateStore(
                     this.getPath(workroom.getId(),workChat.getId()))

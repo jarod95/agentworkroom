@@ -5,7 +5,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.model.Workroom;
 import com.jarod.agentworkroom.repository.EmployeeRepository;
@@ -46,7 +46,7 @@ public class WorkroomService {
     /**
      * 新增工作室
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public Workroom add(Workroom workroom) {
     	toPerstist(workroom);
         return workroomRepository.save(workroom);
@@ -55,7 +55,7 @@ public class WorkroomService {
     /**
      * 修改工作室
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public Workroom update(Workroom workroom) {
     	toPerstist(workroom);
         workroom=workroomRepository.save(workroom);
@@ -66,7 +66,7 @@ public class WorkroomService {
     /**
      * 根据ID删除工作室
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) {
     	Workroom workroom=this.findById(id);
     	if (workroom!=null) {

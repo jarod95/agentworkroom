@@ -72,4 +72,9 @@ public class WorkChatContent {
     /** 确认时间 */
     @Column(name = "approve_at")
     private LocalDateTime approveAt;
+    
+
+    /** channel聊天ID */
+    @Column(name = "channel_provider_id")
+    private Long channelProviderId;
 }

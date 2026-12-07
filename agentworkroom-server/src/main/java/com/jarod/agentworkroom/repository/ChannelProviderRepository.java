@@ -13,7 +13,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ChannelProviderRepository extends JpaRepository<ChannelProvider, Long> {
 	@Modifying(clearAutomatically = true)
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     @Query(value = "update SYSTEM_CHANNEL_PROVIDER set WORK_CHAT_ID=:workChatId where id=:id", nativeQuery = true)
     void updateWorkChatIdById(Long id, Long workChatId);
 }

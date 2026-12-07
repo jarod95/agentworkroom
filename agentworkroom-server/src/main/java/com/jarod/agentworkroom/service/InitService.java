@@ -6,11 +6,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.model.Channel;
 import com.jarod.agentworkroom.model.Knowledge;
 import com.jarod.agentworkroom.model.Llm;
+import com.jarod.agentworkroom.service.agent.channel.xmpp.XMPPChannelService;
 import com.jarod.agentworkroom.service.rag.RagService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -30,14 +31,18 @@ public class InitService implements ApplicationRunner {
     @Autowired
     private ChannelService channelService;
     @Autowired
+    private ChannelProviderService channelProviderService;
+    @Autowired
     private KnowledgeService knowledgeService;
     @Autowired
     private RagService ragService;
     @Autowired
 	private ScheduledTaskService scheduledTaskService;
-
+    @Autowired
+    private XMPPChannelService xmppChannelService;
+    
     @Override
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void run(ApplicationArguments args) {
         List<Llm> llmList = llmService.findAll();
         if (llmList == null || llmList.isEmpty()) {
@@ -87,6 +92,15 @@ public class InitService implements ApplicationRunner {
             log.info("默认channel数据初始化完成，共初始化 1 条数据");
         } else {
         	log.info("channel数据已存在，跳过初始化，当前数量: {}", channelList.size());
+        	channelProviderService.findAll().forEach(el->{
+        		if (el.isEnabled()) {
+        			try {
+						xmppChannelService.start(el);
+					} catch (Throwable t) {
+						log.error("xmpp channel start error",t);
+					}
+        		}
+        	});
         }
         
         scheduledTaskService.initSchedules();

@@ -3,6 +3,10 @@ package com.jarod.agentworkroom.service.agent.channel.xmpp;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import javax.net.ssl.HostnameVerifier;
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLSession;
+
 import org.apache.commons.lang3.StringUtils;
 import org.jivesoftware.smack.ConnectionConfiguration;
 import org.jivesoftware.smack.ReconnectionManager;
@@ -42,6 +46,7 @@ public class XMPPChannel {
 	}
 
 	public void start() throws Exception {
+		log.info(channelProvider.getUsername()+"@"+channelProvider.getHost()+ " start");
 		XMPPTCPConnectionConfiguration config =
                 XMPPTCPConnectionConfiguration.builder()
                         .setXmppDomain(channelProvider.getHost())
@@ -49,12 +54,20 @@ public class XMPPChannel {
                         .setPort(channelProvider.getPort())
                         .setUsernameAndPassword(channelProvider.getUsername(), channelProvider.getPassword())
                         .setSecurityMode(ConnectionConfiguration.SecurityMode.ifpossible)
+                        .setHostnameVerifier(new HostnameVerifier() {
+							@Override
+							public boolean verify(String hostname, SSLSession session) {
+								return true;
+							}
+                        })
+                        .setConnectTimeout(30000)
                         .build();
 		connection = new XMPPTCPConnection(config);
 		connection.addAsyncStanzaListener(
                 this::handleMessage,
                 StanzaTypeFilter.MESSAGE
         );
+		connection.setReplyTimeout(20000);
 		// 连接服务器
         connection.connect();
         // 登录
@@ -82,7 +95,6 @@ public class XMPPChannel {
             		.setBody(body)
             		.build();
             connection.sendStanza(message);
-            log.info("发送消息: " + to + " -> " + body);
         } catch (Throwable t) {
             log.info("send message error", t);
         }
@@ -104,20 +116,27 @@ public class XMPPChannel {
         }
         log.info(to+" 收到消息: " + from + " -> " + body);
         
-        WorkChatContent content=new WorkChatContent();
-        content.setTextContent(body);
-        content.setWorkChatId(this.channelProvider.getWorkChatId());
-        content = workChatContentService.addUser(content);
-        
-        Flux<AgentEvent> stream=workChatContentService.reply(content);
-        stream.blockLast();
-        ThreadUtil.sleep(500);
-        List<WorkChatContent> responses=workChatContentService.findByAnswerWorkChatContentId(content.getId());
-        String returnMessage=responses.stream().map(el->el.getTextContent()).collect(Collectors.joining("\n\n"));
-        if (StringUtils.isBlank(returnMessage)) {
-        	returnMessage="空消息";
+        try {
+	        WorkChatContent content=new WorkChatContent();
+	        content.setTextContent(body);
+	        content.setWorkChatId(this.channelProvider.getWorkChatId());
+	        content.setTaskId("0");
+	        content.setChannelProviderId(this.channelProvider.getId());
+	        content = workChatContentService.addUser(content);
+	        log.info("reloy for content "+content.getId());
+	        
+	        Flux<AgentEvent> stream=workChatContentService.reply(content);
+	        stream.blockLast();
+	        ThreadUtil.sleep(500);
+	        List<WorkChatContent> responses=workChatContentService.findByAnswerWorkChatContentId(content.getId());
+	        String returnMessage=responses.stream().map(el->el.getTextContent()).collect(Collectors.joining("\n\n"));
+	        if (StringUtils.isBlank(returnMessage)) {
+	        	returnMessage="空消息";
+	        }
+	        log.info(to+" 回复消息: " + from + " <- " + returnMessage);
+	        this.sendMessage(from, returnMessage);
+        } catch(Throwable t) {
+        	log.error("reply error",t);
         }
-        log.info(to+" 回复消息: " + from + " <- " + returnMessage);
-        this.sendMessage(to, body);
     }
 }

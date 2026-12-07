@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.model.Skill;
 import com.jarod.agentworkroom.repository.SkillRepository;
@@ -18,7 +18,7 @@ public class SkillService {
     /**
      * 新增技能
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public Skill add(Skill skill) {
         return skillRepository.save(skill);
     }
@@ -26,7 +26,7 @@ public class SkillService {
     /**
      * 修改技能
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public Skill update(Skill skill) {
         return skillRepository.save(skill);
     }
@@ -34,7 +34,7 @@ public class SkillService {
     /**
      * 根据ID删除技能
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) {
         skillRepository.deleteById(id);
     }

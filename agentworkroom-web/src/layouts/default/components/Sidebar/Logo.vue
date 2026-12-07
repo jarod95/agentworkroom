@@ -4,7 +4,7 @@
       <el-icon :size="28"><Cpu /></el-icon>
     </div>
     <div class="logo__text">
-      <div class="logo__title">智能体工作平台</div>
+      <div class="logo__title">智能体工作室</div>
       <div class="logo__subtitle">Agent Workroom</div>
     </div>
   </div>

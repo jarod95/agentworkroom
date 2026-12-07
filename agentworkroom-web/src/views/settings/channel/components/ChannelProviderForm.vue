@@ -14,7 +14,7 @@
       <el-form-item label="服务器域名" prop="host">
         <el-input
           v-model="formData.host"
-          placeholder="请输入服务器域名，如 example.com"
+          placeholder="请输入服务器域名，如 xmpp.cc"
           clearable
         />
       </el-form-item>

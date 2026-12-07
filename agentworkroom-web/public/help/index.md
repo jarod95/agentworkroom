@@ -1,4 +1,4 @@
-# 智能体工作平台（AgentWorkroom）
+# 智能体工作室（AgentWorkroom）
 ***
 是一个基于 JavaAgentScope 的企业级智能体系统，可以通过多智能体协同工作来完成复杂的业务任务。
 
@@ -10,6 +10,7 @@
 - **知识库管理**：基于lucene的检索增强生成（RAG）
 - **定时任务**：支持定时自动执行任务
 - **工具集成**：支持 MCP（Model Context Protocol）工具扩展
+- **远程通信**：支持 XMPP 协议对话，简单易用
 
 
 ## 核心概念
@@ -36,17 +37,13 @@
 
 ## 推荐Skill
 ***
-- **AI浏览器**：[ego-lite](https://github.com/citrolabs/ego-lite)
 - **find-skills**：[vercel-labs skills](https://github.com/vercel-labs/skills)
 
 ##  本地部署推荐
 ***
 - **模型**：[qwen4](https://ollama.com/library/qwen4)
-- **声音**：[Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)
-- **图片视频**：[minimax](https://www.minimax.cn/) / [h3-ncnn-vulkan](https://github.com/nihui/h3-ncnn-vulkan)
-- **工作流平台**：[ComfyUI](https://github.com/Comfy-Org/ComfyUI)
 
 ##  使用技巧
 ***
-- **工作**：不要指定方法,技术,过程等，直接告诉Agent目的，例如“我要生成word和ppt”。
-- **文件**：将项目相关文件放到项目目录下。
+- **文件**：将相关文件放到项目目录下，Agent可以直接读取，无需在对话中上传。
+- **对话**：不要指定方法,技术,过程等，直接告诉Agent目的，例如“在京东上查询一下A4打印纸的价格，要京东物流并且能够明日送达，导成一个excel给我。”。

@@ -6,7 +6,7 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.model.AgentChatContent;
 import com.jarod.agentworkroom.model.WorkChat;
@@ -23,7 +23,7 @@ public class WorkChatService {
     /**
      * 新增工作聊天
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public WorkChat add(WorkChat workChat) {
     	String content=workChat.getName();
     	if (StringUtils.isBlank(content)) {
@@ -52,7 +52,7 @@ public class WorkChatService {
     /**
      * 根据ID删除工作聊天
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) {
     	workChatContentService.deleteByWorkChatId(id);
         workChatRepository.deleteById(id);

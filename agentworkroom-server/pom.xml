@@ -125,6 +125,9 @@
   <dependency><groupId>org.igniterealtime.smack</groupId><artifactId>smack-core</artifactId><version>4.5.0</version></dependency>
   <dependency><groupId>org.igniterealtime.smack</groupId><artifactId>smack-tcp</artifactId><version>4.5.0</version></dependency>
   <dependency><groupId>org.igniterealtime.smack</groupId><artifactId>smack-im</artifactId><version>4.5.0</version></dependency>
+  <dependency><groupId>org.igniterealtime.smack</groupId><artifactId>smack-xmlparser-stax</artifactId><version>4.5.0</version></dependency>
+  <dependency><groupId>org.igniterealtime.smack</groupId><artifactId>smack-resolver-minidns</artifactId><version>4.5.0</version></dependency>
+  <dependency><groupId>org.igniterealtime.smack</groupId><artifactId>smack-java11-full</artifactId><version>4.5.0</version></dependency>
 
   
   <dependency>

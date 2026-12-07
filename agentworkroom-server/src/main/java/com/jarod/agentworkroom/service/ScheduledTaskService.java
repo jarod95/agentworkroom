@@ -13,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.transaction.Transactional;
 
 import com.jarod.agentworkroom.model.ScheduledTask;
 import com.jarod.agentworkroom.model.ScheduledTaskHistory;
@@ -68,7 +68,7 @@ public class ScheduledTaskService {
     /**
      * 新增定时任务
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public ScheduledTask add(ScheduledTask scheduledTask) {
         validate(scheduledTask);
         scheduledTask.setCreatedAt(LocalDateTime.now());
@@ -82,7 +82,7 @@ public class ScheduledTaskService {
     /**
      * 修改定时任务
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public ScheduledTask update(ScheduledTask scheduledTask) {
         validate(scheduledTask);
         ScheduledTask exist = scheduledTaskRepository.findById(scheduledTask.getId())
@@ -101,7 +101,7 @@ public class ScheduledTaskService {
     /**
      * 根据ID删除定时任务
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) {
         cancel(id);
         scheduledTaskHistoryRepository.findByTaskIdOrderByIdDesc(id)
@@ -133,7 +133,7 @@ public class ScheduledTaskService {
     /**
      * 启用/停用定时任务
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public ScheduledTask toggle(Long id, boolean enabled) {
         ScheduledTask scheduledTask = scheduledTaskRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("定时任务不存在：" + id));
@@ -169,7 +169,7 @@ public class ScheduledTaskService {
     /**
      * 清除指定定时任务的执行历史
      */
-    @Transactional
+    @Transactional(rollbackOn=Throwable.class)
     public void clearHistoryByTaskId(Long taskId) {
         scheduledTaskHistoryRepository.findByTaskIdOrderByIdDesc(taskId)
                 .forEach(history -> scheduledTaskHistoryRepository.delete(history));
