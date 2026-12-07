@@ -187,10 +187,10 @@ public class WorkChatManagerService {
 		    .tool(ragToolService).group("kownledge_search").apply();
 
 		toolkit.createToolGroup(
-			    "project", "项目工具", true
+			    "work", "工作工具", true
 			);
 		toolkit.registration()
-		    .tool(xmppToolService).group("project").apply();
+		    .tool(xmppToolService).group("work").apply();
 		
 		toolkit.registerMetaTool();
 		

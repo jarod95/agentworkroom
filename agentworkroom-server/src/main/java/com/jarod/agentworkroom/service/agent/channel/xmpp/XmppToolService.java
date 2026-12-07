@@ -40,16 +40,16 @@ public class XmppToolService {
 	}
 	
 	@Tool(
-            name = "project_list",
-            description = "返回所有的工作项目ID和名称"
+            name = "work_list",
+            description = "返回所有的工作ID和名称"
         )
-    public String project_list(AgentContext agentContext) {
+    public String work_list(AgentContext agentContext) {
 		if (agentContext.getChannelProviderId()==null) {
-			return "当前会话不支持项目工具";
+			return "当前会话不支持工作工具";
 		}
 	    List<WorkChat> workChatList = getWorkChatService().findAll();
 	    if (workChatList==null || workChatList.isEmpty()) {
-	    	return "未找到工作项目";
+	    	return "未找到工作";
 	    } else {
 		   	StringBuffer info=new StringBuffer();
 		   	workChatList.stream().forEach(el->{
@@ -65,12 +65,12 @@ public class XmppToolService {
 	}
 	
 	@Tool(
-            name = "project_get_current",
-            description = "获取当前的工作项目ID和名称"
+            name = "work_get_current",
+            description = "获取当前的工作ID和名称"
         )
-    public String project_get_current(AgentContext agentContext) {
+    public String work_get_current(AgentContext agentContext) {
 		if (agentContext.getChannelProviderId()==null) {
-			return "当前会话不支持项目工具";
+			return "当前会话不支持工作工具";
 		}
 		String result=null;
 		if (getXMPPChannelService().contain(agentContext.getChannelProviderId())) {
@@ -79,30 +79,30 @@ public class XmppToolService {
 			if (workChat!=null) {
 				result=workChat.getId()+":"+workChat.getName();
 			} else {
-				result="未找到项目信息";
+				result="未找到工作信息";
 			}
 		} else {
-			result="当前没有项目信息";
+			result="当前没有工作信息";
 		}
 		return result;
 	}
 	
 	@Tool(
-            name = "project_set",
-            description = "通过工作项目ID设置当前的工作项目"
+            name = "work_set",
+            description = "通过工作ID设置当前的工作"
         )
-    public String project_set(Long id, AgentContext agentContext) {
+    public String work_set(Long id, AgentContext agentContext) {
 		if (agentContext.getChannelProviderId()==null) {
-			return "当前会话不支持项目工具";
+			return "当前会话不支持工作工具";
 		}
 		String result=null;
 		if (getXMPPChannelService().contain(agentContext.getChannelProviderId())) {
 			XMPPChannel channel=getXMPPChannelService().getChannel(agentContext.getChannelProviderId());
 			channel.getChannelProvider().setWorkChatId(id);
 			getChannelProviderRepository().updateWorkChatIdById(channel.getChannelProvider().getId(), id);
-			return "设置成功";
+			return "工作设置成功";
 		} else {
-			result="当前没有项目信息";
+			result="当前没有工作信息";
 		}
 		return result;
 	}
