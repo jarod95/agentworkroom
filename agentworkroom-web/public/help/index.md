@@ -46,3 +46,7 @@
 - **图片视频**：[minimax](https://www.minimax.cn/) / [h3-ncnn-vulkan](https://github.com/nihui/h3-ncnn-vulkan)
 - **工作流平台**：[ComfyUI](https://github.com/Comfy-Org/ComfyUI)
 
+##  使用技巧
+***
+- **工作**：不要指定方法,技术,过程等，直接告诉Agent目的，例如“我要生成word和ppt”。
+- **文件**：将项目相关文件放到项目目录下。
