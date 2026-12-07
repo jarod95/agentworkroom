@@ -8,35 +8,43 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.jarod.agentworkroom.model.ChannelProvider;
 import com.jarod.agentworkroom.repository.ChannelProviderRepository;
+import com.jarod.agentworkroom.service.agent.channel.xmpp.XMPPChannelService;
 
 @Service
 public class ChannelProviderService {
 
     @Autowired
     private ChannelProviderRepository channelProviderRepository;
+    @Autowired
+    private XMPPChannelService xmppChannelService;
 
     /**
      * 新增通信提供商
      */
     @Transactional
-    public ChannelProvider add(ChannelProvider channelProvider) {
-        return channelProviderRepository.save(channelProvider);
+    public ChannelProvider add(ChannelProvider channelProvider) throws Exception {
+    	channelProvider = channelProviderRepository.save(channelProvider);
+        xmppChannelService.start(channelProvider);
+        return channelProvider;
     }
 
     /**
      * 修改通信提供商
      */
     @Transactional
-    public ChannelProvider update(ChannelProvider channelProvider) {
-        return channelProviderRepository.save(channelProvider);
+    public ChannelProvider update(ChannelProvider channelProvider) throws Exception {
+    	channelProvider = channelProviderRepository.save(channelProvider);
+    	xmppChannelService.start(channelProvider);
+        return channelProvider;
     }
 
     /**
      * 根据ID删除通信提供商
      */
     @Transactional
-    public void deleteById(Long id) {
+    public void deleteById(Long id) throws Exception {
         channelProviderRepository.deleteById(id);
+    	xmppChannelService.stop(id);
     }
 
     /**

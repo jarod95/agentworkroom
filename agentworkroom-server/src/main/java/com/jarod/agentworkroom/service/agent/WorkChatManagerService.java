@@ -32,6 +32,7 @@ import com.jarod.agentworkroom.repository.SkillRepository;
 import com.jarod.agentworkroom.repository.WorkChatRepository;
 import com.jarod.agentworkroom.repository.WorkroomRepository;
 import com.jarod.agentworkroom.repository.WorkspaceRepository;
+import com.jarod.agentworkroom.service.agent.channel.xmpp.XmppToolService;
 import com.jarod.agentworkroom.service.rag.RagToolService;
 import com.jarod.agentworkroom.utils.CollectionUtils;
 import com.jarod.agentworkroom.utils.PathUtils;
@@ -84,6 +85,9 @@ public class WorkChatManagerService {
     private SearchProxy searchProxy;
     @Autowired
     private RagToolService ragToolService;
+    @Autowired
+    private XmppToolService xmppToolService;
+    
     
 	
 	private Map<Long,HarnessAgentHolder> agentMap=new HashMap<>();
@@ -168,16 +172,25 @@ public class WorkChatManagerService {
                 .build();
 		
 		Toolkit toolkit = new Toolkit();
+		
 		toolkit.createToolGroup(
 			    "web_search",  "网络搜索与读取工具", true
 			);
 		toolkit.registration()
 		    .tool(searchProxy).group("web_search").apply();
+		
 		toolkit.createToolGroup(
 			    "kownledge_search", "知识库搜索工具", true
 			);
 		toolkit.registration()
 		    .tool(ragToolService).group("kownledge_search").apply();
+
+		toolkit.createToolGroup(
+			    "project", "项目工具", true
+			);
+		toolkit.registration()
+		    .tool(xmppToolService).group("project").apply();
+		
 		toolkit.registerMetaTool();
 		
 		

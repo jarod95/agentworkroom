@@ -9,4 +9,5 @@ public class AgentContext {
 	private String workspacePath;
 	private String workroomPath;
 	private Set<Long> kownledgeIds;
+	private Long channelProviderId;
 }

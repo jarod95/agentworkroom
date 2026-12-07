@@ -103,6 +103,9 @@ public class WorkChatContentService {
     
     public Flux<AgentEvent> reply(Long id) {
     	WorkChatContent content=findById(id);
+    	return reply(content);
+    }
+    public Flux<AgentEvent> reply(WorkChatContent content) {
     	UserMessage userMessage=new UserMessage(content.getUserId(), content.getTextContent());
     	return reply(content,userMessage);
     }

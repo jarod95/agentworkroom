@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 public class XMPPChannelService {
+	
 	private Map<Long,XMPPChannel> channelMap=new HashMap<>();
 	public void start(ChannelProvider channelProvider) throws Exception {
 		this.stop(channelProvider.getId());
@@ -26,4 +27,12 @@ public class XMPPChannelService {
 			channel.stop();
 		}
 	}
+	public boolean contain(Long id) {
+		return channelMap.containsKey(id);
+	}
+	public XMPPChannel getChannel(Long id) {
+		return channelMap.get(id);
+	}
+	
+	
 }

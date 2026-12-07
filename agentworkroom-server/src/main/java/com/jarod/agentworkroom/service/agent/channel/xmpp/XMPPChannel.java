@@ -1,26 +1,46 @@
 package com.jarod.agentworkroom.service.agent.channel.xmpp;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.apache.commons.lang3.StringUtils;
 import org.jivesoftware.smack.ConnectionConfiguration;
 import org.jivesoftware.smack.ReconnectionManager;
 import org.jivesoftware.smack.filter.StanzaTypeFilter;
 import org.jivesoftware.smack.packet.Message;
+import org.jivesoftware.smack.packet.MessageBuilder;
 import org.jivesoftware.smack.packet.Stanza;
 import org.jivesoftware.smack.tcp.XMPPTCPConnection;
 import org.jivesoftware.smack.tcp.XMPPTCPConnectionConfiguration;
+import org.jxmpp.jid.EntityBareJid;
+import org.jxmpp.jid.impl.JidCreate;
 
 import com.jarod.agentworkroom.model.ChannelProvider;
+import com.jarod.agentworkroom.model.WorkChatContent;
+import com.jarod.agentworkroom.service.WorkChatContentService;
 
+import cn.hutool.core.thread.ThreadUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import io.agentscope.core.event.AgentEvent;
 import lombok.extern.slf4j.Slf4j;
+import reactor.core.publisher.Flux;
 
 @Slf4j
 public class XMPPChannel {
 	private ChannelProvider channelProvider = null;
 	private XMPPTCPConnection connection = null;
+	private WorkChatContentService workChatContentService;
 	
 	public XMPPChannel(ChannelProvider channelProvider) {
 		super();
 		this.channelProvider = channelProvider;
+		this.workChatContentService = SpringUtil.getBean(WorkChatContentService.class);
 	}
+	
+	public ChannelProvider getChannelProvider() {
+		return channelProvider;
+	}
+
 	public void start() throws Exception {
 		XMPPTCPConnectionConfiguration config =
                 XMPPTCPConnectionConfiguration.builder()
@@ -48,7 +68,25 @@ public class XMPPChannel {
             connection.disconnect();
         }
 	}
-	
+	/**
+     * 主动发送消息
+     */
+    public void sendMessage(String to, String body) {
+
+        try {
+            EntityBareJid jid = JidCreate.entityBareFrom(to);
+
+            Message message = MessageBuilder.buildMessage()
+            		.to(jid)
+            		.ofType(Message.Type.chat)
+            		.setBody(body)
+            		.build();
+            connection.sendStanza(message);
+            log.info("发送消息: " + to + " -> " + body);
+        } catch (Throwable t) {
+            log.info("send message error", t);
+        }
+    }
 	private void handleMessage(Stanza stanza) {
         if (!(stanza instanceof Message)) {
             return;
@@ -65,6 +103,21 @@ public class XMPPChannel {
             return;
         }
         log.info(to+" 收到消息: " + from + " -> " + body);
-
+        
+        WorkChatContent content=new WorkChatContent();
+        content.setTextContent(body);
+        content.setWorkChatId(this.channelProvider.getWorkChatId());
+        content = workChatContentService.addUser(content);
+        
+        Flux<AgentEvent> stream=workChatContentService.reply(content);
+        stream.blockLast();
+        ThreadUtil.sleep(500);
+        List<WorkChatContent> responses=workChatContentService.findByAnswerWorkChatContentId(content.getId());
+        String returnMessage=responses.stream().map(el->el.getTextContent()).collect(Collectors.joining("\n\n"));
+        if (StringUtils.isBlank(returnMessage)) {
+        	returnMessage="空消息";
+        }
+        log.info(to+" 回复消息: " + from + " <- " + returnMessage);
+        this.sendMessage(to, body);
     }
 }

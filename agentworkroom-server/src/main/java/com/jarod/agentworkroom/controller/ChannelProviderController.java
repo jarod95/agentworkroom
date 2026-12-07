@@ -26,7 +26,7 @@ public class ChannelProviderController {
      * 新增通信提供商
      */
     @PostMapping
-    public Object add(@RequestBody ChannelProvider channelProvider) {
+    public Object add(@RequestBody ChannelProvider channelProvider) throws Exception {
         return channelProviderService.add(channelProvider);
     }
 
@@ -34,7 +34,7 @@ public class ChannelProviderController {
      * 修改通信提供商
      */
     @PutMapping
-    public Object update(@RequestBody ChannelProvider channelProvider) {
+    public Object update(@RequestBody ChannelProvider channelProvider) throws Exception {
         return channelProviderService.update(channelProvider);
     }
 
@@ -42,7 +42,7 @@ public class ChannelProviderController {
      * 根据ID删除通信提供商
      */
     @DeleteMapping("/{id}")
-    public Object delete(@PathVariable Long id) {
+    public Object delete(@PathVariable Long id) throws Exception {
         channelProviderService.deleteById(id);
         return null;
     }
