@@ -46,6 +46,9 @@ public class XMPPChannel {
 	}
 
 	public void start() throws Exception {
+		if (!channelProvider.isEnabled()) {
+			throw new Exception("channel is disabled!");
+		}
 		log.info(channelProvider.getUsername()+"@"+channelProvider.getHost()+ " start");
 		XMPPTCPConnectionConfiguration config =
                 XMPPTCPConnectionConfiguration.builder()

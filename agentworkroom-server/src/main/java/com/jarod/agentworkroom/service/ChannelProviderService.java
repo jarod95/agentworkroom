@@ -44,7 +44,7 @@ public class ChannelProviderService {
     @Transactional(rollbackOn=Throwable.class)
     public void deleteById(Long id) throws Exception {
         channelProviderRepository.deleteById(id);
-    	xmppChannelService.stop(id);
+    	xmppChannelService.stop(id, true);
     }
 
     /**
