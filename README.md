@@ -2,6 +2,7 @@
 
 一个基于 **AgentScope** 的企业级多智能体协同工作平台。通过“员工（智能体角色）+ 工作空间 + 项目”的组织方式，让多个智能体围绕同一目标协同工作，完成复杂的业务任务。
 
+
 ## 主要功能
 
 - **智能对话**：与多种大模型进行自然语言对话，支持 SSE 流式输出
@@ -27,6 +28,12 @@
 | 技能 | 智能体的扩展能力，支持文件系统和 Git 仓库类型 |
 | 定时任务 | 支持 CRON、固定间隔、一次性执行 |
 | 渠道 | XMPP 等外部通信通道，让智能体接入即时通讯生态 |
+
+
+## 截屏
+
+
+
 
 ## 项目结构
 
@@ -54,7 +61,7 @@ agentworkroom/
 
 | 类别 | 技术 |
 |------|------|
-| 语言 / 运行时 | Java 21 |
+| 运行时 | Java 21 |
 | 框架 | Spring Boot 4.1（WebMVC、JPA、AspectJ） |
 | 智能体框架 | AgentScope 2.0（harness、多模型扩展：OpenAI / DashScope / Anthropic / Gemini / Ollama） |
 | 数据库 | H2（文件模式，MySQL 兼容模式）+ Spring Data JPA |
@@ -134,14 +141,19 @@ npm run dev
 ```
 java -jar app.jar
 ```
-访问 http://localhost:12888
-百度网盘: https://pan.baidu.com/s/1p9BvZkXAcx1dlY5qFb_2NQ?pwd=bcup 提取码: bcup
+打开 http://localhost:12888  
+百度网盘: https://pan.baidu.com/s/1p9BvZkXAcx1dlY5qFb_2NQ?pwd=bcup 提取码: bcup  
 夸克网盘：https://pan.quark.cn/s/a66adb63fc41 提取码：Xytw
 
 
-## About
+## 其它项目
+
+- **零代码**：[https://gitee.com/jarodyao/0sys](https://gitee.com/jarodyao/0sys)
+- **数字人**：[https://gitee.com/jarodyao/metahuman](https://gitee.com/jarodyao/metahuman)
+
+## 关于
 
 - 25⁺年开发经验，兼具技术架构、团队管理和项目交付能力。擅长复杂问题解决、资源整合及需求落地，能够从业务目标出发，将需求结合技术转化为最佳解决方案。
-- 深度理解AI技术，能够将AI与企业业务融合。通过AI驱动业务和流程优化与效率提升，增强企业核心竞争力，助力企业把握AI时代的发展机遇。
+- 深度理解AI技术，能够将AI与企业业务融合。通过AI驱动业务和流程优化与效率提升，增强企业和个体技术竞争力，协助企业和个体把握AI时代的发展机遇。
 
 © 2026 jarodZG All Rights Reserved.
