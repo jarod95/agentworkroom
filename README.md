@@ -153,8 +153,8 @@ java -jar app.jar
 
 ## 其它项目
 
-- **零代码**：[https://gitee.com/jarodyao/0sys](https://gitee.com/jarodyao/0sys)
-- **数字人**：[https://gitee.com/jarodyao/metahuman](https://gitee.com/jarodyao/metahuman)
+- **零代码**
+- **数字人**
 
 ## 关于 wx:jarodZG
 
