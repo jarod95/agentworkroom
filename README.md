@@ -127,8 +127,8 @@ npm run dev
 
 ## 免安装运行
 
-- **包含JDK**：下载后解压缩即可
-百度网盘: https://pan.baidu.com/s/1p9BvZkXAcx1dlY5qFb_2NQ?pwd=bcup 提取码: bcup
+- **包含JDK**：下载后解压缩即可  
+百度网盘: https://pan.baidu.com/s/1p9BvZkXAcx1dlY5qFb_2NQ?pwd=bcup 提取码: bcup  
 夸克网盘：https://pan.quark.cn/s/a66adb63fc41 提取码：Xytw
 - **仅JAR文件**：下载后，需要JDK 21环境，执行
 ```
