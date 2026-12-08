@@ -80,6 +80,7 @@ public class XMPPChannel {
                 .enableAutomaticReconnection();
 	}
 	public void stop() throws Exception {
+		log.info(channelProvider.getUsername()+"@"+channelProvider.getHost()+ " stop");
 		if (connection != null && connection.isConnected()) {
             connection.disconnect();
         }
