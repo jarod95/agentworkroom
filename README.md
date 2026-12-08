@@ -33,6 +33,10 @@
 ## 截屏
 
 ![首页](./agentworkroom-relase/screen/screen001.png)
+![对话](./agentworkroom-relase/screen/screen002.png)
+![模型设置](./agentworkroom-relase/screen/screen003.png)
+![知识库](./agentworkroom-relase/screen/screen005.png)
+![XMPP](./agentworkroom-relase/screen/screen006.png)
 
 
 
