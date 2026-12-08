@@ -151,7 +151,7 @@ java -jar app.jar
 - **零代码**：[https://gitee.com/jarodyao/0sys](https://gitee.com/jarodyao/0sys)
 - **数字人**：[https://gitee.com/jarodyao/metahuman](https://gitee.com/jarodyao/metahuman)
 
-## 关于
+## 关于 wx:jarodZG
 
 - 25⁺年开发经验，兼具技术架构、团队管理和项目交付能力。擅长复杂问题解决、资源整合及需求落地，能够从业务目标出发，将需求结合技术转化为最佳解决方案。
 - 深度理解AI技术，能够将AI与企业业务融合。通过AI驱动业务和流程优化与效率提升，增强企业和个体技术竞争力，协助企业和个体把握AI时代的发展机遇。
