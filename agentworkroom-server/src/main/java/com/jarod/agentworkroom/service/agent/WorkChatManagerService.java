@@ -103,7 +103,7 @@ public class WorkChatManagerService {
 			return agent.getAgent();
 		}
 	}
-	private Path getPath(Long workRoomId, Long workChatId) {
+	private Path getStorePath(Long workRoomId, Long workChatId) {
 		Path path=Paths.get("./.agentscope/workchat/room_"+workRoomId+"/session_"+workChatId);
 		return path;
 	}
@@ -214,7 +214,7 @@ public class WorkChatManagerService {
 				  .isolationScope(IsolationScope.SESSION)
 					)
 			.stateStore(new JsonFileAgentStateStore(
-                    this.getPath(workroom.getId(),workChat.getId()))
+                    this.getStorePath(workroom.getId(),workChat.getId()))
             )
 			.enablePlanMode(workroom.isEnablePlan())
 			.permissionContext(permissionContextState)
