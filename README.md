@@ -147,8 +147,8 @@ npm run dev
 java -jar app.jar
 ```
 打开 http://localhost:12888  
-百度网盘: https://pan.baidu.com/s/1p9BvZkXAcx1dlY5qFb_2NQ?pwd=bcup 提取码: bcup  
-夸克网盘：https://pan.quark.cn/s/a66adb63fc41 提取码：Xytw
+百度网盘：https://pan.baidu.com/s/17ajYZ-v8XPd4IfrC935WGw?pwd=x9ed 提取码: x9ed
+夸克网盘：https://pan.quark.cn/s/c9b234c8c577 提取码：Ugbq
 
 
 ## 其它项目
