@@ -139,16 +139,16 @@ npm run dev
 
 ## 免安装运行
 
-- **包含JDK**：下载后解压缩即可  
-百度网盘：https://pan.baidu.com/s/1LrT2TcITQtCS6Ck2zh0CIQ?pwd=kasm 提取码: kasm  
-夸克网盘：https://pan.quark.cn/s/5ece2ef76591 提取码：m5Wg  
+- **包含JDK（win64）**：下载后解压缩即可  
+百度网盘：https://pan.baidu.com/s/1zljdZ-VJvp6l30s73g9qDw?pwd=r5wm 提取码: r5wm  
+夸克网盘：https://pan.quark.cn/s/0059eb1c721e 提取码：djv1  
 - **仅JAR文件**：下载后，需要JDK 21环境，执行
 ```
 java -jar app.jar
 ```
 打开 http://localhost:12888  
-百度网盘：https://pan.baidu.com/s/15uIXIwIEolURgsKmMyhnrg?pwd=ttzy 提取码: ttzy  
-夸克网盘：https://pan.quark.cn/s/f4562e203abb 提取码：DKju  
+百度网盘：https://pan.baidu.com/s/15E8Ch3HJYC-QpDg21WWRkA?pwd=gjhp 提取码: gjhp  
+夸克网盘：https://pan.quark.cn/s/3c2d56779d68 提取码：m7fe  
 
 
 ## 其它项目
