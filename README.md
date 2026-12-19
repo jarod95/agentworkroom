@@ -150,6 +150,17 @@ java -jar app.jar
 百度网盘：https://pan.baidu.com/s/15E8Ch3HJYC-QpDg21WWRkA?pwd=gjhp 提取码: gjhp  
 夸克网盘：https://pan.quark.cn/s/3c2d56779d68 提取码：m7fe  
 
+## Skill推荐
+***
+- **find-skills**
+
+##  本地部署推荐
+***
+- **模型**：[qwen4(MoE)](https://ollama.com/library/qwen4)  
+- **TTS**：[qwen3-TTS（语音克隆，语音设计，10种主要语言，粤语、四川话、上海话、闽南语、客家话等多种方言‌）](https://github.com/QwenLM/Qwen3-TTS)  
+- **图片和视频**：[minimax（画质/指令理解）](https://www.minimax.cn/)[h3-ncnn-vulkan（支持低显存）](https://github.com/nihui/h3-ncnn-vulkan)  
+- **国内模型库和数据集**：[魔搭社区（下载速度快）](https://modelscope.cn/)
+
 
 ## 其它项目
 
